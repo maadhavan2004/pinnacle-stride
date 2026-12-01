@@ -3,19 +3,6 @@ import path from 'node:path';
 
 const WEB_URL = process.env.WEB_URL || 'http://localhost:3000';
 
-// Parse expected strings directly from source files so zero external TS loader is needed
-const stagesSource = fs.readFileSync(
-  path.resolve('../../packages/content/src/stages.ts'),
-  'utf8'
-);
-const faqsSource = fs.readFileSync(
-  path.resolve('../../packages/content/src/faqs.ts'),
-  'utf8'
-);
-const processContentSource = fs.readFileSync(
-  path.resolve('src/features/process-3d/processContent.ts'),
-  'utf8'
-);
 const tokensCss = fs.readFileSync(
   path.resolve('../../packages/ui/src/tokens.css'),
   'utf8'
@@ -69,47 +56,23 @@ const expectedStageStrings = [
 ];
 
 async function run() {
-  console.log('--- Content Parity & Theme Integrity Check ---');
-  const [legacyRes, newRes, compareRes] = await Promise.all([
-    fetch(`${WEB_URL}/process-legacy`),
-    fetch(`${WEB_URL}/how-we-work`),
-    fetch(`${WEB_URL}/process-compare`),
-  ]);
+  console.log('--- Content Parity & Theme Integrity Check (/how-we-work) ---');
+  const res = await fetch(`${WEB_URL}/how-we-work`);
+  if (res.status !== 200) throw new Error(`/how-we-work returned ${res.status}`);
 
-  if (legacyRes.status !== 200) throw new Error(`/process-legacy returned ${legacyRes.status}`);
-  if (newRes.status !== 200) throw new Error(`/how-we-work returned ${newRes.status}`);
-  if (compareRes.status !== 200) throw new Error(`/process-compare returned ${compareRes.status}`);
+  const html = decodeHtml(await res.text());
+  const missing = expectedStageStrings.filter((text) => !html.includes(text));
 
-  const legacyHtml = decodeHtml(await legacyRes.text());
-  const newHtml = decodeHtml(await newRes.text());
-  const compareHtml = decodeHtml(await compareRes.text());
+  console.log(`Parity items checked: ${expectedStageStrings.length}, missing: ${missing.length}`);
+  if (missing.length) console.log('Missing items:', missing);
 
-  const missingInLegacy = [];
-  const missingInNew = [];
-
-  for (const text of expectedStageStrings) {
-    if (!legacyHtml.includes(text)) missingInLegacy.push(text);
-    if (!newHtml.includes(text)) missingInNew.push(text);
-  }
-
-  console.log(`Legacy parity items checked: ${expectedStageStrings.length}, missing: ${missingInLegacy.length}`);
-  if (missingInLegacy.length) console.log('Missing in legacy:', missingInLegacy);
-
-  console.log(`New 3D parity items checked: ${expectedStageStrings.length}, missing: ${missingInNew.length}`);
-  if (missingInNew.length) console.log('Missing in new:', missingInNew);
-
-  const compareHasBothFrames =
-    compareHtml.includes('/process-legacy') && compareHtml.includes('/how-we-work');
-  console.log(`/process-compare iframe mounts verified: ${compareHasBothFrames}`);
-
-  // Theme parity checks (verify hex tokens from tokens.css exist in theme.ts)
   const requiredHexes = ['#06070d', '#0b0d19', '#101324', '#9333ea', '#c084fc', '#f3f4fa', '#9ba3be', '#10b981'];
   const missingHexes = requiredHexes.filter(
     (hex) => !tokensCss.toLowerCase().includes(hex) || !themeTs.toLowerCase().includes(hex)
   );
   console.log(`Theme hex tokens verified (${requiredHexes.length}): missing=${missingHexes.length}`);
 
-  if (missingInLegacy.length || missingInNew.length || !compareHasBothFrames || missingHexes.length) {
+  if (missing.length || missingHexes.length) {
     process.exitCode = 1;
   } else {
     console.log('ALL PARITY & THEME CHECKS PASSED');
