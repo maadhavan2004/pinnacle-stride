@@ -56,6 +56,8 @@ const iconKeys: Record<number, ProcessIconKey> = {
   5: 'rocket',
 };
 
+export const STATION_CURVE_TS = [0.14, 0.33, 0.52, 0.71, 0.89] as const;
+
 export const processContent: ProcessContent = {
   seo: {
     title: 'How We Work — The 5-Stage Engineering Process',
