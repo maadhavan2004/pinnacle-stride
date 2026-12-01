@@ -320,7 +320,7 @@ export const ProcessFlythrough: React.FC<ProcessFlythroughProps> = ({ content })
           </div>
 
           {/* Middle Stage Overlay Stack (All 5 cards mounted in DOM for parity & SEO) */}
-          <div className="relative flex-1 flex items-center">
+          <div className="relative flex-1 flex items-end pb-2 md:items-center md:pb-0">
             {/* A. Intro Overlay */}
             <div
               className={`max-w-2xl mx-auto text-center space-y-4 transition-all duration-500 ${
@@ -366,11 +366,11 @@ export const ProcessFlythrough: React.FC<ProcessFlythroughProps> = ({ content })
                   <article
                     key={stage.id}
                     aria-hidden={!isCardActive}
-                    className={`process-station-card transition-all duration-500 max-w-md md:max-w-lg rounded-2xl border p-5 sm:p-6 backdrop-blur-xl ${
+                    className={`process-station-card transition-all duration-500 max-w-md md:max-w-lg max-h-[48vh] overflow-y-auto md:max-h-none md:overflow-visible rounded-2xl border p-4 sm:p-6 backdrop-blur-xl ${
                       idx % 2 === 1 ? 'md:ml-auto' : ''
                     } ${
                       isCardActive
-                        ? 'opacity-100 translate-y-0 pointer-events-auto bg-surface/85 border-primary/45 shadow-[0_12px_36px_rgba(6,7,13,0.75),0_0_24px_rgba(147,51,234,0.22)]'
+                        ? 'opacity-100 translate-y-0 pointer-events-auto bg-surface/82 border-primary/45 shadow-[0_12px_36px_rgba(6,7,13,0.75),0_0_24px_rgba(147,51,234,0.22)]'
                         : 'opacity-0 translate-y-6 pointer-events-none absolute top-1/2 -translate-y-1/2'
                     }`}
                   >

@@ -3,7 +3,6 @@
 import React, { useMemo, useRef, useEffect } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
-import { Html } from '@react-three/drei';
 import { ProcessStationItem } from './processContent';
 import { theme } from './theme';
 
@@ -19,6 +18,55 @@ interface ProcessStationsProps {
   isMobile: boolean;
 }
 
+function createBadgeTexture(codeLabel: string, title: string): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+
+  if (ctx) {
+    // Glass pill background from theme tokens
+    ctx.fillStyle = 'rgba(16, 19, 36, 0.88)';
+    ctx.strokeStyle = theme.colors.dark.accent;
+    ctx.lineWidth = 4;
+
+    const r = 48;
+    const x = 16;
+    const y = 20;
+    const w = 480;
+    const h = 88;
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Code badge ("01" .. "05")
+    ctx.fillStyle = theme.colors.dark.accent;
+    ctx.font = 'bold 34px "JetBrains Mono", monospace';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(codeLabel, 54, 65);
+
+    // Stage Title
+    ctx.fillStyle = theme.colors.dark.text;
+    ctx.font = '600 34px Inter, sans-serif';
+    ctx.fillText(title, 126, 65);
+  }
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.needsUpdate = true;
+  return texture;
+}
+
 export const ProcessStations: React.FC<ProcessStationsProps> = ({
   placements,
   activeIndex,
@@ -26,12 +74,12 @@ export const ProcessStations: React.FC<ProcessStationsProps> = ({
 }) => {
   // Reusable shared geometries and materials across stations for 60fps performance
   const shared = useMemo(() => {
-    const ringGeo = new THREE.TorusGeometry(1.45, 0.025, 12, 64);
-    const outerRingGeo = new THREE.TorusGeometry(1.95, 0.015, 10, 64);
+    const ringGeo = new THREE.TorusGeometry(1.45, 0.025, 12, 48);
+    const outerRingGeo = new THREE.TorusGeometry(1.95, 0.015, 10, 48);
     const octaGeo = new THREE.OctahedronGeometry(0.75, 0);
     const boxGeo = new THREE.BoxGeometry(1.25, 1.25, 1.25);
     const boxEdgesGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(1.48, 1.48, 1.48));
-    const knotGeo = new THREE.TorusKnotGeometry(0.58, 0.16, 72, 12);
+    const knotGeo = new THREE.TorusKnotGeometry(0.58, 0.16, 56, 10);
     const shieldGeo = new THREE.IcosahedronGeometry(0.85, 0);
     const shieldEdgesGeo = new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(1.12, 0));
     const spireGeo = new THREE.ConeGeometry(0.68, 1.85, 6);
@@ -191,6 +239,18 @@ const SingleStation: React.FC<SingleStationProps> = ({
   const outerRingRef = useRef<THREE.Mesh>(null);
   const innerRingRef = useRef<THREE.Mesh>(null);
   const scanRingRef = useRef<THREE.Mesh>(null);
+  const spriteMatRef = useRef<THREE.SpriteMaterial>(null);
+
+  const badgeTexture = useMemo(
+    () => createBadgeTexture(placement.stage.codeLabel, placement.stage.title),
+    [placement.stage.codeLabel, placement.stage.title]
+  );
+
+  useEffect(() => {
+    return () => {
+      badgeTexture.dispose();
+    };
+  }, [badgeTexture]);
 
   useFrame((state, delta) => {
     const t = state.clock.elapsedTime;
@@ -215,9 +275,17 @@ const SingleStation: React.FC<SingleStationProps> = ({
       innerRingRef.current.rotation.y += delta * 0.25;
     }
 
-    // Testing stage subtle vertical scanner oscillation
     if (scanRingRef.current && placement.stage.step === 4) {
       scanRingRef.current.position.y = Math.sin(t * 2.2) * 0.85;
+    }
+
+    if (spriteMatRef.current) {
+      const targetOpacity = isActive ? 0.98 : isPassed ? 0.55 : 0.38;
+      spriteMatRef.current.opacity = THREE.MathUtils.lerp(
+        spriteMatRef.current.opacity,
+        targetOpacity,
+        Math.min(1, delta * 5)
+      );
     }
   });
 
@@ -250,7 +318,6 @@ const SingleStation: React.FC<SingleStationProps> = ({
       {/* Distinct Stage Core Sculpture */}
       <group ref={coreGroupRef}>
         {stage.step === 1 && (
-          /* 01 Discovery: Compass / Radar Crystal */
           <group>
             <mesh geometry={shared.octaGeo} material={shared.glassMat} />
             <mesh scale={1.18} geometry={shared.octaGeo} material={shared.accentWireMat} />
@@ -258,7 +325,6 @@ const SingleStation: React.FC<SingleStationProps> = ({
         )}
 
         {stage.step === 2 && (
-          /* 02 Planning: Architectural Blueprint Cube Matrix */
           <group>
             <mesh geometry={shared.boxGeo} material={shared.glassMat} />
             <lineSegments geometry={shared.boxEdgesGeo} material={shared.lineBlueMat} />
@@ -266,7 +332,6 @@ const SingleStation: React.FC<SingleStationProps> = ({
         )}
 
         {stage.step === 3 && (
-          /* 03 Development: Interlocking Modular Torus Knot */
           <group>
             <mesh geometry={shared.knotGeo} material={shared.glassMat} />
             <mesh scale={1.06} geometry={shared.knotGeo} material={shared.accentWireMat} />
@@ -274,7 +339,6 @@ const SingleStation: React.FC<SingleStationProps> = ({
         )}
 
         {stage.step === 4 && (
-          /* 04 Testing: Precision Verification Shield + Scanner Ring */
           <group>
             <mesh geometry={shared.shieldGeo} material={shared.glassMat} />
             <lineSegments geometry={shared.shieldEdgesGeo} material={shared.lineAccentMat} />
@@ -289,7 +353,6 @@ const SingleStation: React.FC<SingleStationProps> = ({
         )}
 
         {stage.step === 5 && (
-          /* 05 Launch: Ascending Pinnacle Monolith Spire */
           <group>
             <mesh position={[0, 0.25, 0]} geometry={shared.spireGeo} material={shared.glassMat} />
             <mesh
@@ -313,28 +376,16 @@ const SingleStation: React.FC<SingleStationProps> = ({
         />
       )}
 
-      {/* Spatial 3D Badge Beacon (decorative; screen-reader text lives in DOM overlay) */}
-      <Html
-        position={[0, 1.85, 0]}
-        center
-        distanceFactor={11}
-        zIndexRange={[10, 0]}
-        style={{ pointerEvents: 'none' }}
-      >
-        <div
-          aria-hidden="true"
-          className={`transition-all duration-300 px-3 py-1.5 rounded-full backdrop-blur-md border text-[11px] font-mono whitespace-nowrap flex items-center gap-2 ${
-            isActive
-              ? 'opacity-100 scale-105 bg-surface/90 border-accent text-text shadow-[0_0_18px_rgba(192,132,252,0.45)]'
-              : isPassed
-              ? 'opacity-65 scale-95 bg-surface/70 border-primary/40 text-text-muted'
-              : 'opacity-40 scale-90 bg-surface/50 border-border text-text-subtle'
-          }`}
-        >
-          <span className="font-bold text-accent">{stage.codeLabel}</span>
-          <span className="font-semibold">{stage.title}</span>
-        </div>
-      </Html>
+      {/* GPU Sprite Spatial Beacon (Zero React root unmount errors on React 19) */}
+      <sprite position={[0, 1.95, 0]} scale={[2.6, 0.65, 1]}>
+        <spriteMaterial
+          ref={spriteMatRef}
+          map={badgeTexture}
+          transparent
+          opacity={0.85}
+          depthWrite={false}
+        />
+      </sprite>
     </group>
   );
 };
