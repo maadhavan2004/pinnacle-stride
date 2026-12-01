@@ -1,0 +1,97 @@
+/**
+ * Design tokens extracted from packages/ui/src/tokens.css,
+ * apps/web/src/app/globals.css, and packages/ui/src/Button.tsx.
+ * Used as the single theme source of truth for both Three.js WebGL and DOM layers.
+ */
+export const theme = {
+  mode: 'dark' as const,
+  colors: {
+    dark: {
+      bg: '#06070d',
+      bgSubtle: '#0b0d19',
+      surface: '#101324',
+      surfaceHover: '#161a33',
+      text: '#f3f4fa',
+      textMuted: '#9ba3be',
+      textSubtle: '#626a85',
+      primary: '#9333ea',
+      primaryHover: '#a855f7',
+      primaryFg: '#ffffff',
+      accent: '#c084fc',
+      accentHover: '#d946ef',
+      border: '#1b2038',
+      borderSubtle: '#13172b',
+      celestialBlue: '#38bdf8',
+      indigo: '#4f46e5',
+      success: '#10b981',
+      warning: '#f59e0b',
+      danger: '#ef4444',
+      glassBg: 'rgba(16, 19, 36, 0.75)',
+      glassBorder: 'rgba(147, 51, 234, 0.2)',
+      cosmicGlow: 'rgba(168, 85, 247, 0.2)',
+    },
+    light: {
+      bg: '#f8f9fc',
+      bgSubtle: '#f1f3f9',
+      surface: '#ffffff',
+      surfaceHover: '#f3f4fa',
+      text: '#090a14',
+      textMuted: '#575e75',
+      textSubtle: '#8a92a8',
+      primary: '#7c3aed',
+      primaryHover: '#6d28d9',
+      primaryFg: '#ffffff',
+      accent: '#8b5cf6',
+      accentHover: '#7c3aed',
+      border: '#e2e5f0',
+      borderSubtle: '#edf0f8',
+      celestialBlue: '#0284c7',
+      indigo: '#4f46e5',
+      success: '#10b981',
+      warning: '#f59e0b',
+      danger: '#ef4444',
+      glassBg: 'rgba(255, 255, 255, 0.85)',
+      glassBorder: 'rgba(226, 229, 240, 0.8)',
+      cosmicGlow: 'rgba(124, 58, 237, 0.15)',
+    },
+  },
+  fonts: {
+    sans: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+    mono: "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
+  },
+  radii: {
+    xs: '4px',
+    sm: '6px',
+    md: '10px',
+    lg: '14px',
+    xl: '18px',
+    full: '9999px',
+  },
+  shadows: {
+    sm: '0 1px 2px 0 rgba(0, 0, 0, 0.6)',
+    md: '0 4px 16px -2px rgba(0, 0, 0, 0.7), 0 0 12px -2px rgba(147, 51, 234, 0.12)',
+    lg: '0 16px 32px -4px rgba(0, 0, 0, 0.8), 0 0 24px -4px rgba(147, 51, 234, 0.18)',
+    cosmicButton: '0 0 15px rgba(139, 92, 246, 0.35)',
+  },
+  buttons: {
+    cosmic:
+      'bg-gradient-to-r from-violet-600 via-purple-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white shadow-[0_0_15px_rgba(139,92,246,0.35)] border border-violet-400/30 font-medium',
+    secondary:
+      'bg-surface hover:bg-surface-hover text-text border border-border shadow-xs hover:border-primary/40',
+  },
+  webgl: {
+    background: '#06070d',
+    fogColor: '#06070d',
+    fogNear: 8,
+    fogFar: 48,
+    ambientLight: '#b8bfff',
+    primaryLight: '#9333ea',
+    accentLight: '#c084fc',
+    rimLight: '#38bdf8',
+    successLight: '#10b981',
+    cardSurface: '#101324',
+    gridLine: '#1b2038',
+  },
+} as const;
+
+export type ProcessTheme = typeof theme;
