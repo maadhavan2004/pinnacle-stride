@@ -6,7 +6,7 @@ import { Github, Linkedin, Mail, MapPin, Lock } from 'lucide-react';
 
 export const Footer: React.FC = () => {
   return (
-    <footer className="w-full bg-bg-subtle border-t border-border pt-12 pb-10 transition-colors text-xs text-text-muted">
+    <footer className="relative z-10 w-full bg-bg-subtle/90 backdrop-blur-md border-t border-border pt-12 pb-10 transition-colors text-xs text-text-muted">
       <div className="max-w-[1140px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 pb-10 border-b border-border/80">
           {/* Brand & Systems Column */}

@@ -2,6 +2,7 @@
 
 import React from 'react';
 import dynamic from 'next/dynamic';
+import { usePathname } from 'next/navigation';
 import { ExperienceProvider, useExperience } from './ExperienceContext';
 import { TransitionOverlay } from './TransitionOverlay';
 
@@ -12,7 +13,9 @@ const DynamicExperienceCanvas = dynamic(
 
 const CanvasMount: React.FC = () => {
   const { webGLSupported } = useExperience();
-  if (!webGLSupported) return null;
+  const pathname = usePathname() || '/';
+  // Keep /admin control-plane isolated without background WebGL overhead
+  if (!webGLSupported || pathname.startsWith('/admin')) return null;
   return <DynamicExperienceCanvas />;
 };
 

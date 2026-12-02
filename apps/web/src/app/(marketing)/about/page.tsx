@@ -48,7 +48,7 @@ export default function AboutPage() {
       <section>
         <Container>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="p-6 sm:p-8 rounded-2xl bg-surface border border-border hover:border-primary/50 transition-all duration-200 space-y-3.5 shadow-sm">
+            <div className="p-6 sm:p-8 rounded-2xl bg-surface/85 backdrop-blur-md border border-border hover:border-primary/50 transition-all duration-200 space-y-3.5 shadow-sm">
               <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/25 text-primary flex items-center justify-center">
                 <Code2 className="w-5 h-5" />
               </div>
@@ -58,7 +58,7 @@ export default function AboutPage() {
               </p>
             </div>
 
-            <div className="p-6 sm:p-8 rounded-2xl bg-surface border border-border hover:border-primary/50 transition-all duration-200 space-y-3.5 shadow-sm">
+            <div className="p-6 sm:p-8 rounded-2xl bg-surface/85 backdrop-blur-md border border-border hover:border-primary/50 transition-all duration-200 space-y-3.5 shadow-sm">
               <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/25 text-primary flex items-center justify-center">
                 <Target className="w-5 h-5" />
               </div>
@@ -68,7 +68,7 @@ export default function AboutPage() {
               </p>
             </div>
 
-            <div className="p-6 sm:p-8 rounded-2xl bg-surface border border-border hover:border-primary/50 transition-all duration-200 space-y-3.5 shadow-sm">
+            <div className="p-6 sm:p-8 rounded-2xl bg-surface/85 backdrop-blur-md border border-border hover:border-primary/50 transition-all duration-200 space-y-3.5 shadow-sm">
               <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-success flex items-center justify-center">
                 <ShieldCheck className="w-5 h-5" />
               </div>
@@ -85,7 +85,7 @@ export default function AboutPage() {
       <section className="relative">
         <Container>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="p-8 sm:p-10 rounded-2xl bg-surface border border-border space-y-4 shadow-sm">
+            <div className="p-8 sm:p-10 rounded-2xl bg-surface/85 backdrop-blur-md border border-border space-y-4 shadow-sm">
               <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/25 text-primary flex items-center justify-center">
                 <Compass className="w-5 h-5" />
               </div>
@@ -97,7 +97,7 @@ export default function AboutPage() {
               </p>
             </div>
 
-            <div className="p-8 sm:p-10 rounded-2xl bg-surface border border-border space-y-4 shadow-sm">
+            <div className="p-8 sm:p-10 rounded-2xl bg-surface/85 backdrop-blur-md border border-border space-y-4 shadow-sm">
               <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/25 text-primary flex items-center justify-center">
                 <Target className="w-5 h-5" />
               </div>
@@ -113,7 +113,7 @@ export default function AboutPage() {
       </section>
 
       {/* 4. FIVE CORE VALUES */}
-      <section className="bg-bg-subtle py-16 sm:py-20 border-y border-border relative">
+      <section className="bg-bg-subtle/60 backdrop-blur-[2px] py-16 sm:py-20 border-y border-border relative">
         <Container>
           <SectionHeading
             eyebrow="Non-Negotiable Principles"

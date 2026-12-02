@@ -9,19 +9,32 @@ interface CosmicDustProps {
   curve: THREE.CatmullRomCurve3;
   isMobile: boolean;
   showSpine: boolean;
+  showAmbientRings?: boolean;
+  reducedMotion?: boolean;
 }
 
 export const CosmicDust: React.FC<CosmicDustProps> = ({
   curve,
   isMobile,
   showSpine,
+  showAmbientRings = false,
+  reducedMotion = false,
 }) => {
   const pointsRef = useRef<THREE.Points>(null);
+  const ringsGroupRef = useRef<THREE.Group>(null);
   const theme = useMemo(() => getRuntimeTheme(), []);
 
-  const count = isMobile ? 280 : 720;
+  const count = isMobile ? 340 : 880;
 
-  const { geometry, material, spineGeometry, spineMaterial } = useMemo(() => {
+  const {
+    geometry,
+    material,
+    spineGeometry,
+    spineMaterial,
+    ringGeometry,
+    ringMaterial,
+    ringAnchors,
+  } = useMemo(() => {
     const pseudoRandom = (seed: number) => {
       const x = Math.sin(seed * 12.9898 + 78.233) * 43758.5453;
       return x - Math.floor(x);
@@ -38,7 +51,7 @@ export const CosmicDust: React.FC<CosmicDustProps> = ({
       const t = pseudoRandom(i + 1);
       const center = curve.getPointAt(t);
       const angle = pseudoRandom(i * 3 + 7) * Math.PI * 2;
-      const radius = 3.2 + pseudoRandom(i * 5 + 11) * 18;
+      const radius = 2.6 + pseudoRandom(i * 5 + 11) * 18;
       const yOffset = (pseudoRandom(i * 7 + 13) - 0.5) * 13;
 
       positions[i * 3] = center.x + Math.cos(angle) * radius;
@@ -46,7 +59,7 @@ export const CosmicDust: React.FC<CosmicDustProps> = ({
       positions[i * 3 + 2] = center.z + (pseudoRandom(i * 11) - 0.5) * 10;
 
       const roll = pseudoRandom(i * 17);
-      const c = roll < 0.55 ? mutedColor : roll < 0.84 ? textColor : accentColor;
+      const c = roll < 0.45 ? mutedColor : roll < 0.78 ? textColor : accentColor;
       colors[i * 3] = c.r;
       colors[i * 3 + 1] = c.g;
       colors[i * 3 + 2] = c.b;
@@ -57,10 +70,10 @@ export const CosmicDust: React.FC<CosmicDustProps> = ({
     geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 
     const mat = new THREE.PointsMaterial({
-      size: isMobile ? 0.08 : 0.065,
+      size: isMobile ? 0.095 : 0.08,
       vertexColors: true,
       transparent: true,
-      opacity: 0.65,
+      opacity: 0.8,
       sizeAttenuation: true,
       depthWrite: false,
     });
@@ -72,11 +85,30 @@ export const CosmicDust: React.FC<CosmicDustProps> = ({
       opacity: 0.25,
     });
 
+    // Subtle geometric architectural rings along corridor for ambient 3D pages
+    const rGeo = new THREE.TorusGeometry(2.8, 0.014, 10, 64);
+    const rMat = new THREE.MeshBasicMaterial({
+      color: theme.colors.dark.primary,
+      transparent: true,
+      opacity: 0.24,
+    });
+
+    const anchors = [0.2, 0.48, 0.76].map((t, idx) => {
+      const pt = curve.getPointAt(t);
+      return {
+        pos: [pt.x + (idx % 2 === 0 ? -1.8 : 1.8), pt.y + 0.2, pt.z - 2.5] as [number, number, number],
+        scale: 0.9 + idx * 0.2,
+      };
+    });
+
     return {
       geometry: geo,
       material: mat,
       spineGeometry: tubeGeo,
       spineMaterial: tubeMat,
+      ringGeometry: rGeo,
+      ringMaterial: rMat,
+      ringAnchors: anchors,
     };
   }, [curve, count, isMobile, theme]);
 
@@ -86,12 +118,23 @@ export const CosmicDust: React.FC<CosmicDustProps> = ({
       material.dispose();
       spineGeometry.dispose();
       spineMaterial.dispose();
+      ringGeometry.dispose();
+      ringMaterial.dispose();
     };
-  }, [geometry, material, spineGeometry, spineMaterial]);
+  }, [geometry, material, spineGeometry, spineMaterial, ringGeometry, ringMaterial]);
 
-  useFrame((state) => {
+  useFrame((state, delta) => {
+    if (reducedMotion) return;
+    const t = state.clock.elapsedTime;
     if (pointsRef.current) {
-      pointsRef.current.rotation.z = Math.sin(state.clock.elapsedTime * 0.05) * 0.015;
+      pointsRef.current.rotation.z = Math.sin(t * 0.08) * 0.035;
+      pointsRef.current.rotation.y = Math.cos(t * 0.06) * 0.025;
+    }
+    if (ringsGroupRef.current && showAmbientRings) {
+      ringsGroupRef.current.children.forEach((child, i) => {
+        child.rotation.z += delta * (0.12 + i * 0.04);
+        child.rotation.x = Math.PI * 0.35 + Math.sin(t * 0.4 + i) * 0.15;
+      });
     }
   });
 
@@ -99,6 +142,19 @@ export const CosmicDust: React.FC<CosmicDustProps> = ({
     <group>
       <points ref={pointsRef} geometry={geometry} material={material} frustumCulled={false} />
       {showSpine && <mesh geometry={spineGeometry} material={spineMaterial} />}
+      {showAmbientRings && (
+        <group ref={ringsGroupRef}>
+          {ringAnchors.map((anchor, idx) => (
+            <mesh
+              key={idx}
+              position={anchor.pos}
+              scale={anchor.scale}
+              geometry={ringGeometry}
+              material={ringMaterial}
+            />
+          ))}
+        </group>
+      )}
     </group>
   );
 };

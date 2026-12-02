@@ -45,7 +45,7 @@ export default function HowWeWorkPage() {
       <ProcessFlythrough content={processContent} />
 
       {/* 2. Delivery Model & Code Ownership Commitments */}
-      <section className="bg-bg-subtle py-16 sm:py-20 border-y border-border relative">
+      <section className="bg-bg-subtle/60 backdrop-blur-[2px] py-16 sm:py-20 border-y border-border relative">
         <Container>
           <SectionHeading
             eyebrow={principlesSection.eyebrow}
@@ -80,7 +80,7 @@ export default function HowWeWorkPage() {
       </section>
 
       {/* 3. Frequently Asked Questions */}
-      <section className="py-16 sm:py-20 bg-bg">
+      <section className="py-16 sm:py-20 bg-bg/60 backdrop-blur-[2px]">
         <Container size="narrow">
           <SectionHeading
             eyebrow={faqsSection.eyebrow}

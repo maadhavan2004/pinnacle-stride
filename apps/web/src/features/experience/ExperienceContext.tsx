@@ -85,10 +85,26 @@ export const ExperienceProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     };
   }, []);
 
-  // Reset route scroll progress cleanly on pathname change
+  // Reset route scroll progress cleanly on pathname change, and sync scroll on all non-custom pages
   useEffect(() => {
     progressRef.current = 0;
     setActiveStation(0);
+
+    if (typeof window === 'undefined' || pathname === '/how-we-work' || pathname === '/') {
+      return;
+    }
+
+    const onScroll = () => {
+      const maxScroll = Math.max(
+        1,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      progressRef.current = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+    };
+
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, [pathname]);
 
   useEffect(() => {

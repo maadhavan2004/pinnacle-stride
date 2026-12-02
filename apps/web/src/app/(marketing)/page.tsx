@@ -187,7 +187,7 @@ export default function HomePage() {
         </section>
 
         {/* 4. FEATURED PROJECTS / PORTFOLIO */}
-        <section className="relative bg-bg-subtle/90 py-14 sm:py-16 border-y border-border">
+        <section className="relative bg-bg-subtle/60 backdrop-blur-[2px] py-14 sm:py-16 border-y border-border">
           <Container>
             <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 sm:mb-10 gap-3">
               <div>
@@ -299,7 +299,7 @@ export default function HomePage() {
         </section>
 
         {/* 6. HOW WE WORK TEASER (LINKS DIRECTLY TO 3D FLY-THROUGH) */}
-        <section className="relative bg-bg-subtle/90 py-16 sm:py-20 border-y border-border">
+        <section className="relative bg-bg-subtle/60 backdrop-blur-[2px] py-16 sm:py-20 border-y border-border">
           <Container>
             <div className="max-w-3xl mx-auto text-center space-y-5">
               <span className="inline-block text-xs font-mono uppercase tracking-wider text-primary font-semibold">

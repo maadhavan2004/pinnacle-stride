@@ -9,7 +9,7 @@ export default function LegalLayout({ children }: { children: React.ReactNode })
     <>
       <SkipLink />
       <Header />
-      <main id="main-content" className="flex-1 w-full">
+      <main id="main-content" className="flex-1 w-full relative z-10">
         {children}
       </main>
       <Footer />

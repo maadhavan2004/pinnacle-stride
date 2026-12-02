@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Inter, JetBrains_Mono } from 'next/font/google';
+import { ExperienceShell } from '@/features/experience/ExperienceShell';
 import './globals.css';
 
 const inter = Inter({
@@ -64,8 +65,8 @@ export default function RootLayout({
       lang="en"
       className={`dark scroll-smooth ${inter.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="min-h-screen flex flex-col antialiased selection:bg-primary/25 selection:text-text bg-bg text-text font-sans">
-        {children}
+      <body className="min-h-screen flex flex-col antialiased selection:bg-primary/25 selection:text-text bg-bg text-text font-sans relative">
+        <ExperienceShell>{children}</ExperienceShell>
       </body>
     </html>
   );

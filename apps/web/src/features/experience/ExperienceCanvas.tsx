@@ -107,11 +107,12 @@ export const ExperienceCanvas: React.FC = () => {
   }
 
   const isProcessPage = pathname === '/how-we-work';
-  const showLogoParticles = pathname === '/' || pathname === '/about';
+  const showLogoParticles = pathname === '/';
+  const showAmbientRings = !isProcessPage && pathname !== '/';
 
   return (
     <div
-      className="fixed inset-0 -z-20 pointer-events-none"
+      className="fixed inset-0 z-0 pointer-events-none"
       aria-hidden="true"
     >
       <CanvasErrorBoundary onError={() => setWebGLSupported(false)}>
@@ -170,9 +171,11 @@ export const ExperienceCanvas: React.FC = () => {
             curve={curve}
             isMobile={isMobile}
             showSpine={isProcessPage || pathname === '/'}
+            showAmbientRings={showAmbientRings}
+            reducedMotion={reducedMotion}
           />
 
-          {/* Interactive Extruded Logo Particle Disintegration Cloud on Hero Views */}
+          {/* Interactive Extruded Logo Particle Disintegration Cloud on Hero */}
           {showLogoParticles && (
             <ParticleLogoModel
               position={isMobile ? [0, 1.35, 0.8] : [2.1, 0.15, 0.6]}
