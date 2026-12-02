@@ -59,7 +59,7 @@ export default async function ServiceDetailPage({ params }: Props) {
             {service.summary}
           </p>
 
-          <div className="p-3 rounded-lg bg-surface border border-border text-xs font-mono text-text-muted flex items-center gap-2 shadow-xs">
+          <div className="p-3 rounded-lg bg-surface/80 backdrop-blur-md border border-border text-xs font-mono text-text-muted flex items-center gap-2 shadow-xs">
             <ShieldCheck className="w-4 h-4 text-primary shrink-0" />
             <span>{service.scopingNote}</span>
           </div>
@@ -109,7 +109,7 @@ export default async function ServiceDetailPage({ params }: Props) {
               {service.whatWeBuild.map((item, i) => (
                 <div
                   key={i}
-                  className="p-3.5 rounded-lg bg-surface border border-border text-xs text-text flex items-start gap-2.5 shadow-xs"
+                  className="p-3.5 rounded-lg bg-surface/80 backdrop-blur-md border border-border text-xs text-text flex items-start gap-2.5 shadow-xs"
                 >
                   <CheckCircle2 className="w-3.5 h-3.5 text-primary shrink-0 mt-0.5" />
                   <span>{item}</span>

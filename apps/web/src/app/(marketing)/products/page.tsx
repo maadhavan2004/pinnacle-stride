@@ -47,7 +47,7 @@ export default function ProductsPage() {
 
       {/* Featured In-Development Product Showcase */}
       <Container>
-        <div className="rounded-2xl border border-border bg-surface p-6 sm:p-10 lg:p-12 shadow-md">
+        <div className="rounded-2xl border border-border bg-surface/80 backdrop-blur-md p-6 sm:p-10 lg:p-12 shadow-md">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
             <div className="lg:col-span-7 space-y-6">
               <div className="space-y-2">
@@ -68,7 +68,7 @@ export default function ProductsPage() {
                 </p>
               </div>
 
-              <div className="p-4 rounded-xl bg-bg border border-border space-y-2">
+              <div className="p-4 rounded-xl bg-bg/60 border border-border space-y-2">
                 <div className="text-xs font-mono uppercase tracking-wider text-text font-semibold flex items-center gap-1.5">
                   <Terminal className="w-3.5 h-3.5 text-primary" />
                   The Problem It Solves:
@@ -88,7 +88,7 @@ export default function ProductsPage() {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-                <div className="p-4 rounded-xl bg-bg border border-border space-y-1.5">
+                <div className="p-4 rounded-xl bg-bg/60 border border-border space-y-1.5">
                   <div className="text-xs font-mono uppercase tracking-wider text-text-subtle font-semibold">
                     Target Users
                   </div>
@@ -97,7 +97,7 @@ export default function ProductsPage() {
                   </p>
                 </div>
 
-                <div className="p-4 rounded-xl bg-bg border border-border space-y-1.5">
+                <div className="p-4 rounded-xl bg-bg/60 border border-border space-y-1.5">
                   <div className="text-xs font-mono uppercase tracking-wider text-text-subtle font-semibold">
                     Expected Value
                   </div>
@@ -124,14 +124,14 @@ export default function ProductsPage() {
 
             {/* Right Column */}
             <div className="lg:col-span-5 flex flex-col gap-5 w-full">
-              <div className="flex items-center justify-between lg:justify-end gap-3 p-3 rounded-xl bg-bg border border-border">
+              <div className="flex items-center justify-between lg:justify-end gap-3 p-3 rounded-xl bg-bg/60 border border-border">
                 <span className="text-xs text-text-muted font-medium">Product Status:</span>
                 <Badge variant="status-amber" size="md">
                   In Development
                 </Badge>
               </div>
 
-              <div className="p-6 rounded-xl bg-bg border border-border space-y-5 shadow-sm">
+              <div className="p-6 rounded-xl bg-bg/60 border border-border space-y-5 shadow-sm">
                 <div className="flex items-center justify-between pb-3 border-b border-border">
                   <div className="flex items-center gap-2">
                     <div className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/25 text-primary flex items-center justify-center">
@@ -201,7 +201,7 @@ export default function ProductsPage() {
 
       {/* Suggest an Idea Card */}
       <Container size="narrow">
-        <div className="p-6 sm:p-8 rounded-xl bg-surface border border-border text-center space-y-3 shadow-xs">
+        <div className="p-6 sm:p-8 rounded-xl bg-surface/80 backdrop-blur-md border border-border text-center space-y-3 shadow-xs">
           <div className="w-9 h-9 rounded-lg bg-primary/10 border border-primary/25 text-primary flex items-center justify-center mx-auto">
             <Lightbulb className="w-4 h-4" />
           </div>

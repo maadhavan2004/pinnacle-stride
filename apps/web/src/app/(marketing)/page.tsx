@@ -142,7 +142,7 @@ export default function HomePage() {
         {/* 3. IN-DEVELOPMENT FLAGSHIP PRODUCT PREVIEW */}
         <section className="relative">
           <Container>
-            <div className="rounded-2xl border border-border bg-surface p-6 sm:p-10 shadow-md">
+            <div className="rounded-2xl border border-border bg-surface/80 backdrop-blur-md p-6 sm:p-10 shadow-md">
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
                 <div className="space-y-3 max-w-2xl">
                   <div className="flex flex-wrap items-center gap-3">
@@ -169,7 +169,7 @@ export default function HomePage() {
                   </div>
                 </div>
 
-                <div className="lg:w-72 p-5 rounded-xl bg-bg border border-border space-y-4 shrink-0">
+                <div className="lg:w-72 p-5 rounded-xl bg-bg/65 backdrop-blur-sm border border-border space-y-4 shrink-0">
                   <div className="text-xs font-mono text-text-muted">
                     Target users: Technical teams & software architects
                   </div>
@@ -269,7 +269,7 @@ export default function HomePage() {
               {technologyCategories.map((cat) => (
                 <div
                   key={cat.id}
-                  className="p-5 rounded-xl bg-surface border border-border space-y-3 shadow-xs"
+                  className="p-5 rounded-xl bg-surface/80 backdrop-blur-md border border-border space-y-3 shadow-xs"
                 >
                   <div className="flex items-center justify-between">
                     <h3 className="font-semibold text-sm text-text">
@@ -328,7 +328,7 @@ export default function HomePage() {
         {/* 7. FINAL CALL TO ACTION */}
         <section className="relative">
           <Container>
-            <div className="rounded-2xl p-8 sm:p-12 bg-surface border border-border text-center flex flex-col items-center max-w-3xl mx-auto shadow-md">
+            <div className="rounded-2xl p-8 sm:p-12 bg-surface/80 backdrop-blur-md border border-border text-center flex flex-col items-center max-w-3xl mx-auto shadow-md">
               <span className="text-xs font-mono uppercase tracking-wider text-primary font-semibold mb-2">
                 Start a Conversation
               </span>

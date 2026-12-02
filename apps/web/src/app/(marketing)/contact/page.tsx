@@ -76,7 +76,7 @@ export default function ContactPage() {
           </div>
 
           <div className="lg:col-span-5 space-y-6 lg:sticky lg:top-24">
-            <div className="p-6 sm:p-7 rounded-2xl bg-surface border border-border space-y-5 shadow-sm">
+            <div className="p-6 sm:p-7 rounded-2xl bg-surface/80 backdrop-blur-md border border-border space-y-5 shadow-sm">
               <div className="flex items-center gap-2 pb-2 border-b border-border">
                 <ShieldCheck className="w-4 h-4 text-primary" />
                 <h2 className="text-sm font-bold text-text uppercase tracking-wider font-mono">

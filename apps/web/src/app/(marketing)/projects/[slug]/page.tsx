@@ -121,7 +121,7 @@ export default async function CaseStudyPage({ params }: Props) {
         {/* 2-Column Content Layout: Desktop Sticky TOC + Case Study Body */}
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-10 pt-10 items-start">
           {/* Sticky Desktop Table of Contents */}
-          <aside className="hidden lg:block lg:col-span-1 sticky top-24 space-y-3 p-4 rounded-xl bg-surface border border-border text-xs">
+          <aside className="hidden lg:block lg:col-span-1 sticky top-24 space-y-3 p-4 rounded-xl bg-surface/80 backdrop-blur-md border border-border text-xs">
             <div className="text-[10px] font-mono uppercase tracking-wider text-text-subtle font-semibold">
               Contents
             </div>
@@ -163,7 +163,7 @@ export default async function CaseStudyPage({ params }: Props) {
               <h2 className="text-base font-semibold text-text">
                 2. Problem Statement
               </h2>
-              <div className="p-4 rounded-xl bg-bg-subtle border border-border">
+              <div className="p-4 rounded-xl bg-bg-subtle/60 backdrop-blur-sm border border-border">
                 <p className="text-xs sm:text-sm text-text-muted leading-relaxed">
                   {project.problem}
                 </p>
@@ -189,7 +189,7 @@ export default async function CaseStudyPage({ params }: Props) {
                 {project.features.map((feature, i) => (
                   <div
                     key={i}
-                    className="p-3 rounded-lg bg-surface border border-border text-xs text-text flex items-start gap-2 shadow-xs"
+                    className="p-3 rounded-lg bg-surface/80 backdrop-blur-md border border-border text-xs text-text flex items-start gap-2 shadow-xs"
                   >
                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />
                     <span>{feature}</span>
@@ -239,7 +239,7 @@ export default async function CaseStudyPage({ params }: Props) {
 
             {/* 8. Links & CTA */}
             <section id="links" className="scroll-mt-24 pt-6 border-t border-border space-y-4">
-              <div className="p-6 rounded-xl bg-surface border border-border flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xs">
+              <div className="p-6 rounded-xl bg-surface/80 backdrop-blur-md border border-border flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xs">
                 <div>
                   <h3 className="text-sm font-semibold text-text">
                     Interested in a similar architecture?

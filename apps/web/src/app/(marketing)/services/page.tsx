@@ -44,7 +44,7 @@ export default function ServicesPage() {
               <div
                 key={service.slug}
                 id={service.slug}
-                className="p-6 sm:p-8 rounded-xl bg-surface border border-border shadow-xs flex flex-col lg:flex-row gap-8 items-start justify-between"
+                className="p-6 sm:p-8 rounded-xl bg-surface/80 backdrop-blur-md border border-border shadow-xs flex flex-col lg:flex-row gap-8 items-start justify-between"
               >
                 {/* Left Overview Column */}
                 <div className="lg:max-w-xl space-y-4">
@@ -71,7 +71,7 @@ export default function ServicesPage() {
                     <div className="text-[11px] font-mono uppercase tracking-wider text-text-subtle mb-1.5">
                       Business Problem Addressed:
                     </div>
-                    <p className="text-xs text-text-muted leading-relaxed bg-bg-subtle p-3 rounded-lg border border-border">
+                    <p className="text-xs text-text-muted leading-relaxed bg-bg-subtle/60 p-3 rounded-lg border border-border">
                       {service.problemSolved}
                     </p>
                   </div>
@@ -95,7 +95,7 @@ export default function ServicesPage() {
                 </div>
 
                 {/* Right What We Build Column */}
-                <div className="w-full lg:w-80 space-y-4 bg-bg-subtle/70 p-5 rounded-lg border border-border text-xs">
+                <div className="w-full lg:w-80 space-y-4 bg-bg-subtle/55 backdrop-blur-sm p-5 rounded-lg border border-border text-xs">
                   <div>
                     <h3 className="text-[11px] font-mono uppercase tracking-wider text-text font-semibold mb-2.5">
                       What We Build:

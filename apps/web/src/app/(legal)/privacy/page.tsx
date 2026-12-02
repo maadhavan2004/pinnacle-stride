@@ -26,7 +26,7 @@ export default function PrivacyPage() {
             Last Updated: {doc.lastUpdated}
           </div>
 
-          <div className="p-4 rounded-xl bg-surface border border-border text-xs leading-relaxed flex items-start gap-3 shadow-xs">
+          <div className="p-4 rounded-xl bg-surface/80 backdrop-blur-md border border-border text-xs leading-relaxed flex items-start gap-3 shadow-xs">
             <ShieldCheck className="w-4 h-4 text-primary shrink-0 mt-0.5" />
             <div>
               <span className="font-semibold text-text">Plain-Language Summary: </span>

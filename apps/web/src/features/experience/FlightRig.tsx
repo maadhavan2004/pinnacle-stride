@@ -96,9 +96,10 @@ export const FlightRig: React.FC<FlightRigProps> = ({
     const dt = Math.min(delta, 0.1);
 
     let targetP = THREE.MathUtils.clamp(progressRef.current, 0, 0.995);
+    const t = state.clock.elapsedTime;
     if (ambientDrift) {
       targetP = THREE.MathUtils.clamp(
-        0.18 + Math.sin(state.clock.elapsedTime * 0.12) * 0.14 + targetP * 0.65,
+        0.18 + Math.sin(t * 0.12) * 0.14 + targetP * 0.65,
         0,
         0.995
       );
@@ -113,11 +114,19 @@ export const FlightRig: React.FC<FlightRigProps> = ({
     );
 
     const p = smoothedProgress.current;
-    curve.getPointAt(p, camPos);
-    curve.getTangentAt(p, forwardTangent);
+    // On scroll-locked routes (/, /how-we-work), add gentle Z-corridor glide while resting or between stops
+    const renderP = ambientDrift
+      ? p
+      : THREE.MathUtils.clamp(
+          p + (Math.sin(t * 0.15) * 0.045 + 0.045) * (onStationChange ? 0.55 : Math.max(0.25, 1 - p * 2.2)),
+          0,
+          0.995
+        );
 
-    // Apply subtle continuous ambient camera float on every route so entry & process feel alive at rest
-    const t = state.clock.elapsedTime;
+    curve.getPointAt(renderP, camPos);
+    curve.getTangentAt(renderP, forwardTangent);
+
+    // Apply subtle continuous ambient camera float on every route
     camPos.x += Math.sin(t * 0.42) * 0.14;
     camPos.y += Math.cos(t * 0.33) * 0.09;
 
@@ -128,13 +137,13 @@ export const FlightRig: React.FC<FlightRigProps> = ({
 
     camera.position.copy(camPos);
 
-    const aheadP = THREE.MathUtils.clamp(p + 0.08, 0, 1);
+    const aheadP = THREE.MathUtils.clamp(renderP + 0.08, 0, 1);
     curve.getPointAt(aheadP, lookAheadPt);
     camera.lookAt(lookAheadPt);
 
     // Gentle flight banking proportional to turn curvature
-    curve.getTangentAt(Math.max(0, p - 0.015), prevTangent);
-    curve.getTangentAt(Math.min(1, p + 0.015), currTangent);
+    curve.getTangentAt(Math.max(0, renderP - 0.015), prevTangent);
+    curve.getTangentAt(Math.min(1, renderP + 0.015), currTangent);
     const turnRate = prevTangent.x - currTangent.x;
     camera.rotation.z = THREE.MathUtils.clamp(turnRate * 1.25, -0.075, 0.075);
 
