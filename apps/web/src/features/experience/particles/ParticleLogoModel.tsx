@@ -38,14 +38,17 @@ const VELOCITY_FRAGMENT_SHADER = /* glsl */ `
   uniform float uTime;
   uniform float uDelta;
   uniform float uSpring;
-  uniform float uPush;
-  uniform float uRadius;
+  uniform float uCutRadius;
+  uniform float uCutPush;
+  uniform float uCutActive;
   uniform vec3 uCursor;
+  uniform vec3 uCursorPrev;
   uniform float uCursorSpeed;
+  uniform float uDisintegrate;
+  uniform float uScrollDir;
   uniform vec3 uShockwaveOrigin;
   uniform float uShockwaveStrength;
 
-  // Compact 3D divergence-free curl perturbation for fluid particle scatter
   vec3 hash33(vec3 p) {
     p = vec3(
       dot(p, vec3(127.1, 311.7, 74.7)),
@@ -56,41 +59,96 @@ const VELOCITY_FRAGMENT_SHADER = /* glsl */ `
   }
 
   vec3 curl(vec3 p) {
-    return hash33(floor(p * 3.0) * 0.33) * 0.45 +
+    return hash33(floor(p * 2.8) * 0.35) * 0.42 +
            vec3(
-             sin(p.y * 2.3 + uTime * 1.1),
-             cos(p.z * 2.1 - uTime * 0.9),
-             sin(p.x * 2.7 + uTime * 1.3)
-           ) * 0.55;
+             sin(p.y * 2.3 + uTime * 1.15),
+             cos(p.z * 2.1 - uTime * 0.95),
+             sin(p.x * 2.7 + uTime * 1.35)
+           ) * 0.58;
   }
 
   void main() {
     vec2 uv = gl_FragCoord.xy / resolution.xy;
     vec3 p = texture2D(texturePosition, uv).xyz;
-    vec3 v = texture2D(textureVelocity, uv).xyz;
+    vec4 velSample = texture2D(textureVelocity, uv);
+    vec3 v = velSample.xyz;
+    float heat = velSample.w;
     vec3 home = texture2D(uHomeTex, uv).xyz;
 
-    // 1. Elastic spring reintegration toward extruded logo home position
-    v += (home - p) * uSpring * uDelta;
+    // 1. Line-segment mouse slice & parting blade through the full extruded depth
+    float sliceHit = 0.0;
+    if (uCutActive > 0.5) {
+      vec2 seg = uCursor.xy - uCursorPrev.xy;
+      float segLen2 = dot(seg, seg);
+      float tSeg = segLen2 > 0.00001
+        ? clamp(dot(p.xy - uCursorPrev.xy, seg) / segLen2, 0.0, 1.0)
+        : 0.0;
+      vec2 closestXY = uCursorPrev.xy + seg * tSeg;
+      vec2 diffXY = p.xy - closestXY;
+      // Cylindrical/capsule distance cuts cleanly front-to-back across extrusion thickness
+      float distXY = sqrt(dot(diffXY, diffXY) + 0.08 * p.z * p.z);
+      sliceHit = smoothstep(uCutRadius, 0.0, distXY);
 
-    // 2. Cursor-driven disintegration blast
-    float dist = distance(p, uCursor);
-    float k = smoothstep(uRadius, 0.0, dist);
-    vec3 dir = normalize(p - uCursor + curl(p * 1.5 + uTime * 0.2) * 0.65 + vec3(0.0001));
-    v += dir * k * uPush * (0.4 + min(uCursorSpeed, 3.5)) * uDelta * 12.0;
+      if (sliceHit > 0.001) {
+        vec2 pushXY;
+        if (segLen2 > 0.00008) {
+          // Knife slice: part particles sharply perpendicular to cursor swipe + wake drag
+          vec2 segDir = normalize(seg);
+          vec2 perp = vec2(-segDir.y, segDir.x);
+          float side = dot(diffXY, perp);
+          float s = abs(side) > 0.001 ? sign(side) : sign(sin(home.x * 43.1 + home.y * 29.7) + 0.001);
+          pushXY = perp * s * 1.45 + segDir * 0.42;
+        } else {
+          // Hover disperse: swirl radially around resting pointer
+          pushXY = normalize(diffXY + curl(p * 2.2).xy * 0.35 + vec2(0.0001));
+        }
+        vec3 cutImpulse = vec3(
+          pushXY,
+          sin(distXY * 5.0 + home.x * 7.0) * 0.65
+        ) + curl(p * 1.9 + uTime * 0.4) * 0.4;
+
+        v += normalize(cutImpulse + vec3(0.0001)) * sliceHit * uCutPush * (0.7 + min(uCursorSpeed, 4.5)) * uDelta * 18.0;
+      }
+    }
+
+    // Store cut/scroll excitation heat in .w so severed wakes stay cleanly parted before healing
+    heat = max(0.0, heat - uDelta * 0.62);
+    heat = max(heat, sliceHit * (0.72 + min(uCursorSpeed * 0.12, 0.28)));
+    heat = max(heat, uDisintegrate * 0.85);
+    heat = clamp(heat, 0.0, 1.0);
+
+    // 2. Scroll-driven disintegration <-> reintegration vortex (reverses cleanly on scroll up vs down)
+    if (uDisintegrate > 0.005) {
+      vec3 noiseVec = curl(home * 1.45 + vec3(0.0, uScrollDir * uTime * 0.6, uTime * 0.25));
+      vec3 radialDir = normalize(home + noiseVec * 0.95 + vec3(0.0, 0.0, 0.22));
+      vec3 swirlDir = vec3(-p.y * 0.65, p.x * 0.65, noiseVec.z) * uScrollDir;
+      vec3 streamDir = vec3(noiseVec.x * 0.4, uScrollDir * 1.15, -0.35);
+
+      v += (radialDir * 7.8 + swirlDir * 4.2 + streamDir * 3.4) * uDisintegrate * uDelta;
+    } else {
+      // Subtle organic edge shimmer so the sculpture breathes softly at rest
+      vec3 shimmer = curl(home * 2.1 + uTime * 0.45);
+      v += shimmer * 0.16 * uDelta;
+    }
 
     // 3. Click-origin shockwave on route transition
     if (uShockwaveStrength > 0.001) {
       float sDist = distance(p, uShockwaveOrigin);
-      float sMask = smoothstep(uRadius * 2.2, 0.0, sDist);
+      float sMask = smoothstep(uCutRadius * 3.2, 0.0, sDist);
       vec3 sDir = normalize(p - uShockwaveOrigin + vec3(0.0, 0.0, 0.45));
-      v += sDir * sMask * uShockwaveStrength * uDelta * 28.0;
+      v += sDir * sMask * uShockwaveStrength * uDelta * 30.0;
     }
 
-    // 4. Damping
-    v *= 0.94;
+    // 4. Elastic spring pulls particles back to form the logo whenever heat & disintegration clear
+    float springScale = mix(1.0, 0.06, clamp(uDisintegrate * 1.15 + sliceHit * 0.9, 0.0, 1.0));
+    springScale *= mix(1.0, 0.28, heat);
+    v += (home - p) * (uSpring * springScale) * uDelta;
 
-    gl_FragColor = vec4(v, 1.0);
+    // 5. Viscous damping (lighter during disintegration so dispersed ribbon glides smoothly)
+    float damping = mix(0.905, 0.955, clamp(uDisintegrate + sliceHit * 0.5, 0.0, 1.0));
+    v *= damping;
+
+    gl_FragColor = vec4(v, heat);
   }
 `;
 
@@ -100,21 +158,24 @@ const POINTS_VERTEX_SHADER = /* glsl */ `
   uniform float uPointSize;
   uniform float uStaticMode;
   attribute vec2 reference;
-  varying float vSpeed;
+  varying float vEnergy;
 
   void main() {
     vec3 worldPos = position;
-    float speed = 0.0;
+    float energy = 0.0;
 
     if (uStaticMode < 0.5) {
       worldPos = texture2D(uPositionTex, reference).xyz;
-      vec3 vel = texture2D(uVelocityTex, reference).xyz;
-      speed = length(vel);
+      vec4 velSample = texture2D(uVelocityTex, reference);
+      float speed = length(velSample.xyz);
+      float heat = velSample.w;
+      energy = clamp(max(speed * 0.34, heat * 0.9), 0.0, 1.0);
     }
 
-    vSpeed = speed;
+    vEnergy = energy;
     vec4 mvPosition = modelViewMatrix * vec4(worldPos, 1.0);
-    gl_PointSize = clamp(uPointSize * (8.5 / max(-mvPosition.z, 1.0)), 1.5, 6.0);
+    float sizeBoost = 1.0 + energy * 0.55;
+    gl_PointSize = clamp(uPointSize * sizeBoost * (8.5 / max(-mvPosition.z, 1.0)), 1.5, 6.8);
     gl_Position = projectionMatrix * mvPosition;
   }
 `;
@@ -122,45 +183,48 @@ const POINTS_VERTEX_SHADER = /* glsl */ `
 const POINTS_FRAGMENT_SHADER = /* glsl */ `
   uniform vec3 uColorRest;
   uniform vec3 uColorActive;
-  varying float vSpeed;
+  uniform vec3 uColorHot;
+  uniform float uOpacity;
+  varying float vEnergy;
 
   void main() {
     vec2 c = gl_PointCoord - vec2(0.5);
     float r2 = dot(c, c);
     if (r2 > 0.25) discard;
 
-    float alpha = 1.0 - smoothstep(0.12, 0.25, r2);
-    float energy = clamp(vSpeed * 0.42, 0.0, 1.0);
-    vec3 col = mix(uColorRest, uColorActive, energy);
+    float alpha = 1.0 - smoothstep(0.11, 0.25, r2);
+    vec3 col = mix(uColorRest, uColorActive, smoothstep(0.0, 0.55, vEnergy));
+    col = mix(col, uColorHot, smoothstep(0.55, 1.0, vEnergy));
 
-    gl_FragColor = vec4(col, alpha * (0.85 + 0.15 * energy));
+    float finalAlpha = alpha * mix(uOpacity * 0.78, min(1.0, uOpacity + 0.42), vEnergy);
+    gl_FragColor = vec4(col, finalAlpha);
   }
 `;
 
 interface ParticleLogoModelProps {
-  position: [number, number, number];
+  pathname: string;
+  progressRef: React.MutableRefObject<number>;
   isMobile: boolean;
-  downgradeTier: number; // 0 = high (384x384), 1 = medium (256x256), 2 = low (160x160)
+  downgradeTier: number;
   reducedMotion: boolean;
   shockwaveRef: React.MutableRefObject<ShockwaveState>;
-  visible: boolean;
 }
 
 export const ParticleLogoModel: React.FC<ParticleLogoModelProps> = ({
-  position,
+  pathname,
+  progressRef,
   isMobile,
   downgradeTier,
   reducedMotion,
   shockwaveRef,
-  visible,
 }) => {
-  const { gl, camera, pointer } = useThree();
+  const { gl, camera } = useThree();
   const pointsRef = useRef<THREE.Points>(null);
 
   const texSize = useMemo(() => {
     if (isMobile || downgradeTier >= 2) return 256; // 65,536 particles
     if (downgradeTier === 1) return 320; // 102,400 particles
-    return 384; // 147,456 particles (in 100k-260k target band)
+    return 384; // 147,456 particles
   }, [isMobile, downgradeTier]);
 
   const count = texSize * texSize;
@@ -187,7 +251,6 @@ export const ParticleLogoModel: React.FC<ParticleLogoModelProps> = ({
           bevelSegments: 2,
           curveSegments: 16,
         });
-        // Center 24x24 SVG space around (0,0,0) and flip Y upward, scale to ~4.6 units tall
         geo.translate(-12, -12, -1.1);
         geo.scale(0.21, -0.21, 0.21);
         extrudeGeos.push(geo);
@@ -227,7 +290,6 @@ export const ParticleLogoModel: React.FC<ParticleLogoModelProps> = ({
     return homeArray;
   }, [count]);
 
-  // Build BufferGeometry attributes (position + GPU texture lookup reference UV)
   const geometry = useMemo(() => {
     const geo = new THREE.BufferGeometry();
     const positions = new Float32Array(count * 3);
@@ -249,7 +311,7 @@ export const ParticleLogoModel: React.FC<ParticleLogoModelProps> = ({
     return geo;
   }, [count, texSize, sampledHomePositions]);
 
-  // Setup GPGPU Simulation (skipped if reducedMotion or float FBO unsupported)
+  // Setup GPGPU Simulation
   const gpgpu = useMemo(() => {
     if (reducedMotion) return null;
 
@@ -270,7 +332,19 @@ export const ParticleLogoModel: React.FC<ParticleLogoModelProps> = ({
       );
       homeTex.needsUpdate = true;
 
-      if (dtPos.image.data) dtPos.image.data.set(sampledHomePositions);
+      // Seed slightly dispersed starting positions so the logo visibly coalesces on entry
+      if (dtPos.image.data) {
+        const dst = dtPos.image.data;
+        for (let i = 0; i < count; i++) {
+          const j = i * 4;
+          const seed = Math.sin(i * 12.9898) * 43758.5453;
+          const r = (seed - Math.floor(seed)) * 2.0 - 1.0;
+          dst[j] = sampledHomePositions[j]! * 1.45 + r * 0.55;
+          dst[j + 1] = sampledHomePositions[j + 1]! * 1.45 + Math.cos(i) * 0.45;
+          dst[j + 2] = sampledHomePositions[j + 2]! + Math.sin(i * 0.7) * 0.8;
+          dst[j + 3] = 1.0;
+        }
+      }
       if (dtVel.image.data) dtVel.image.data.fill(0);
 
       const posVar = gpuCompute.addVariable('texturePosition', POSITION_FRAGMENT_SHADER, dtPos);
@@ -287,11 +361,15 @@ export const ParticleLogoModel: React.FC<ParticleLogoModelProps> = ({
         uHomeTex: { value: homeTex },
         uTime: { value: 0 },
         uDelta: { value: 0.016 },
-        uSpring: { value: 3.4 },
-        uPush: { value: 1.9 },
-        uRadius: { value: 1.55 },
+        uSpring: { value: 5.2 },
+        uCutRadius: { value: 0.62 },
+        uCutPush: { value: 2.6 },
+        uCutActive: { value: 0.0 },
         uCursor: { value: new THREE.Vector3(99, 99, 0) },
+        uCursorPrev: { value: new THREE.Vector3(99, 99, 0) },
         uCursorSpeed: { value: 0 },
+        uDisintegrate: { value: 0.55 },
+        uScrollDir: { value: 1.0 },
         uShockwaveOrigin: { value: new THREE.Vector3(0, 0, 0) },
         uShockwaveStrength: { value: 0 },
       };
@@ -308,17 +386,19 @@ export const ParticleLogoModel: React.FC<ParticleLogoModelProps> = ({
     } catch {
       return null;
     }
-  }, [reducedMotion, texSize, gl, sampledHomePositions]);
+  }, [reducedMotion, texSize, count, gl, sampledHomePositions]);
 
   const shaderMaterial = useMemo(() => {
     return new THREE.ShaderMaterial({
       uniforms: {
         uPositionTex: { value: null },
         uVelocityTex: { value: null },
-        uPointSize: { value: isMobile ? 2.4 : 2.1 },
+        uPointSize: { value: isMobile ? 2.3 : 2.0 },
         uStaticMode: { value: gpgpu ? 0.0 : 1.0 },
-        uColorRest: { value: new THREE.Color(theme.colors.dark.text) },
+        uColorRest: { value: new THREE.Color('#B8C2D4') },
         uColorActive: { value: new THREE.Color(theme.colors.dark.primary) },
+        uColorHot: { value: new THREE.Color('#8AB0FF') },
+        uOpacity: { value: 0.85 },
       },
       vertexShader: POINTS_VERTEX_SHADER,
       fragmentShader: POINTS_FRAGMENT_SHADER,
@@ -339,71 +419,220 @@ export const ParticleLogoModel: React.FC<ParticleLogoModelProps> = ({
     };
   }, [geometry, shaderMaterial, gpgpu]);
 
-  // Cursor raycasting onto model-depth plane + idle touch sweep
-  const raycaster = useMemo(() => new THREE.Raycaster(), []);
-  const depthPlane = useMemo(() => new THREE.Plane(new THREE.Vector3(0, 0, 1), -position[2]), [position]);
-  const intersectPt = useMemo(() => new THREE.Vector3(), []);
-  const prevCursor = useRef(new THREE.Vector3(99, 99, 0));
-  const localOrigin = useMemo(() => new THREE.Vector3(position[0], position[1], position[2]), [position]);
-  const lastPointerMoveTime = useRef(0);
+  // Direct window pointer + scroll / wheel tracking (works behind any DOM layer on every page)
+  const pointerState = useRef({
+    ndcX: 0,
+    ndcY: 0,
+    down: false,
+    lastMoveTime: -99999,
+    initialized: false,
+  });
+
+  const scrollBurstRef = useRef(0.5); // subtle coalescence pulse on initial mount
+  const scrollDirRef = useRef(1);
+  const lastScrollYRef = useRef(0);
+  const smoothedHeroWeight = useRef(pathname === '/' ? 1 : 0);
+
+  // Trigger a brief scatter-and-reassemble wave cleanly on route change
+  useEffect(() => {
+    scrollBurstRef.current = Math.max(scrollBurstRef.current, 0.65);
+    lastScrollYRef.current = typeof window !== 'undefined' ? window.scrollY : 0;
+  }, [pathname]);
 
   useEffect(() => {
-    const onMove = () => {
-      lastPointerMoveTime.current = performance.now();
+    if (typeof window === 'undefined') return;
+    lastScrollYRef.current = window.scrollY;
+
+    const updatePointer = (clientX: number, clientY: number) => {
+      const w = window.innerWidth || 1;
+      const h = window.innerHeight || 1;
+      pointerState.current.ndcX = (clientX / w) * 2 - 1;
+      pointerState.current.ndcY = -(clientY / h) * 2 + 1;
+      pointerState.current.lastMoveTime = performance.now();
     };
-    window.addEventListener('pointermove', onMove, { passive: true });
-    window.addEventListener('touchmove', onMove, { passive: true });
+
+    const onPointerMove = (e: PointerEvent) => {
+      updatePointer(e.clientX, e.clientY);
+    };
+    const onPointerDown = (e: PointerEvent) => {
+      pointerState.current.down = true;
+      updatePointer(e.clientX, e.clientY);
+    };
+    const onPointerUp = () => {
+      pointerState.current.down = false;
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      const t = e.touches[0];
+      if (t) updatePointer(t.clientX, t.clientY);
+    };
+
+    const triggerScrollPulse = (deltaY: number) => {
+      if (Math.abs(deltaY) < 0.5) return;
+      scrollDirRef.current = deltaY > 0 ? 1 : -1;
+      const impulse = Math.min(0.95, Math.abs(deltaY) / 140);
+      scrollBurstRef.current = Math.min(1.0, Math.max(scrollBurstRef.current, impulse * 0.7) + impulse * 0.45);
+    };
+
+    const onScroll = () => {
+      const sy = window.scrollY;
+      const dy = sy - lastScrollYRef.current;
+      lastScrollYRef.current = sy;
+      triggerScrollPulse(dy);
+    };
+
+    const onWheel = (e: WheelEvent) => {
+      // Immediate response even at top/bottom scroll boundaries
+      triggerScrollPulse(e.deltaY);
+    };
+
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('pointerdown', onPointerDown, { passive: true });
+    window.addEventListener('pointerup', onPointerUp, { passive: true });
+    window.addEventListener('touchmove', onTouchMove, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('wheel', onWheel, { passive: true });
+
     return () => {
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('touchmove', onMove);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('touchmove', onTouchMove);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('wheel', onWheel);
     };
   }, []);
 
-  useFrame((state, delta) => {
-    if (!visible || !pointsRef.current) return;
+  // Reusable scratch math objects (zero allocations in useFrame)
+  const raycaster = useMemo(() => new THREE.Raycaster(), []);
+  const ndcVec = useMemo(() => new THREE.Vector2(), []);
+  const camDir = useMemo(() => new THREE.Vector3(), []);
+  const worldCenter = useMemo(() => new THREE.Vector3(), []);
+  const cutPlane = useMemo(() => new THREE.Plane(), []);
+  const localHit = useMemo(() => new THREE.Vector3(), []);
+  const localOffset = useMemo(() => new THREE.Vector3(), []);
+  const targetWorldPos = useMemo(() => new THREE.Vector3(), []);
+  const spinQuat = useMemo(() => new THREE.Quaternion(), []);
+  const eulerScratch = useMemo(() => new THREE.Euler(), []);
+  const prevLocalCursor = useRef(new THREE.Vector3(99, 99, 0));
 
-    // Gentle floating breath even in reduced-motion static cloud? Only rotate when animated
-    if (!reducedMotion) {
-      pointsRef.current.rotation.y = Math.sin(state.clock.elapsedTime * 0.35) * 0.14;
+  useFrame((state, delta) => {
+    const mesh = pointsRef.current;
+    if (!mesh) return;
+
+    const dt = Math.min(delta, 0.04);
+    const t = state.clock.elapsedTime;
+    const isHome = pathname === '/';
+    const isProcess = pathname === '/how-we-work';
+
+    // Smooth camera-relative framing across every page & scroll position
+    const targetHeroWeight = isHome
+      ? THREE.MathUtils.clamp(1 - progressRef.current / 0.22, 0, 1)
+      : 0;
+    smoothedHeroWeight.current = THREE.MathUtils.damp(
+      smoothedHeroWeight.current,
+      targetHeroWeight,
+      5.0,
+      dt
+    );
+    const hw = smoothedHeroWeight.current;
+
+    const heroX = isMobile ? 0 : 2.15;
+    const heroY = isMobile ? 1.15 : 0.08;
+    const heroZ = -8.35;
+
+    const ambientX = 0;
+    const ambientY = isMobile ? 0.22 : isProcess ? 0.12 : 0.0;
+    const ambientZ = isProcess ? -13.4 : isMobile ? -10.6 : -9.8;
+
+    localOffset.set(
+      THREE.MathUtils.lerp(ambientX, heroX, hw),
+      THREE.MathUtils.lerp(ambientY, heroY, hw),
+      THREE.MathUtils.lerp(ambientZ, heroZ, hw)
+    );
+    localOffset.applyQuaternion(camera.quaternion);
+    targetWorldPos.copy(camera.position).add(localOffset);
+
+    if (mesh.position.lengthSq() === 0 && targetWorldPos.lengthSq() > 0) {
+      mesh.position.copy(targetWorldPos);
+    } else {
+      mesh.position.lerp(targetWorldPos, Math.min(1, dt * 10));
     }
+
+    // Orient facing camera with gentle ambient 3D orbital sway
+    const swayY = reducedMotion ? 0 : Math.sin(t * 0.35) * 0.17;
+    const swayX = reducedMotion ? 0 : Math.cos(t * 0.27) * 0.06;
+    eulerScratch.set(swayX, swayY, 0);
+    spinQuat.setFromEuler(eulerScratch);
+    mesh.quaternion.copy(camera.quaternion).multiply(spinQuat);
+    mesh.updateMatrixWorld();
+
+    // Adapt opacity: bold on / top hero, balanced ambient glow behind inner-page cards
+    const ambientOpacity = reducedMotion ? 0.22 : isProcess ? 0.34 : 0.44;
+    shaderMaterial.uniforms.uOpacity.value = THREE.MathUtils.lerp(
+      ambientOpacity,
+      0.92,
+      hw
+    );
 
     if (!gpgpu) {
       shaderMaterial.uniforms.uStaticMode.value = 1.0;
       return;
     }
 
-    const dt = Math.min(delta, 0.04);
-    const t = state.clock.elapsedTime;
+    // Decay scroll disintegration burst smoothly so stopping scroll triggers fluid reintegration
+    scrollBurstRef.current = THREE.MathUtils.damp(scrollBurstRef.current, 0, 2.55, dt);
+    const activeDisintegrate =
+      scrollBurstRef.current < 0.008 ? 0.0 : scrollBurstRef.current;
 
     gpgpu.posVar.material.uniforms.uDelta.value = dt;
     gpgpu.velVar.material.uniforms.uDelta.value = dt;
     gpgpu.velVar.material.uniforms.uTime.value = t;
+    gpgpu.velVar.material.uniforms.uDisintegrate.value = activeDisintegrate;
+    gpgpu.velVar.material.uniforms.uScrollDir.value = scrollDirRef.current;
 
-    // Intersect pointer ray with plane at model Z depth
-    const timeSinceMove = performance.now() - lastPointerMoveTime.current;
-    if (timeSinceMove < 3500) {
-      raycaster.setFromCamera(pointer, camera);
-      if (raycaster.ray.intersectPlane(depthPlane, intersectPt)) {
-        intersectPt.sub(localOrigin);
-        // Apply inverse Y rotation of group so cursor aligns with rotated particles
-        intersectPt.applyAxisAngle(
-          new THREE.Vector3(0, 1, 0),
-          -pointsRef.current.rotation.y
-        );
+    // Exact camera-facing raycast converted to model local coordinates for cursor slicing
+    const timeSinceMove = performance.now() - pointerState.current.lastMoveTime;
+    const pointerActive = timeSinceMove < 2400;
+
+    if (pointerActive) {
+      camera.getWorldDirection(camDir).negate();
+      worldCenter.copy(mesh.position);
+      cutPlane.setFromNormalAndCoplanarPoint(camDir, worldCenter);
+
+      ndcVec.set(pointerState.current.ndcX, pointerState.current.ndcY);
+      raycaster.setFromCamera(ndcVec, camera);
+
+      if (raycaster.ray.intersectPlane(cutPlane, localHit)) {
+        mesh.worldToLocal(localHit);
+
+        if (!pointerState.current.initialized) {
+          prevLocalCursor.current.copy(localHit);
+          pointerState.current.initialized = true;
+        }
+
+        const cursorPrevUniform = gpgpu.velVar.material.uniforms.uCursorPrev.value as THREE.Vector3;
+        const cursorUniform = gpgpu.velVar.material.uniforms.uCursor.value as THREE.Vector3;
+
+        cursorPrevUniform.copy(prevLocalCursor.current);
+        cursorUniform.copy(localHit);
+
+        const moveDist = localHit.distanceTo(prevLocalCursor.current);
+        const speed = dt > 0 ? Math.min((moveDist / dt) * 0.24, 5.0) : 0;
+        const downBoost = pointerState.current.down ? 1.6 : 1.0;
+
+        gpgpu.velVar.material.uniforms.uCutActive.value = 1.0;
+        gpgpu.velVar.material.uniforms.uCursorSpeed.value = speed * downBoost;
+        gpgpu.velVar.material.uniforms.uCutRadius.value =
+          (pointerState.current.down ? 0.92 : 0.62) + Math.min(speed * 0.06, 0.28);
+        gpgpu.velVar.material.uniforms.uCutPush.value = 2.6 * downBoost;
+
+        prevLocalCursor.current.copy(localHit);
       }
     } else {
-      // Touch / idle gentle sweep so the particle sculpture stays subtly responsive
-      intersectPt.set(Math.sin(t * 0.7) * 2.2, Math.cos(t * 0.5) * 0.9, 0.25);
+      pointerState.current.initialized = false;
+      gpgpu.velVar.material.uniforms.uCutActive.value = 0.0;
+      gpgpu.velVar.material.uniforms.uCursorSpeed.value = 0.0;
     }
-
-    const cursorUniform = gpgpu.velVar.material.uniforms.uCursor.value as THREE.Vector3;
-    const cursorDist = intersectPt.distanceTo(prevCursor.current);
-    const cursorSpeed = dt > 0 ? Math.min(cursorDist / dt * 0.08, 3.5) : 0;
-
-    cursorUniform.copy(intersectPt);
-    prevCursor.current.copy(intersectPt);
-    gpgpu.velVar.material.uniforms.uCursorSpeed.value =
-      timeSinceMove < 3500 ? cursorSpeed : 0.25;
 
     // Click shockwave impulse from TransitionLink
     if (shockwaveRef.current.active) {
@@ -434,8 +663,6 @@ export const ParticleLogoModel: React.FC<ParticleLogoModelProps> = ({
   return (
     <points
       ref={pointsRef}
-      position={position}
-      visible={visible}
       geometry={geometry}
       material={shaderMaterial}
       frustumCulled={false}

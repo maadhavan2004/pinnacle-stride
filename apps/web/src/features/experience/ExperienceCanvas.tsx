@@ -107,7 +107,6 @@ export const ExperienceCanvas: React.FC = () => {
   }
 
   const isProcessPage = pathname === '/how-we-work';
-  const showLogoParticles = pathname === '/';
   const showAmbientRings = !isProcessPage && pathname !== '/';
 
   return (
@@ -175,17 +174,15 @@ export const ExperienceCanvas: React.FC = () => {
             reducedMotion={reducedMotion}
           />
 
-          {/* Interactive Extruded Logo Particle Disintegration Cloud on Hero */}
-          {showLogoParticles && (
-            <ParticleLogoModel
-              position={isMobile ? [0, 1.35, 0.8] : [2.1, 0.15, 0.6]}
-              isMobile={isMobile}
-              downgradeTier={downgradeTier}
-              reducedMotion={reducedMotion}
-              shockwaveRef={shockwaveRef}
-              visible={showLogoParticles}
-            />
-          )}
+          {/* Interactive Scroll-Disintegrating & Mouse-Sliceable Logo Particle Cloud across every public route */}
+          <ParticleLogoModel
+            pathname={pathname}
+            progressRef={progressRef}
+            isMobile={isMobile}
+            downgradeTier={downgradeTier}
+            reducedMotion={reducedMotion}
+            shockwaveRef={shockwaveRef}
+          />
 
           {/* 5 Engineering Stations on /how-we-work */}
           {isProcessPage && !reducedMotion && (
