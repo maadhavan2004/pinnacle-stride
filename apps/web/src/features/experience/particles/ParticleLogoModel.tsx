@@ -196,7 +196,7 @@ const POINTS_FRAGMENT_SHADER = /* glsl */ `
     vec3 col = mix(uColorRest, uColorActive, smoothstep(0.0, 0.55, vEnergy));
     col = mix(col, uColorHot, smoothstep(0.55, 1.0, vEnergy));
 
-    float finalAlpha = alpha * mix(uOpacity * 0.78, min(1.0, uOpacity + 0.42), vEnergy);
+    float finalAlpha = alpha * mix(uOpacity * 0.78, min(1.0, uOpacity + 0.56), vEnergy);
     gl_FragColor = vec4(col, finalAlpha);
   }
 `;
@@ -222,10 +222,9 @@ export const ParticleLogoModel: React.FC<ParticleLogoModelProps> = ({
   const pointsRef = useRef<THREE.Points>(null);
 
   const texSize = useMemo(() => {
-    if (isMobile || downgradeTier >= 2) return 256; // 65,536 particles
-    if (downgradeTier === 1) return 320; // 102,400 particles
-    return 384; // 147,456 particles
-  }, [isMobile, downgradeTier]);
+    // Keep texSize stable per device class so PerformanceMonitor never tears down and rebuilds live GPU FBOs mid-flight
+    return isMobile ? 256 : 320; // 65,536 mobile / 102,400 desktop particles
+  }, [isMobile]);
 
   const count = texSize * texSize;
   const theme = useMemo(() => getRuntimeTheme(), []);
@@ -311,9 +310,12 @@ export const ParticleLogoModel: React.FC<ParticleLogoModelProps> = ({
     return geo;
   }, [count, texSize, sampledHomePositions]);
 
-  // Setup GPGPU Simulation with automatic FloatType -> HalfFloatType fallback for broad desktop GPU support
+  // Setup GPGPU Simulation with strict FBO completeness verification and FloatType -> HalfFloatType fallback
   const gpgpu = useMemo(() => {
-    if (reducedMotion) return null;
+    if (reducedMotion) {
+      console.info('ParticleLogoModel: static mode active because prefers-reduced-motion is enabled.');
+      return null;
+    }
 
     const initSimulation = (dataType: THREE.TextureDataType) => {
       let gpuCompute: GPUComputationRenderer | null = null;
@@ -382,6 +384,18 @@ export const ParticleLogoModel: React.FC<ParticleLogoModelProps> = ({
           return null;
         }
 
+        // Verify actual GPU render target completeness (GPUComputationRenderer.init() skips framebuffer status checks)
+        const rawGl = gl.getContext();
+        const prevRt = gl.getRenderTarget();
+        gl.setRenderTarget(gpuCompute.getCurrentRenderTarget(posVar));
+        const fbStatus = rawGl.checkFramebufferStatus(rawGl.FRAMEBUFFER);
+        gl.setRenderTarget(prevRt);
+        if (fbStatus !== rawGl.FRAMEBUFFER_COMPLETE) {
+          gpuCompute.dispose();
+          homeTex.dispose();
+          return null;
+        }
+
         return { gpuCompute, posVar, velVar, homeTex };
       } catch {
         gpuCompute?.dispose();
@@ -390,10 +404,15 @@ export const ParticleLogoModel: React.FC<ParticleLogoModelProps> = ({
       }
     };
 
-    if (gl.capabilities.isWebGL2) {
-      return initSimulation(THREE.FloatType) ?? initSimulation(THREE.HalfFloatType);
+    const hasFloatFbo =
+      gl.capabilities.isWebGL2 && Boolean(gl.extensions.get('EXT_color_buffer_float'));
+    const sim =
+      (hasFloatFbo ? initSimulation(THREE.FloatType) : null) ??
+      initSimulation(THREE.HalfFloatType);
+    if (!sim) {
+      console.warn('ParticleLogoModel: GPU FBO unavailable on this device, falling back to static points.');
     }
-    return initSimulation(THREE.HalfFloatType);
+    return sim;
   }, [reducedMotion, texSize, count, gl, sampledHomePositions]);
 
   const shaderMaterial = useMemo(() => {
