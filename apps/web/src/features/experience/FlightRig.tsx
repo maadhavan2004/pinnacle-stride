@@ -116,6 +116,11 @@ export const FlightRig: React.FC<FlightRigProps> = ({
     curve.getPointAt(p, camPos);
     curve.getTangentAt(p, forwardTangent);
 
+    // Apply subtle continuous ambient camera float on every route so entry & process feel alive at rest
+    const t = state.clock.elapsedTime;
+    camPos.x += Math.sin(t * 0.42) * 0.14;
+    camPos.y += Math.cos(t * 0.33) * 0.09;
+
     // Apply tangent forward push during TransitionLink page transitions
     if (pushImpulseRef.current > 0.001) {
       camPos.addScaledVector(forwardTangent, pushImpulseRef.current);

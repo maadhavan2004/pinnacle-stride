@@ -107,7 +107,7 @@ export const ExperienceCanvas: React.FC = () => {
   }
 
   const isProcessPage = pathname === '/how-we-work';
-  const showAmbientRings = !isProcessPage && pathname !== '/';
+  const showAmbientRings = true;
 
   return (
     <div
@@ -169,7 +169,7 @@ export const ExperienceCanvas: React.FC = () => {
           <CosmicDust
             curve={curve}
             isMobile={isMobile}
-            showSpine={isProcessPage || pathname === '/'}
+            showSpine={isProcessPage}
             showAmbientRings={showAmbientRings}
             reducedMotion={reducedMotion}
           />

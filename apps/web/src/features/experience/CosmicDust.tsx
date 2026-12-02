@@ -78,26 +78,30 @@ export const CosmicDust: React.FC<CosmicDustProps> = ({
       depthWrite: false,
     });
 
-    const tubeGeo = new THREE.TubeGeometry(curve, isMobile ? 72 : 140, 0.024, 6, false);
+    const tubeGeo = new THREE.TubeGeometry(curve, isMobile ? 72 : 140, 0.008, 6, false);
     const tubeMat = new THREE.MeshBasicMaterial({
       color: theme.colors.dark.primary,
       transparent: true,
-      opacity: 0.25,
+      opacity: 0.22,
     });
 
     // Subtle geometric architectural rings along corridor for ambient 3D pages
-    const rGeo = new THREE.TorusGeometry(2.8, 0.014, 10, 64);
+    const rGeo = new THREE.TorusGeometry(2.8, 0.012, 10, 64);
     const rMat = new THREE.MeshBasicMaterial({
       color: theme.colors.dark.primary,
       transparent: true,
       opacity: 0.24,
     });
 
-    const anchors = [0.2, 0.48, 0.76].map((t, idx) => {
+    const anchors = [0.08, 0.26, 0.46, 0.68, 0.88].map((t, idx) => {
       const pt = curve.getPointAt(t);
       return {
-        pos: [pt.x + (idx % 2 === 0 ? -1.8 : 1.8), pt.y + 0.2, pt.z - 2.5] as [number, number, number],
-        scale: 0.9 + idx * 0.2,
+        pos: [
+          pt.x + (idx % 2 === 0 ? -1.4 : 1.4),
+          pt.y + 0.15,
+          pt.z - 2.8,
+        ] as [number, number, number],
+        scale: 0.95 + (idx % 3) * 0.22,
       };
     });
 
@@ -127,8 +131,8 @@ export const CosmicDust: React.FC<CosmicDustProps> = ({
     if (reducedMotion) return;
     const t = state.clock.elapsedTime;
     if (pointsRef.current) {
-      pointsRef.current.rotation.z = Math.sin(t * 0.08) * 0.035;
-      pointsRef.current.rotation.y = Math.cos(t * 0.06) * 0.025;
+      pointsRef.current.rotation.z = Math.sin(t * 0.12) * 0.055;
+      pointsRef.current.rotation.y = Math.cos(t * 0.09) * 0.04;
     }
     if (ringsGroupRef.current && showAmbientRings) {
       ringsGroupRef.current.children.forEach((child, i) => {
