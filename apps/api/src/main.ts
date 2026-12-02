@@ -20,20 +20,20 @@ async function bootstrap() {
   // Global RFC 9457 exception filter
   app.useGlobalFilters(new HttpExceptionFilter());
 
-  // Enable CORS for web client (Vercel, custom domains, and local dev)
+  // Enable CORS strictly for explicitly configured origins (and localhost only in non-prod dev)
   const configuredOrigins = (process.env.APP_URL || 'http://localhost:3000')
     .split(',')
-    .map((o) => o.trim());
-  configuredOrigins.push('http://127.0.0.1:3000', 'http://localhost:3000');
+    .map((o) => o.trim())
+    .filter(Boolean);
+
+  if (process.env.NODE_ENV !== 'production') {
+    configuredOrigins.push('http://127.0.0.1:3000', 'http://localhost:3000');
+  }
 
   app.enableCors({
     origin: (origin, callback) => {
       if (!origin) return callback(null, true);
-      if (
-        configuredOrigins.includes(origin) ||
-        origin.endsWith('.vercel.app') ||
-        process.env.NODE_ENV !== 'production'
-      ) {
+      if (configuredOrigins.includes(origin)) {
         return callback(null, true);
       }
       return callback(new Error(`CORS origin not allowed: ${origin}`), false);

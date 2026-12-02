@@ -66,7 +66,7 @@ async function run() {
   console.log(`Parity items checked: ${expectedStageStrings.length}, missing: ${missing.length}`);
   if (missing.length) console.log('Missing items:', missing);
 
-  const requiredHexes = ['#06070d', '#0b0d19', '#101324', '#9333ea', '#c084fc', '#f3f4fa', '#9ba3be', '#10b981'];
+  const requiredHexes = ['#0b0c0e', '#121418', '#23272e', '#edeef0', '#9ba3b0', '#4c7dff', '#10b981'];
   const missingHexes = requiredHexes.filter(
     (hex) => !tokensCss.toLowerCase().includes(hex) || !themeTs.toLowerCase().includes(hex)
   );

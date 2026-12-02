@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { Logo } from '@ps/ui';
+import { TransitionLink } from '@/features/experience/TransitionLink';
 import { Github, Linkedin, Mail, MapPin, Lock } from 'lucide-react';
 
 export const Footer: React.FC = () => {
@@ -10,17 +11,17 @@ export const Footer: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 pb-10 border-b border-border/80">
           {/* Brand & Systems Column */}
           <div className="lg:col-span-2 space-y-3.5">
-            <Link href="/" aria-label="PinnacleStride">
+            <TransitionLink href="/" aria-label="PinnacleStride">
               <Logo size="sm" />
-            </Link>
+            </TransitionLink>
             <p className="text-xs text-text-muted max-w-sm leading-relaxed">
               A product-building technology startup delivering custom digital solutions. Engineered with strict type safety, open standards, and measurable real-world outcomes.
             </p>
 
-            {/* System Status Pill (Linear / Stripe style) */}
+            {/* Open-Source Commitment Badge */}
             <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-surface border border-border text-[11px] font-mono text-text-subtle">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              <span>All Systems Operational</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-primary" />
+              <span>Open Standards · 100% Code Ownership</span>
             </div>
 
             <div className="space-y-1 pt-1 text-[11px] text-text-subtle">

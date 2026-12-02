@@ -51,91 +51,108 @@ export default function AdminInquiriesPage() {
   const [newNote, setNewNote] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [copiedId, setCopiedId] = useState(false);
+  const [authRequired, setAuthRequired] = useState(false);
+  const [authToken, setAuthToken] = useState<string | null>(null);
+  const [loginEmail, setLoginEmail] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+  const [loginError, setLoginError] = useState<string | null>(null);
+  const [isSigningIn, setIsSigningIn] = useState(false);
+  const [fetchError, setFetchError] = useState<string | null>(null);
 
-  // Fetch inquiries from API with fallback to local storage
-  const fetchInquiries = async () => {
+  const buildHeaders = (tokenOverride?: string | null) => {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    const token = tokenOverride ?? authToken;
+    if (token) {
+      headers.Authorization = `Bearer ${token}`;
+    }
+    return headers;
+  };
+
+  // Fetch authenticated inquiries from protected backend endpoint
+  const fetchInquiries = async (tokenOverride?: string | null) => {
     setIsLoading(true);
+    setFetchError(null);
     try {
       const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
-      const res = await fetch(`${apiUrl}/inquiries/admin`);
-      if (res.ok) {
-        const data = await res.json();
-        const items = data.items || [];
-        setInquiries(items);
-        if (items.length > 0 && !selectedInquiry) {
-          setSelectedInquiry(items[0]);
-        }
+      const token = tokenOverride ?? authToken;
+      const res = await fetch(`${apiUrl}/inquiries/admin`, {
+        credentials: 'include',
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      });
+
+      if (res.status === 401 || res.status === 403) {
+        setAuthRequired(true);
+        setInquiries([]);
         setIsLoading(false);
         return;
       }
-    } catch {
-      // Local fallback
-    }
 
-    const local = JSON.parse(localStorage.getItem('ps_local_inquiries') || '[]');
-    const initialSeed: InquiryRecord[] = [
-      {
-        id: 'iq-101',
-        fullName: 'Vikram Patel',
-        email: 'vikram@finscale.io',
-        company: 'FinScale Solutions',
-        serviceType: 'GENAI_AGENTIC',
-        budget: 'RANGE_75K_2L',
-        timeline: 'ONE_TO_THREE_MONTHS',
-        message:
-          'We require an enterprise internal RAG assistant to query compliance documentation and financial audit guidelines with deterministic citations and zero hallucination risk.',
-        status: 'NEW',
-        createdAt: new Date(Date.now() - 3600000 * 3).toISOString(),
-        notes: [
-          {
-            id: 'n-1',
-            body: 'Initial review: High fit for StrideFlow RAG architecture. Recommend scheduling 30-min discovery call.',
-            createdAt: new Date(Date.now() - 3600000 * 2).toISOString(),
-            authorName: 'Aarav Sharma',
-          },
-        ],
-      },
-      {
-        id: 'iq-102',
-        fullName: 'Sneha Rao',
-        email: 'sneha@healthpulse.org',
-        company: 'HealthPulse Labs',
-        serviceType: 'FULL_STACK_APP',
-        budget: 'ABOVE_2L',
-        timeline: 'TWO_TO_FOUR_WEEKS',
-        message:
-          'Looking to build a modular patient tracking dashboard with strict role-based access control, exportable audit logs, and HIPAA-compliant data segregation.',
-        status: 'CONTACTED',
-        createdAt: new Date(Date.now() - 3600000 * 24).toISOString(),
-        notes: [],
-      },
-      {
-        id: 'iq-103',
-        fullName: 'Karan Mehra',
-        email: 'karan@novabyte.com',
-        company: 'NovaByte Media',
-        serviceType: 'BUSINESS_WEBSITE',
-        budget: 'RANGE_25K_75K',
-        timeline: 'TWO_TO_FOUR_WEEKS',
-        message:
-          'Need a sub-2-second marketing front door with 95+ Lighthouse score, accessible UI, and self-hosted privacy analytics.',
-        status: 'QUALIFIED',
-        createdAt: new Date(Date.now() - 3600000 * 48).toISOString(),
-        notes: [],
-      },
-    ];
+      if (!res.ok) {
+        throw new Error(`Server returned HTTP ${res.status}`);
+      }
 
-    const merged = [...local, ...initialSeed];
-    setInquiries(merged);
-    if (!selectedInquiry && merged.length > 0) {
-      setSelectedInquiry(merged[0] || null);
+      const data = await res.json();
+      const items = data.items || [];
+      setAuthRequired(false);
+      setInquiries(items);
+      if (items.length > 0 && !selectedInquiry) {
+        setSelectedInquiry(items[0]);
+      }
+    } catch (err: any) {
+      setFetchError(err?.message || 'Unable to reach admin API endpoint.');
+    } finally {
+      setIsLoading(false);
     }
-    setIsLoading(false);
   };
 
   useEffect(() => {
     fetchInquiries();
   }, []);
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoginError(null);
+    setIsSigningIn(true);
+    try {
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
+      const res = await fetch(`${apiUrl}/auth/login`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: loginEmail, password: loginPassword }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.detail || data.message || 'Invalid email or password.');
+      }
+
+      setAuthToken(data.token || null);
+      setAuthRequired(false);
+      setLoginPassword('');
+      await fetchInquiries(data.token || null);
+    } catch (err: any) {
+      setLoginError(err?.message || 'Sign in failed.');
+    } finally {
+      setIsSigningIn(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    try {
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
+      await fetch(`${apiUrl}/auth/logout`, {
+        method: 'POST',
+        credentials: 'include',
+      });
+    } catch {
+      // ignore network error on logout
+    }
+    setAuthToken(null);
+    setAuthRequired(true);
+    setInquiries([]);
+    setSelectedInquiry(null);
+  };
 
   // Compute real metrics from loaded data
   const metrics = useMemo(() => {
@@ -152,13 +169,19 @@ export default function AdminInquiriesPage() {
 
     try {
       const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
-      await fetch(`${apiUrl}/inquiries/admin/${selectedInquiry.id}/status`, {
+      const res = await fetch(`${apiUrl}/inquiries/admin/${selectedInquiry.id}/status`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        headers: buildHeaders(),
         body: JSON.stringify({ status: newStatus }),
       });
+      if (res.status === 401) {
+        setAuthRequired(true);
+        return;
+      }
+      if (!res.ok) return;
     } catch {
-      // Local fallback
+      return;
     }
 
     const updated = inquiries.map((item) =>
@@ -181,13 +204,19 @@ export default function AdminInquiriesPage() {
 
     try {
       const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
-      await fetch(`${apiUrl}/inquiries/admin/${selectedInquiry.id}/notes`, {
+      const res = await fetch(`${apiUrl}/inquiries/admin/${selectedInquiry.id}/notes`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        headers: buildHeaders(),
         body: JSON.stringify({ body: newNote.trim() }),
       });
+      if (res.status === 401) {
+        setAuthRequired(true);
+        return;
+      }
+      if (!res.ok) return;
     } catch {
-      // Local fallback
+      return;
     }
 
     const updatedNotes = [noteObj, ...(selectedInquiry.notes || [])];
@@ -242,8 +271,74 @@ export default function AdminInquiriesPage() {
     return matchesStatus && matchesSearch;
   });
 
+  if (authRequired) {
+    return (
+      <div className="max-w-md mx-auto mt-12 p-6 sm:p-8 rounded-2xl border border-border bg-surface shadow-md space-y-5">
+        <div className="space-y-1">
+          <div className="text-xs font-mono uppercase tracking-wider text-primary font-semibold">
+            Restricted Access
+          </div>
+          <h1 className="text-xl font-bold text-text">Staff Portal Sign In</h1>
+          <p className="text-xs text-text-muted leading-relaxed">
+            Authenticate to view or triage client inquiries.
+          </p>
+        </div>
+
+        {loginError && (
+          <div role="alert" className="p-3 rounded-lg bg-red-500/10 border border-red-500/25 text-red-400 text-xs flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            <span>{loginError}</span>
+          </div>
+        )}
+
+        <form onSubmit={handleLogin} className="space-y-4">
+          <div className="space-y-1">
+            <label htmlFor="admin-email" className="text-xs font-medium text-text">
+              Email
+            </label>
+            <input
+              id="admin-email"
+              type="email"
+              required
+              value={loginEmail}
+              onChange={(e) => setLoginEmail(e.target.value)}
+              className="w-full h-10 px-3 rounded-lg text-xs bg-bg border border-border text-text focus:outline-none focus:ring-1 focus:ring-primary"
+              placeholder="owner@pinnaclestride.com"
+            />
+          </div>
+
+          <div className="space-y-1">
+            <label htmlFor="admin-password" className="text-xs font-medium text-text">
+              Password
+            </label>
+            <input
+              id="admin-password"
+              type="password"
+              required
+              value={loginPassword}
+              onChange={(e) => setLoginPassword(e.target.value)}
+              className="w-full h-10 px-3 rounded-lg text-xs bg-bg border border-border text-text focus:outline-none focus:ring-1 focus:ring-primary"
+            />
+          </div>
+
+          <Button type="submit" size="md" variant="cosmic" isLoading={isSigningIn} className="w-full">
+            Sign In
+          </Button>
+        </form>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
+      {fetchError && (
+        <div role="alert" className="p-3 rounded-xl bg-red-500/10 border border-red-500/25 text-red-400 text-xs flex items-center justify-between gap-2">
+          <span>{fetchError}</span>
+          <Button size="sm" variant="secondary" onClick={() => fetchInquiries()}>
+            Retry
+          </Button>
+        </div>
+      )}
       {/* 1. Metric Overview Bar (Stripe / Linear KPI Cards) */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
         <div className="p-4 rounded-xl border border-border bg-surface shadow-xs space-y-1">
@@ -324,13 +419,17 @@ export default function AdminInquiriesPage() {
             ))}
           </div>
 
-          <Button size="sm" variant="secondary" onClick={fetchInquiries} disabled={isLoading} className="text-xs">
+          <Button size="sm" variant="secondary" onClick={() => fetchInquiries()} disabled={isLoading} className="text-xs">
             <RefreshCw className={`w-3 h-3 ${isLoading ? 'animate-spin' : ''}`} />
           </Button>
 
           <Button size="sm" variant="secondary" onClick={handleExportCsv} className="text-xs">
             <Download className="w-3 h-3 mr-1.5" />
             CSV
+          </Button>
+
+          <Button size="sm" variant="ghost" onClick={handleLogout} className="text-xs">
+            Sign Out
           </Button>
         </div>
       </div>

@@ -2,8 +2,9 @@ import React from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { Container, Button, Card, Badge } from '@ps/ui';
+import { Container, Card, Badge, buttonVariants } from '@ps/ui';
 import { servicesData } from '@ps/content';
+import { TransitionLink } from '@/features/experience/TransitionLink';
 import { CheckCircle2, ArrowRight, ShieldCheck, ArrowLeft } from 'lucide-react';
 
 interface Props {
@@ -143,12 +144,13 @@ export default async function ServiceDetailPage({ params }: Props) {
                 We'll review your scope and provide a transparent feasibility response.
               </p>
             </div>
-            <Link href={`/contact?service=${service.serviceType}`}>
-              <Button size="md" variant="primary">
-                Discuss Requirements
-                <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
-              </Button>
-            </Link>
+            <TransitionLink
+              href={`/contact?service=${service.serviceType}`}
+              className={buttonVariants({ size: 'md', variant: 'cosmic' })}
+            >
+              Discuss Requirements
+              <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
+            </TransitionLink>
           </div>
         </div>
       </Container>

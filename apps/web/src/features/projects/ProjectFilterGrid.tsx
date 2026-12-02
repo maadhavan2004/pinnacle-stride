@@ -1,9 +1,9 @@
 'use client';
 
 import React, { useState } from 'react';
-import Link from 'next/link';
-import { Card, Badge } from '@ps/ui';
+import { Card } from '@ps/ui';
 import { Project } from '@ps/schemas';
+import { TransitionLink } from '@/features/experience/TransitionLink';
 import { ArrowRight, ExternalLink, Github, Terminal, Sparkles, Layers, Cpu } from 'lucide-react';
 
 interface Props {
@@ -76,7 +76,7 @@ export const ProjectFilterGrid: React.FC<Props> = ({ projects }) => {
                 onClick={() => setSelectedCategory(cat.value)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 whitespace-nowrap ${
                   isActive
-                    ? 'bg-primary text-white shadow-[0_0_12px_rgba(147,51,234,0.35)]'
+                    ? 'bg-primary text-primary-fg shadow-sm'
                     : 'text-text-muted hover:text-text hover:bg-surface-hover'
                 }`}
               >
@@ -131,13 +131,13 @@ export const ProjectFilterGrid: React.FC<Props> = ({ projects }) => {
 
             {/* Bottom Actions */}
             <div className="pt-4 mt-4 border-t border-border flex items-center justify-between">
-              <Link
+              <TransitionLink
                 href={`/projects/${project.slug}`}
                 className="inline-flex items-center text-xs font-medium text-text group-hover:text-primary transition-colors"
               >
                 <span>Read Case Study</span>
                 <ArrowRight className="w-3.5 h-3.5 ml-1 transition-transform group-hover:translate-x-0.5" />
-              </Link>
+              </TransitionLink>
 
               <div className="flex items-center gap-2">
                 {project.repoUrl && (

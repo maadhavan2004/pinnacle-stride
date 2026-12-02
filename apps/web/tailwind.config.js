@@ -68,6 +68,7 @@ module.exports = {
         widest: '0.1em',
       },
       boxShadow: {
+        xs: 'var(--shadow-sm)',
         sm: 'var(--shadow-sm)',
         md: 'var(--shadow-md)',
         lg: 'var(--shadow-lg)',

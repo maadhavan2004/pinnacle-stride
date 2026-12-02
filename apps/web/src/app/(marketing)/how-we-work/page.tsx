@@ -1,9 +1,9 @@
 import React from 'react';
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import { Container, Card, Button, SectionHeading } from '@ps/ui';
+import { Container, Card, SectionHeading, buttonVariants } from '@ps/ui';
 import { processContent } from '@/features/process-3d/processContent';
 import { ProcessFlythrough } from '@/features/process-3d/ProcessFlythrough';
+import { TransitionLink } from '@/features/experience/TransitionLink';
 import {
   ArrowRight,
   ShieldCheck,
@@ -26,9 +26,9 @@ export default function HowWeWorkPage() {
   } as const;
 
   const principleToneClass = {
-    primary: 'bg-primary/10 border-primary/25 text-accent',
-    emerald: 'bg-emerald-500/10 border-emerald-500/25 text-emerald-400',
-    sky: 'bg-sky-500/10 border-sky-500/25 text-sky-400',
+    primary: 'bg-primary/10 border-primary/25 text-primary',
+    emerald: 'bg-emerald-500/10 border-emerald-500/25 text-success',
+    sky: 'bg-surface-hover border-border text-text',
   } as const;
 
   return (
@@ -40,11 +40,12 @@ export default function HowWeWorkPage() {
           .process-station-card { opacity: 1 !important; position: static !important; transform: none !important; pointer-events: auto !important; margin: 1.25rem auto 0 auto !important; max-width: 48rem !important; }
         `}</style>
       </noscript>
+
       {/* 1. Immersive 3D Fly-Through Process Journey */}
       <ProcessFlythrough content={processContent} />
 
       {/* 2. Delivery Model & Code Ownership Commitments */}
-      <section className="bg-bg-subtle/60 py-16 sm:py-20 border-y border-border relative">
+      <section className="bg-bg-subtle py-16 sm:py-20 border-y border-border relative">
         <Container>
           <SectionHeading
             eyebrow={principlesSection.eyebrow}
@@ -58,7 +59,7 @@ export default function HowWeWorkPage() {
               return (
                 <Card
                   key={item.id}
-                  className="space-y-3 p-6 rounded-2xl bg-surface/85 backdrop-blur-md"
+                  className="space-y-3 p-6 rounded-2xl bg-surface"
                 >
                   <div
                     className={`w-10 h-10 rounded-xl border flex items-center justify-center ${
@@ -68,7 +69,7 @@ export default function HowWeWorkPage() {
                     <Icon className="w-5 h-5" />
                   </div>
                   <h3 className="text-base font-bold text-text">{item.title}</h3>
-                  <p className="text-xs sm:text-sm text-text-muted leading-relaxed">
+                  <p className="text-[15px] text-text-muted leading-relaxed">
                     {item.description}
                   </p>
                 </Card>
@@ -79,7 +80,7 @@ export default function HowWeWorkPage() {
       </section>
 
       {/* 3. Frequently Asked Questions */}
-      <section className="py-16 sm:py-20">
+      <section className="py-16 sm:py-20 bg-bg">
         <Container size="narrow">
           <SectionHeading
             eyebrow={faqsSection.eyebrow}
@@ -87,19 +88,19 @@ export default function HowWeWorkPage() {
             description={faqsSection.description}
           />
 
-          <div className="space-y-3.5">
+          <div className="space-y-4">
             {faqsSection.items.map((faq) => (
               <div
                 key={faq.question}
-                className="p-6 rounded-2xl bg-surface/85 backdrop-blur-md border border-border space-y-2 shadow-xs"
+                className="p-6 rounded-2xl bg-surface border border-border space-y-2 shadow-sm"
               >
-                <div className="text-[10px] font-mono text-accent uppercase tracking-wider font-semibold">
+                <div className="text-xs font-mono text-primary uppercase tracking-wider font-semibold">
                   Topic: {faq.topic}
                 </div>
-                <h3 className="text-sm sm:text-base font-bold text-text">
+                <h3 className="text-base font-bold text-text">
                   {faq.question}
                 </h3>
-                <p className="text-xs sm:text-sm text-text-muted leading-relaxed pt-0.5">
+                <p className="text-[15px] text-text-muted leading-relaxed pt-0.5">
                   {faq.answerMd}
                 </p>
               </div>
@@ -107,12 +108,13 @@ export default function HowWeWorkPage() {
           </div>
 
           <div className="mt-12 text-center">
-            <Link href={cta.href}>
-              <Button size="md" variant="cosmic" className="min-h-[44px]">
-                {cta.label}
-                <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
-              </Button>
-            </Link>
+            <TransitionLink
+              href={cta.href}
+              className={buttonVariants({ size: 'lg', variant: 'cosmic' })}
+            >
+              {cta.label}
+              <ArrowRight className="w-4 h-4 ml-1.5" />
+            </TransitionLink>
           </div>
         </Container>
       </section>

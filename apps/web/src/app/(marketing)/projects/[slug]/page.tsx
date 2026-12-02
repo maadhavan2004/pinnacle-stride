@@ -2,8 +2,9 @@ import React from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { Container, Button, Card, Badge } from '@ps/ui';
+import { Container, buttonVariants, Card, Badge } from '@ps/ui';
 import { projectsData } from '@ps/content';
+import { TransitionLink } from '@/features/experience/TransitionLink';
 import { ArrowLeft, ArrowRight, CheckCircle2, Github, ExternalLink } from 'lucide-react';
 
 interface Props {
@@ -136,11 +137,12 @@ export default async function CaseStudyPage({ params }: Props) {
               ))}
             </nav>
             <div className="pt-3 border-t border-border">
-              <Link href={`/contact?service=${project.category}`}>
-                <Button size="sm" variant="secondary" className="w-full text-xs">
-                  Discuss similar scope
-                </Button>
-              </Link>
+              <TransitionLink
+                href={`/contact?service=${project.category}`}
+                className={buttonVariants({ size: 'sm', variant: 'secondary', className: 'w-full text-xs' })}
+              >
+                Discuss similar scope
+              </TransitionLink>
             </div>
           </aside>
 
@@ -246,12 +248,13 @@ export default async function CaseStudyPage({ params }: Props) {
                     Let's discuss how we can adapt this approach for your operational needs.
                   </p>
                 </div>
-                <Link href={`/contact?service=${project.category}`}>
-                  <Button size="sm" variant="primary">
-                    Discuss Scope
-                    <ArrowRight className="w-3.5 h-3.5 ml-1" />
-                  </Button>
-                </Link>
+                <TransitionLink
+                  href={`/contact?service=${project.category}`}
+                  className={buttonVariants({ size: 'sm', variant: 'cosmic' })}
+                >
+                  Discuss Scope
+                  <ArrowRight className="w-3.5 h-3.5 ml-1" />
+                </TransitionLink>
               </div>
             </section>
           </div>

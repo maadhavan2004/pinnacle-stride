@@ -9,10 +9,12 @@ import {
   Req,
   Res,
   HttpStatus,
+  UseGuards,
 } from '@nestjs/common';
 import { FastifyRequest, FastifyReply } from 'fastify';
 import { InquiriesService } from './inquiries.service';
 import { InquiryStatus } from '@ps/schemas';
+import { AdminAuthGuard } from '../auth/admin-auth.guard';
 
 @Controller('inquiries')
 export class InquiriesController {
@@ -26,8 +28,9 @@ export class InquiriesController {
     return res.status(HttpStatus.CREATED).send(result);
   }
 
-  // Admin Inquiries Endpoints
+  // Protected Admin Inquiries Endpoints
   @Get('admin')
+  @UseGuards(AdminAuthGuard)
   async listAdmin(
     @Query('status') status?: string,
     @Query('serviceType') serviceType?: string,
@@ -39,6 +42,7 @@ export class InquiriesController {
   }
 
   @Get('admin/export.csv')
+  @UseGuards(AdminAuthGuard)
   async exportCsv(@Res() res: FastifyReply) {
     const csvData = await this.inquiriesService.exportCsv();
     return res
@@ -48,16 +52,19 @@ export class InquiriesController {
   }
 
   @Get('admin/:id')
+  @UseGuards(AdminAuthGuard)
   async getAdminOne(@Param('id') id: string) {
     return this.inquiriesService.findOne(id);
   }
 
   @Patch('admin/:id/status')
+  @UseGuards(AdminAuthGuard)
   async updateStatus(@Param('id') id: string, @Body('status') status: InquiryStatus) {
     return this.inquiriesService.updateStatus(id, status);
   }
 
   @Post('admin/:id/notes')
+  @UseGuards(AdminAuthGuard)
   async addNote(@Param('id') id: string, @Body('body') body: string) {
     return this.inquiriesService.addNote(id, body);
   }

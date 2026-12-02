@@ -1,6 +1,7 @@
-import { Controller, Post, Body, Res, HttpStatus } from '@nestjs/common';
+import { Controller, Post, Get, Body, Req, Res, HttpStatus, UseGuards } from '@nestjs/common';
 import { FastifyReply } from 'fastify';
 import { AuthService } from './auth.service';
+import { AdminAuthGuard, AuthenticatedRequest } from './admin-auth.guard';
 
 @Controller('auth')
 export class AuthController {
@@ -10,10 +11,12 @@ export class AuthController {
   async login(@Body() body: any, @Res() res: FastifyReply) {
     const result = await this.authService.login(body);
 
-    // Set secure cookie as per Document 5 §5.6
+    const isProd = process.env.NODE_ENV === 'production';
     res.header(
       'Set-Cookie',
-      `ps_session=${result.token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=604800`
+      `ps_session=${encodeURIComponent(result.token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=604800${
+        isProd ? '; Secure' : ''
+      }`
     );
 
     return res.status(HttpStatus.OK).send(result);
@@ -26,5 +29,11 @@ export class AuthController {
       'ps_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0'
     );
     return res.status(HttpStatus.OK).send({ message: 'Successfully logged out.' });
+  }
+
+  @Get('me')
+  @UseGuards(AdminAuthGuard)
+  me(@Req() req: AuthenticatedRequest) {
+    return { user: req.user };
   }
 }

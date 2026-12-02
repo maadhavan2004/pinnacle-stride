@@ -2,15 +2,14 @@ import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Logo } from '@ps/ui';
+import { AdminApiStatus } from '@/components/AdminApiStatus';
 import {
   Inbox,
   FolderKanban,
   Boxes,
   Users,
-  ArrowLeft,
   ExternalLink,
   Shield,
-  Activity,
 } from 'lucide-react';
 
 export const metadata: Metadata = {
@@ -41,10 +40,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </div>
 
         <div className="flex items-center gap-3 text-xs">
-          <div className="hidden sm:flex items-center gap-1.5 font-mono text-[11px] text-text-subtle">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-            <span>API Live</span>
-          </div>
+          <AdminApiStatus variant="badge" />
           <div className="h-3.5 w-px bg-border hidden sm:block" />
           <Link
             href="/"
@@ -112,16 +108,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </Link>
           </nav>
 
-          <div className="p-2.5 rounded-lg border border-border bg-surface/50 text-[11px] space-y-1">
-            <div className="text-text-subtle flex items-center justify-between">
-              <span>Environment</span>
-              <span className="font-mono text-emerald-500 font-semibold">dev</span>
-            </div>
-            <div className="text-text-subtle flex items-center justify-between">
-              <span>Latency</span>
-              <span className="font-mono text-text">14ms</span>
-            </div>
-          </div>
+          <AdminApiStatus variant="sidebar" />
         </aside>
 
         {/* Main Content Area */}

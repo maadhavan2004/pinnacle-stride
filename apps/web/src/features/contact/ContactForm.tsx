@@ -105,22 +105,23 @@ export const ContactForm: React.FC = () => {
       });
 
       if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.detail || errorData.message || 'Failed to submit inquiry.');
+        let detail = 'Failed to submit inquiry. Please try again.';
+        try {
+          const errorData = await response.json();
+          detail = errorData.detail || errorData.message || detail;
+        } catch {
+          // ignore parse error
+        }
+        throw new Error(detail);
       }
 
       setIsSuccess(true);
     } catch (err: any) {
-      console.warn('Backend unavailable, saving in local storage queue:', err.message);
-      const existingInquiries = JSON.parse(localStorage.getItem('ps_local_inquiries') || '[]');
-      existingInquiries.push({
-        ...result.data,
-        id: `local-${Date.now()}`,
-        status: 'NEW',
-        createdAt: new Date().toISOString(),
-      });
-      localStorage.setItem('ps_local_inquiries', JSON.stringify(existingInquiries));
-      setIsSuccess(true);
+      setApiError(
+        err?.message && !err.message.toLowerCase().includes('failed to fetch')
+          ? err.message
+          : 'Unable to reach our inquiry server right now. Please try submitting again, or email hello@pinnaclestride.com directly.'
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -128,22 +129,22 @@ export const ContactForm: React.FC = () => {
 
   if (isSuccess) {
     return (
-      <div className="p-8 sm:p-12 rounded-2xl bg-surface/90 backdrop-blur-md border border-primary/30 text-center space-y-5 shadow-[0_0_25px_rgba(147,51,234,0.15)] animate-in fade-in zoom-in-95 duration-200">
-        <div className="w-14 h-14 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 flex items-center justify-center mx-auto shadow-[0_0_15px_rgba(16,185,129,0.2)]">
+      <div className="p-8 sm:p-12 rounded-2xl bg-surface border border-border text-center space-y-5 shadow-md animate-panel-in">
+        <div className="w-14 h-14 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 text-success flex items-center justify-center mx-auto">
           <CheckCircle2 className="w-7 h-7" />
         </div>
         <div className="space-y-2">
           <h2 className="text-2xl font-bold text-text">
             Inquiry Successfully Received
           </h2>
-          <p className="text-xs sm:text-sm text-text-muted max-w-md mx-auto leading-relaxed">
+          <p className="text-sm text-text-muted max-w-md mx-auto leading-relaxed">
             Thank you for reaching out. We have securely logged your project requirements. A senior engineer will review your specifications and reply via email within <span className="font-semibold text-text">2 business days</span>.
           </p>
         </div>
 
-        <div className="p-4 rounded-xl bg-bg-subtle/80 border border-border text-xs font-mono text-text-muted max-w-sm mx-auto space-y-1 text-left">
+        <div className="p-4 rounded-xl bg-bg border border-border text-xs font-mono text-text-muted max-w-sm mx-auto space-y-1 text-left">
           <div>Service: <span className="text-text font-semibold">{formData.serviceType ? ServiceTypeLabels[formData.serviceType] : 'Selected Service'}</span></div>
-          <div>Budget: <span className="text-accent font-semibold">{formData.budgetRange ? BudgetRangeLabels[formData.budgetRange] : 'Indicative'}</span></div>
+          <div>Budget: <span className="text-primary font-semibold">{formData.budgetRange ? BudgetRangeLabels[formData.budgetRange] : 'Indicative'}</span></div>
         </div>
 
         <div className="pt-2">
@@ -295,9 +296,9 @@ export const ContactForm: React.FC = () => {
 
       {/* 3B. Dynamic "Others" Explanation Field */}
       {isOthersSelected && (
-        <div className="p-4 rounded-xl bg-primary/5 border border-primary/25 space-y-2 animate-in fade-in duration-200">
+        <div className="p-4 rounded-xl bg-primary/5 border border-primary/25 space-y-2 animate-panel-in">
           <div className="flex items-center gap-1.5 text-xs font-semibold text-text">
-            <Sparkles className="w-3.5 h-3.5 text-accent" />
+            <Sparkles className="w-3.5 h-3.5 text-primary" />
             <label htmlFor="otherServiceDetails">
               Tell us about the technology or solution you have in mind <span className="text-red-500 font-mono">*</span>
             </label>

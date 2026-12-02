@@ -9,6 +9,7 @@ import { ContentService } from './modules/content/content.service';
 import { ContentController } from './modules/content/content.controller';
 import { AuthService } from './modules/auth/auth.service';
 import { AuthController } from './modules/auth/auth.controller';
+import { AdminAuthGuard } from './modules/auth/admin-auth.guard';
 
 @Module({
   imports: [
@@ -34,6 +35,7 @@ import { AuthController } from './modules/auth/auth.controller';
     InquiriesService,
     ContentService,
     AuthService,
+    AdminAuthGuard,
   ],
 })
 export class AppModule {}

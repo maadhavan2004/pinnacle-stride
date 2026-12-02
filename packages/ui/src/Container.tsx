@@ -55,15 +55,15 @@ export const SectionHeading: React.FC<SectionHeadingProps> = ({
       )}
     >
       {eyebrow && (
-        <span className="inline-block text-[11px] font-mono uppercase tracking-wider text-primary font-semibold mb-2">
+        <span className="inline-block text-xs font-mono uppercase tracking-wider text-primary font-semibold mb-2">
           {eyebrow}
         </span>
       )}
-      <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-text leading-snug">
+      <h2 className="text-2xl sm:text-4xl font-semibold tracking-tight text-text leading-tight">
         {title}
       </h2>
       {description && (
-        <p className="mt-2.5 text-xs sm:text-sm text-text-muted leading-relaxed">
+        <p className="mt-3 text-sm sm:text-base text-text-muted leading-relaxed">
           {description}
         </p>
       )}

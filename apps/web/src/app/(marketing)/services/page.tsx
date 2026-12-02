@@ -1,8 +1,8 @@
 import React from 'react';
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import { Container, Card, Button, SectionHeading, Badge } from '@ps/ui';
+import { Container, Card, Badge, SectionHeading, buttonVariants } from '@ps/ui';
 import { servicesData } from '@ps/content';
+import { TransitionLink } from '@/features/experience/TransitionLink';
 import { CheckCircle2, ArrowRight, ShieldCheck } from 'lucide-react';
 
 export const metadata: Metadata = {
@@ -78,17 +78,19 @@ export default function ServicesPage() {
 
                   {/* Actions */}
                   <div className="pt-3 flex flex-wrap items-center gap-3">
-                    <Link href={`/contact?service=${service.serviceType}`}>
-                      <Button size="sm" variant="primary">
-                        Discuss Requirements
-                        <ArrowRight className="w-3.5 h-3.5 ml-1" />
-                      </Button>
-                    </Link>
-                    <Link href={`/services/${service.slug}`}>
-                      <Button size="sm" variant="secondary">
-                        Service Details
-                      </Button>
-                    </Link>
+                    <TransitionLink
+                      href={`/contact?service=${service.serviceType}`}
+                      className={buttonVariants({ size: 'sm', variant: 'cosmic' })}
+                    >
+                      Discuss Requirements
+                      <ArrowRight className="w-3.5 h-3.5 ml-1" />
+                    </TransitionLink>
+                    <TransitionLink
+                      href={`/services/${service.slug}`}
+                      className={buttonVariants({ size: 'sm', variant: 'secondary' })}
+                    >
+                      Service Details
+                    </TransitionLink>
                   </div>
                 </div>
 

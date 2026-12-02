@@ -28,15 +28,15 @@ export const CookieBanner: React.FC = () => {
       role="region"
       aria-label="Privacy Preferences"
       className={cn(
-        'fixed bottom-5 right-5 left-5 sm:left-auto sm:max-w-sm z-50 p-4 rounded-xl shadow-lg border border-border backdrop-blur-md bg-surface/95 text-text animate-in fade-in slide-in-from-bottom-2 duration-200'
+        'fixed bottom-5 right-5 left-5 sm:left-auto sm:max-w-sm z-50 p-4 rounded-xl shadow-lg border border-border bg-surface text-text animate-panel-in'
       )}
     >
       <div className="flex items-start gap-2.5">
         <ShieldCheck className="w-4 h-4 text-primary shrink-0 mt-0.5" />
         <div className="space-y-1 text-xs">
-          <p className="font-medium text-text">Privacy Preferences</p>
-          <p className="text-text-muted leading-relaxed text-[11px]">
-            We use strictly essential local storage for theme preferences and session tokens. No third-party ad tracking.{' '}
+          <p className="font-medium text-text text-sm">Privacy Preferences</p>
+          <p className="text-text-muted leading-relaxed text-xs">
+            We use strictly essential storage for session tokens and preferences. No third-party ad tracking.{' '}
             <a href="/cookies" className="text-primary hover:underline">
               Cookie Policy
             </a>.
@@ -49,7 +49,7 @@ export const CookieBanner: React.FC = () => {
           size="sm"
           variant="ghost"
           onClick={() => handleChoice('rejected')}
-          className="text-xs h-7 px-2.5"
+          className="text-xs h-8 px-2.5"
         >
           Essential Only
         </Button>
@@ -57,7 +57,7 @@ export const CookieBanner: React.FC = () => {
           size="sm"
           variant="secondary"
           onClick={() => handleChoice('accepted')}
-          className="text-xs h-7 px-3"
+          className="text-xs h-8 px-3"
         >
           Accept
         </Button>
