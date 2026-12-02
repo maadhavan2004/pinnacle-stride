@@ -522,7 +522,6 @@ export const ParticleLogoModel: React.FC<ParticleLogoModelProps> = ({
     const dt = Math.min(delta, 0.04);
     const t = state.clock.elapsedTime;
     const isHome = pathname === '/';
-    const isProcess = pathname === '/how-we-work';
 
     // Smooth camera-relative framing across every page & scroll position
     const targetHeroWeight = isHome
@@ -541,8 +540,8 @@ export const ParticleLogoModel: React.FC<ParticleLogoModelProps> = ({
     const heroZ = -8.35;
 
     const ambientX = 0;
-    const ambientY = isMobile ? 0.22 : isProcess ? 0.1 : 0.0;
-    const ambientZ = isProcess ? -10.8 : isMobile ? -10.6 : -9.8;
+    const ambientY = isMobile ? 0.22 : 0.0;
+    const ambientZ = isMobile ? -10.6 : -9.8;
 
     localOffset.set(
       THREE.MathUtils.lerp(ambientX, heroX, hw),
@@ -566,8 +565,8 @@ export const ParticleLogoModel: React.FC<ParticleLogoModelProps> = ({
     mesh.quaternion.copy(camera.quaternion).multiply(spinQuat);
     mesh.updateMatrixWorld();
 
-    // Adapt opacity: bold on / top hero, balanced ambient glow behind inner-page & process cards
-    const ambientOpacity = reducedMotion ? 0.22 : isProcess ? 0.4 : 0.44;
+    // Adapt opacity: bold on / top hero, balanced ambient glow behind all inner & process cards
+    const ambientOpacity = reducedMotion ? 0.22 : 0.44;
     shaderMaterial.uniforms.uOpacity.value = THREE.MathUtils.lerp(
       ambientOpacity,
       0.92,

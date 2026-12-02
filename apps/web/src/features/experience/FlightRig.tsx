@@ -14,39 +14,6 @@ export interface RouteFlightConfig {
 export function getRouteFlightConfig(pathname: string, isMobile: boolean): RouteFlightConfig {
   const sx = isMobile ? 0.55 : 1;
 
-  if (pathname === '/how-we-work') {
-    return {
-      waypoints: [
-        [0, 0.9, 8],
-        [-1.4 * sx, 0.4, -3],
-        [1.6 * sx, 0.9, -15],
-        [-1.6 * sx, 0.3, -27],
-        [1.4 * sx, 0.8, -39],
-        [0, 1.3, -51],
-        [0, 2.0, -60],
-      ],
-      stationTs: STATION_CURVE_TS,
-      ambientDrift: false,
-    };
-  }
-
-  if (pathname === '/') {
-    // 6 stations: Hero -> Services -> Products -> Projects -> Process -> CTA
-    return {
-      waypoints: [
-        [0, 0.4, 9],
-        [-1.1 * sx, 0.6, 1],
-        [1.2 * sx, 0.3, -7],
-        [-1.0 * sx, 0.7, -15],
-        [1.1 * sx, 0.4, -23],
-        [0, 0.8, -31],
-        [0, 1.1, -38],
-      ],
-      stationTs: [0.05, 0.24, 0.42, 0.6, 0.78, 0.94],
-      ambientDrift: false,
-    };
-  }
-
   return {
     waypoints: [
       [0, 0.4, 9],
@@ -54,7 +21,7 @@ export function getRouteFlightConfig(pathname: string, isMobile: boolean): Route
       [-0.8 * sx, 0.3, -5],
       [0, 0.4, -12],
     ],
-    stationTs: [0.1, 0.5, 0.9],
+    stationTs: pathname === '/how-we-work' ? STATION_CURVE_TS : [0.1, 0.5, 0.9],
     ambientDrift: true,
   };
 }
@@ -94,12 +61,13 @@ export const FlightRig: React.FC<FlightRigProps> = ({
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.1);
+    const rawScrollP = THREE.MathUtils.clamp(progressRef.current, 0, 0.995);
 
-    let targetP = THREE.MathUtils.clamp(progressRef.current, 0, 0.995);
+    let targetP = rawScrollP;
     const t = state.clock.elapsedTime;
     if (ambientDrift) {
       targetP = THREE.MathUtils.clamp(
-        0.18 + Math.sin(t * 0.12) * 0.14 + targetP * 0.65,
+        0.18 + Math.sin(t * 0.12) * 0.14 + rawScrollP * 0.65,
         0,
         0.995
       );
@@ -114,21 +82,8 @@ export const FlightRig: React.FC<FlightRigProps> = ({
     );
 
     const p = smoothedProgress.current;
-    // On scroll-locked routes (/, /how-we-work), add gentle Z-corridor glide while resting or between stops
-    const renderP = ambientDrift
-      ? p
-      : THREE.MathUtils.clamp(
-          p + (Math.sin(t * 0.15) * 0.045 + 0.045) * (onStationChange ? 0.55 : Math.max(0.25, 1 - p * 2.2)),
-          0,
-          0.995
-        );
-
-    curve.getPointAt(renderP, camPos);
-    curve.getTangentAt(renderP, forwardTangent);
-
-    // Apply subtle continuous ambient camera float on every route
-    camPos.x += Math.sin(t * 0.42) * 0.14;
-    camPos.y += Math.cos(t * 0.33) * 0.09;
+    curve.getPointAt(p, camPos);
+    curve.getTangentAt(p, forwardTangent);
 
     // Apply tangent forward push during TransitionLink page transitions
     if (pushImpulseRef.current > 0.001) {
@@ -137,21 +92,21 @@ export const FlightRig: React.FC<FlightRigProps> = ({
 
     camera.position.copy(camPos);
 
-    const aheadP = THREE.MathUtils.clamp(renderP + 0.08, 0, 1);
+    const aheadP = THREE.MathUtils.clamp(p + 0.08, 0, 1);
     curve.getPointAt(aheadP, lookAheadPt);
     camera.lookAt(lookAheadPt);
 
     // Gentle flight banking proportional to turn curvature
-    curve.getTangentAt(Math.max(0, renderP - 0.015), prevTangent);
-    curve.getTangentAt(Math.min(1, renderP + 0.015), currTangent);
+    curve.getTangentAt(Math.max(0, p - 0.015), prevTangent);
+    curve.getTangentAt(Math.min(1, p + 0.015), currTangent);
     const turnRate = prevTangent.x - currTangent.x;
     camera.rotation.z = THREE.MathUtils.clamp(turnRate * 1.25, -0.075, 0.075);
 
-    if (onStationChange && !ambientDrift && stationTs.length > 0) {
+    if (onStationChange && stationTs.length > 0) {
       let nearestIdx = 0;
       let minDist = Infinity;
       for (let i = 0; i < stationTs.length; i++) {
-        const d = Math.abs(p - (stationTs[i] ?? 0));
+        const d = Math.abs(rawScrollP - (stationTs[i] ?? 0));
         if (d < minDist) {
           minDist = d;
           nearestIdx = i;

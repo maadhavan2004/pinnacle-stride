@@ -206,9 +206,9 @@ export const ProcessFlythrough: React.FC<ProcessFlythroughProps> = ({ content })
           <div className="relative flex-1 flex items-end pb-2 md:items-center md:pb-0">
             {/* A. Intro Overlay */}
             <div
-              className={`max-w-2xl mx-auto my-auto text-center space-y-4 sm:space-y-5 transition-all duration-500 ${
+              className={`w-full max-w-2xl mx-auto my-auto text-center space-y-4 sm:space-y-5 transition-all duration-500 ${
                 showIntro
-                  ? 'opacity-100 translate-y-0 pointer-events-auto'
+                  ? 'opacity-100 translate-y-0 pointer-events-auto relative z-10'
                   : 'opacity-0 -translate-y-4 pointer-events-none absolute inset-x-0'
               }`}
             >
@@ -236,7 +236,7 @@ export const ProcessFlythrough: React.FC<ProcessFlythroughProps> = ({ content })
             </div>
 
             {/* B. Station Cards (All 5 mounted in DOM for parity & SEO) */}
-            <div className="w-full" aria-live="polite">
+            <div className={showStation ? 'w-full relative' : 'w-full pointer-events-none absolute inset-x-0'} aria-live="polite">
               {content.stages.map((stage, idx) => {
                 const isCardActive = showStation && activeStation === idx;
                 const Icon = iconMap[stage.iconKey] ?? Compass;

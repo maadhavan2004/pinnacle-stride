@@ -7,8 +7,6 @@ import { PerformanceMonitor } from '@react-three/drei';
 import { useExperience } from './ExperienceContext';
 import { getRouteFlightConfig, FlightRig } from './FlightRig';
 import { CosmicDust } from './CosmicDust';
-import { ProcessStations, StationPlacement } from '../process-3d/ProcessStations';
-import { processContent } from '../process-3d/processContent';
 import { getRuntimeTheme } from '../process-3d/theme';
 import { ParticleLogoModel } from './particles/ParticleLogoModel';
 
@@ -43,7 +41,6 @@ export const ExperienceCanvas: React.FC = () => {
     shockwaveRef,
     isMobile,
     reducedMotion,
-    activeStation,
     setActiveStation,
     webGLSupported,
     setWebGLSupported,
@@ -79,35 +76,9 @@ export const ExperienceCanvas: React.FC = () => {
     );
   }, [routeConfig.waypoints]);
 
-  const processPlacements: StationPlacement[] = useMemo(() => {
-    const lateralOffsets = [1.85, -1.85, 1.85, -1.85, 0];
-    const scaleX = isMobile ? 0.5 : 1;
-
-    return processContent.stages.map((stage, idx) => {
-      const t = routeConfig.stationTs[idx] ?? 0.5;
-      const pointOnCurve = curve.getPointAt(t);
-      const tangent = curve.getTangentAt(t);
-      const offsetX = (lateralOffsets[idx] ?? 0) * scaleX;
-
-      const stationPos = pointOnCurve
-        .clone()
-        .addScaledVector(tangent, 4.8)
-        .add(new THREE.Vector3(offsetX, isMobile ? 0.4 : 0.1, 0));
-
-      return {
-        stage,
-        position: stationPos,
-        curveT: t,
-      };
-    });
-  }, [curve, isMobile, routeConfig.stationTs]);
-
   if (!webGLSupported) {
     return null;
   }
-
-  const isProcessPage = pathname === '/how-we-work';
-  const showAmbientRings = true;
 
   return (
     <div
@@ -169,8 +140,8 @@ export const ExperienceCanvas: React.FC = () => {
           <CosmicDust
             curve={curve}
             isMobile={isMobile}
-            showSpine={isProcessPage}
-            showAmbientRings={showAmbientRings}
+            showSpine={false}
+            showAmbientRings={true}
             reducedMotion={reducedMotion}
           />
 
@@ -183,15 +154,6 @@ export const ExperienceCanvas: React.FC = () => {
             reducedMotion={reducedMotion}
             shockwaveRef={shockwaveRef}
           />
-
-          {/* 5 Engineering Stations on /how-we-work */}
-          {isProcessPage && !reducedMotion && (
-            <ProcessStations
-              placements={processPlacements}
-              activeIndex={activeStation}
-              isMobile={isMobile}
-            />
-          )}
         </Canvas>
       </CanvasErrorBoundary>
     </div>
