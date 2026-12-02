@@ -144,9 +144,9 @@ const VELOCITY_FRAGMENT_SHADER = /* glsl */ `
     springScale *= mix(1.0, 0.28, heat);
     v += (home - p) * (uSpring * springScale) * uDelta;
 
-    // 5. Viscous damping (lighter during disintegration so dispersed ribbon glides smoothly)
+    // 5. Frame-rate independent viscous damping (consistent across 60Hz, 120Hz, 144Hz displays)
     float damping = mix(0.905, 0.955, clamp(uDisintegrate + sliceHit * 0.5, 0.0, 1.0));
-    v *= damping;
+    v *= pow(damping, clamp(uDelta * 60.0, 0.25, 2.5));
 
     gl_FragColor = vec4(v, heat);
   }
@@ -311,81 +311,89 @@ export const ParticleLogoModel: React.FC<ParticleLogoModelProps> = ({
     return geo;
   }, [count, texSize, sampledHomePositions]);
 
-  // Setup GPGPU Simulation
+  // Setup GPGPU Simulation with automatic FloatType -> HalfFloatType fallback for broad desktop GPU support
   const gpgpu = useMemo(() => {
     if (reducedMotion) return null;
 
-    try {
-      const gpuCompute = new GPUComputationRenderer(texSize, texSize, gl);
-      if (gl.capabilities.isWebGL2 === false) {
-        gpuCompute.setDataType(THREE.HalfFloatType);
-      }
+    const initSimulation = (dataType: THREE.TextureDataType) => {
+      let gpuCompute: GPUComputationRenderer | null = null;
+      let homeTex: THREE.DataTexture | null = null;
+      try {
+        gpuCompute = new GPUComputationRenderer(texSize, texSize, gl);
+        gpuCompute.setDataType(dataType);
 
-      const dtPos = gpuCompute.createTexture();
-      const dtVel = gpuCompute.createTexture();
-      const homeTex = new THREE.DataTexture(
-        sampledHomePositions,
-        texSize,
-        texSize,
-        THREE.RGBAFormat,
-        THREE.FloatType
-      );
-      homeTex.needsUpdate = true;
+        const dtPos = gpuCompute.createTexture();
+        const dtVel = gpuCompute.createTexture();
+        homeTex = new THREE.DataTexture(
+          sampledHomePositions,
+          texSize,
+          texSize,
+          THREE.RGBAFormat,
+          THREE.FloatType
+        );
+        homeTex.needsUpdate = true;
 
-      // Seed slightly dispersed starting positions so the logo visibly coalesces on entry
-      if (dtPos.image.data) {
-        const dst = dtPos.image.data;
-        for (let i = 0; i < count; i++) {
-          const j = i * 4;
-          const seed = Math.sin(i * 12.9898) * 43758.5453;
-          const r = (seed - Math.floor(seed)) * 2.0 - 1.0;
-          dst[j] = sampledHomePositions[j]! * 1.45 + r * 0.55;
-          dst[j + 1] = sampledHomePositions[j + 1]! * 1.45 + Math.cos(i) * 0.45;
-          dst[j + 2] = sampledHomePositions[j + 2]! + Math.sin(i * 0.7) * 0.8;
-          dst[j + 3] = 1.0;
+        // Seed slightly dispersed starting positions so the logo visibly coalesces on entry
+        if (dtPos.image.data) {
+          const dst = dtPos.image.data;
+          for (let i = 0; i < count; i++) {
+            const j = i * 4;
+            const seed = Math.sin(i * 12.9898) * 43758.5453;
+            const r = (seed - Math.floor(seed)) * 2.0 - 1.0;
+            dst[j] = sampledHomePositions[j]! * 1.45 + r * 0.55;
+            dst[j + 1] = sampledHomePositions[j + 1]! * 1.45 + Math.cos(i) * 0.45;
+            dst[j + 2] = sampledHomePositions[j + 2]! + Math.sin(i * 0.7) * 0.8;
+            dst[j + 3] = 1.0;
+          }
         }
-      }
-      if (dtVel.image.data) dtVel.image.data.fill(0);
+        if (dtVel.image.data) dtVel.image.data.fill(0);
 
-      const posVar = gpuCompute.addVariable('texturePosition', POSITION_FRAGMENT_SHADER, dtPos);
-      const velVar = gpuCompute.addVariable('textureVelocity', VELOCITY_FRAGMENT_SHADER, dtVel);
+        const posVar = gpuCompute.addVariable('texturePosition', POSITION_FRAGMENT_SHADER, dtPos);
+        const velVar = gpuCompute.addVariable('textureVelocity', VELOCITY_FRAGMENT_SHADER, dtVel);
 
-      gpuCompute.setVariableDependencies(posVar, [posVar, velVar]);
-      gpuCompute.setVariableDependencies(velVar, [posVar, velVar]);
+        gpuCompute.setVariableDependencies(posVar, [posVar, velVar]);
+        gpuCompute.setVariableDependencies(velVar, [posVar, velVar]);
 
-      posVar.material.uniforms = {
-        uDelta: { value: 0.016 },
-      };
+        posVar.material.uniforms = {
+          uDelta: { value: 0.016 },
+        };
 
-      velVar.material.uniforms = {
-        uHomeTex: { value: homeTex },
-        uTime: { value: 0 },
-        uDelta: { value: 0.016 },
-        uSpring: { value: 5.2 },
-        uCutRadius: { value: 0.62 },
-        uCutPush: { value: 2.6 },
-        uCutActive: { value: 0.0 },
-        uCursor: { value: new THREE.Vector3(99, 99, 0) },
-        uCursorPrev: { value: new THREE.Vector3(99, 99, 0) },
-        uCursorSpeed: { value: 0 },
-        uDisintegrate: { value: 0.55 },
-        uScrollDir: { value: 1.0 },
-        uShockwaveOrigin: { value: new THREE.Vector3(0, 0, 0) },
-        uShockwaveStrength: { value: 0 },
-      };
+        velVar.material.uniforms = {
+          uHomeTex: { value: homeTex },
+          uTime: { value: 0 },
+          uDelta: { value: 0.016 },
+          uSpring: { value: 5.2 },
+          uCutRadius: { value: 0.78 },
+          uCutPush: { value: 3.2 },
+          uCutActive: { value: 0.0 },
+          uCursor: { value: new THREE.Vector3(99, 99, 0) },
+          uCursorPrev: { value: new THREE.Vector3(99, 99, 0) },
+          uCursorSpeed: { value: 0 },
+          uDisintegrate: { value: 0.55 },
+          uScrollDir: { value: 1.0 },
+          uShockwaveOrigin: { value: new THREE.Vector3(0, 0, 0) },
+          uShockwaveStrength: { value: 0 },
+        };
 
-      const err = gpuCompute.init();
-      if (err !== null) {
-        console.warn('GPGPU particle sim falling back to static points:', err);
-        gpuCompute.dispose();
-        homeTex.dispose();
+        const err = gpuCompute.init();
+        if (err !== null) {
+          gpuCompute.dispose();
+          homeTex.dispose();
+          return null;
+        }
+
+        return { gpuCompute, posVar, velVar, homeTex };
+      } catch {
+        gpuCompute?.dispose();
+        homeTex?.dispose();
         return null;
       }
+    };
 
-      return { gpuCompute, posVar, velVar, homeTex };
-    } catch {
-      return null;
+    if (gl.capabilities.isWebGL2) {
+      return initSimulation(THREE.FloatType) ?? initSimulation(THREE.HalfFloatType);
     }
+    return initSimulation(THREE.HalfFloatType);
   }, [reducedMotion, texSize, count, gl, sampledHomePositions]);
 
   const shaderMaterial = useMemo(() => {
@@ -616,14 +624,14 @@ export const ParticleLogoModel: React.FC<ParticleLogoModelProps> = ({
         cursorUniform.copy(localHit);
 
         const moveDist = localHit.distanceTo(prevLocalCursor.current);
-        const speed = dt > 0 ? Math.min((moveDist / dt) * 0.24, 5.0) : 0;
-        const downBoost = pointerState.current.down ? 1.6 : 1.0;
+        const speed = dt > 0 ? Math.min((moveDist / dt) * 0.32, 5.5) : 0;
+        const downBoost = pointerState.current.down ? 1.55 : 1.0;
 
         gpgpu.velVar.material.uniforms.uCutActive.value = 1.0;
         gpgpu.velVar.material.uniforms.uCursorSpeed.value = speed * downBoost;
         gpgpu.velVar.material.uniforms.uCutRadius.value =
-          (pointerState.current.down ? 0.92 : 0.62) + Math.min(speed * 0.06, 0.28);
-        gpgpu.velVar.material.uniforms.uCutPush.value = 2.6 * downBoost;
+          (pointerState.current.down ? 1.05 : 0.78) + Math.min(speed * 0.08, 0.35);
+        gpgpu.velVar.material.uniforms.uCutPush.value = 3.2 * downBoost;
 
         prevLocalCursor.current.copy(localHit);
       }
