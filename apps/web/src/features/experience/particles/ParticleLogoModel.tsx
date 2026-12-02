@@ -310,13 +310,9 @@ export const ParticleLogoModel: React.FC<ParticleLogoModelProps> = ({
     return geo;
   }, [count, texSize, sampledHomePositions]);
 
-  // Setup GPGPU Simulation with strict FBO completeness verification and FloatType -> HalfFloatType fallback
+  // Setup GPGPU Simulation with strict FBO completeness verification and FloatType -> HalfFloatType fallback.
+  // Direct user interactions (mouse cut & scroll disintegrate) run even when OS reduced-motion disables idle auto-sway.
   const gpgpu = useMemo(() => {
-    if (reducedMotion) {
-      console.info('ParticleLogoModel: static mode active because prefers-reduced-motion is enabled.');
-      return null;
-    }
-
     const initSimulation = (dataType: THREE.TextureDataType) => {
       let gpuCompute: GPUComputationRenderer | null = null;
       let homeTex: THREE.DataTexture | null = null;
@@ -413,7 +409,7 @@ export const ParticleLogoModel: React.FC<ParticleLogoModelProps> = ({
       console.warn('ParticleLogoModel: GPU FBO unavailable on this device, falling back to static points.');
     }
     return sim;
-  }, [reducedMotion, texSize, count, gl, sampledHomePositions]);
+  }, [texSize, count, gl, sampledHomePositions]);
 
   const shaderMaterial = useMemo(() => {
     return new THREE.ShaderMaterial({
@@ -455,16 +451,18 @@ export const ParticleLogoModel: React.FC<ParticleLogoModelProps> = ({
     initialized: false,
   });
 
-  const scrollBurstRef = useRef(0.5); // subtle coalescence pulse on initial mount
+  const scrollBurstRef = useRef(reducedMotion ? 0.0 : 0.5); // subtle coalescence pulse on initial mount unless reducedMotion
   const scrollDirRef = useRef(1);
   const lastScrollYRef = useRef(0);
   const smoothedHeroWeight = useRef(pathname === '/' ? 1 : 0);
 
   // Trigger a brief scatter-and-reassemble wave cleanly on route change
   useEffect(() => {
-    scrollBurstRef.current = Math.max(scrollBurstRef.current, 0.65);
+    if (!reducedMotion) {
+      scrollBurstRef.current = Math.max(scrollBurstRef.current, 0.65);
+    }
     lastScrollYRef.current = typeof window !== 'undefined' ? window.scrollY : 0;
-  }, [pathname]);
+  }, [pathname, reducedMotion]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -593,7 +591,7 @@ export const ParticleLogoModel: React.FC<ParticleLogoModelProps> = ({
     mesh.updateMatrixWorld();
 
     // Adapt opacity: bold on / top hero, balanced ambient glow behind all inner & process cards
-    const ambientOpacity = reducedMotion ? 0.22 : 0.44;
+    const ambientOpacity = gpgpu ? 0.44 : 0.28;
     shaderMaterial.uniforms.uOpacity.value = THREE.MathUtils.lerp(
       ambientOpacity,
       0.92,
