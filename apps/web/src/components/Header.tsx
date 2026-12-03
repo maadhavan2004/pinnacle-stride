@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Logo, buttonVariants, cn } from '@ps/ui';
 import { TransitionLink } from '@/features/experience/TransitionLink';
+import { ThemeToggle } from '@/features/theme/ThemeToggle';
 import { ChevronDown, Menu, X, ArrowRight, Layers, Cpu, Sparkles, Globe, Cloud, Lock } from 'lucide-react';
 
 const serviceLinks = [
@@ -167,11 +168,12 @@ export const Header: React.FC = () => {
 
         {/* Right Actions */}
         <div className="hidden md:flex items-center gap-2">
+          <ThemeToggle />
           <Link
             href="/admin"
             title="Employee & Admin Portal (Alt+A)"
             aria-label="Staff and Admin Portal"
-            className="p-2 rounded-md hover:bg-surface-hover text-text-subtle hover:text-text border border-border transition-colors flex items-center justify-center"
+            className="min-w-[44px] min-h-[44px] p-2 rounded-md hover:bg-surface-hover text-text-subtle hover:text-text border border-border transition-colors flex items-center justify-center"
           >
             <Lock className="w-3.5 h-3.5" />
           </Link>
@@ -242,6 +244,7 @@ export const Header: React.FC = () => {
           </nav>
 
           <div className="pt-3 border-t border-border flex flex-col gap-2.5">
+            <ThemeToggle showLabel />
             <TransitionLink
               href="/contact"
               className={buttonVariants({ size: 'md', variant: 'cosmic', className: 'w-full' })}
