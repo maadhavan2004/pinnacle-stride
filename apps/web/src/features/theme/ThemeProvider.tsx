@@ -79,7 +79,6 @@ function resolveClientTheme(): ThemeMode {
   if (typeof window !== 'undefined') {
     const stored = readStoredTheme();
     if (stored) return stored;
-    if (window.matchMedia('(prefers-color-scheme: light)').matches) return 'light';
   }
   return 'dark';
 }
@@ -108,22 +107,11 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       applyThemeToDocument(incoming);
     };
 
-    const mediaQuery = window.matchMedia('(prefers-color-scheme: light)');
-    const onSchemeChange = (e: MediaQueryListEvent) => {
-      if (readStoredTheme() !== null || transitioningRef.current) return;
-      const systemTheme: ThemeMode = e.matches ? 'light' : 'dark';
-      themeRef.current = systemTheme;
-      setThemeState(systemTheme);
-      applyThemeToDocument(systemTheme);
-    };
-
     window.addEventListener('storage', onStorage);
-    mediaQuery.addEventListener('change', onSchemeChange);
     runnerRef.current = runVenomTransition;
     return () => {
       runnerRef.current = null;
       window.removeEventListener('storage', onStorage);
-      mediaQuery.removeEventListener('change', onSchemeChange);
     };
   }, []);
 
