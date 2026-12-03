@@ -512,6 +512,9 @@ export const ParticleLogoModel: React.FC<ParticleLogoModelProps> = ({
   const lastScrollYRef = useRef(0);
   const smoothedHeroWeight = useRef(pathname === '/' ? 1 : 0);
 
+  const pathnameRef = useRef(pathname);
+  pathnameRef.current = pathname;
+
   // Trigger a brief scatter-and-reassemble wave cleanly on route change
   useEffect(() => {
     if (!reducedMotion) {
@@ -561,7 +564,9 @@ export const ParticleLogoModel: React.FC<ParticleLogoModelProps> = ({
     const triggerScrollPulse = (deltaY: number) => {
       if (Math.abs(deltaY) < 0.5) return;
       scrollDirRef.current = deltaY > 0 ? 1 : -1;
-      const impulse = Math.min(0.95, Math.abs(deltaY) / 140);
+      const isHeroActive = pathnameRef.current === '/' && smoothedHeroWeight.current > 0.5;
+      const scrollScale = isHeroActive ? 1.0 : 0.25;
+      const impulse = Math.min(0.95, Math.abs(deltaY) / 140) * scrollScale;
       scrollBurstRef.current = Math.min(1.0, Math.max(scrollBurstRef.current, impulse * 0.7) + impulse * 0.45);
     };
 
@@ -644,7 +649,9 @@ export const ParticleLogoModel: React.FC<ParticleLogoModelProps> = ({
     const heroY = isPortraitViewport ? (aspect < 0.7 ? 0.95 : 0.72) : 0.08;
     const heroZ = isPortraitViewport ? portraitZ : -8.35;
 
-    const ambientX = 0;
+    const routeAmbientX =
+      pathname === '/projects' || pathname === '/about' ? -3.5 : 3.5;
+    const ambientX = isPortraitViewport ? 0 : routeAmbientX;
     const ambientY = isPortraitViewport ? 0.2 : 0.0;
     const ambientZ = isPortraitViewport ? portraitZ - 0.2 : -9.8;
 
@@ -662,9 +669,10 @@ export const ParticleLogoModel: React.FC<ParticleLogoModelProps> = ({
       mesh.position.lerp(targetWorldPos, Math.min(1, dt * 10));
     }
 
-    // Orient facing camera with gentle ambient 3D orbital sway
-    const swayY = reducedMotion ? 0 : Math.sin(t * 0.35) * 0.17;
-    const swayX = reducedMotion ? 0 : Math.cos(t * 0.27) * 0.06;
+    // Orient facing camera with gentle ambient 3D orbital sway (reduced 60% outside hero)
+    const swayScale = THREE.MathUtils.lerp(0.4, 1.0, hw);
+    const swayY = reducedMotion ? 0 : Math.sin(t * 0.35) * 0.17 * swayScale;
+    const swayX = reducedMotion ? 0 : Math.cos(t * 0.27) * 0.06 * swayScale;
     eulerScratch.set(swayX, swayY, 0);
     spinQuat.setFromEuler(eulerScratch);
     mesh.quaternion.copy(camera.quaternion).multiply(spinQuat);
@@ -702,11 +710,12 @@ export const ParticleLogoModel: React.FC<ParticleLogoModelProps> = ({
     gpgpu.velVar.material.uniforms.uDisintegrate.value = activeDisintegrate;
     gpgpu.velVar.material.uniforms.uScrollDir.value = scrollDirRef.current;
 
-    // Exact camera-facing raycast converted to model local coordinates for cursor slicing
+    // Exact camera-facing raycast converted to model local coordinates for cursor slicing (home hero only)
+    const allowHeroSlicing = isHome && hw > 0.5;
     const timeSinceMove = performance.now() - pointerState.current.lastMoveTime;
     const pointerActive = timeSinceMove < 2400;
 
-    if (pointerActive) {
+    if (allowHeroSlicing && pointerActive) {
       camera.getWorldDirection(camDir).negate();
       worldCenter.copy(mesh.position);
       cutPlane.setFromNormalAndCoplanarPoint(camDir, worldCenter);
@@ -740,7 +749,7 @@ export const ParticleLogoModel: React.FC<ParticleLogoModelProps> = ({
 
         prevLocalCursor.current.copy(localHit);
       }
-    } else if ((isMobile || pointerState.current.isTouch) && !reducedMotion && timeSinceMove > 2800) {
+    } else if (allowHeroSlicing && (isMobile || pointerState.current.isTouch) && !reducedMotion && timeSinceMove > 2800) {
       // Gentle idle ripple sweep on touch phones before user interaction so particle physics remain discoverable
       const sweepX = Math.sin(t * 0.55) * 1.35;
       const sweepY = Math.cos(t * 0.42) * 0.6;

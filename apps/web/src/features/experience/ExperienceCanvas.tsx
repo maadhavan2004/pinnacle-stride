@@ -77,6 +77,7 @@ export const ExperienceCanvas: React.FC = () => {
   const [downgradeTier, setDowngradeTier] = useState<number>(isMobile ? 1 : 0);
   const [contextLost, setContextLost] = useState<boolean>(false);
   const [isTabHidden, setIsTabHidden] = useState<boolean>(false);
+  const [scrolledPastHero, setScrolledPastHero] = useState<boolean>(false);
   const [aspect, setAspect] = useState<number>(() =>
     typeof window !== 'undefined' && window.innerHeight > 0
       ? window.innerWidth / window.innerHeight
@@ -114,6 +115,20 @@ export const ExperienceCanvas: React.FC = () => {
     };
   }, [telemetryRef]);
 
+  useEffect(() => {
+    if (pathname !== '/') {
+      setScrolledPastHero(false);
+      return;
+    }
+    const syncScroll = () => {
+      const next = window.scrollY > 220;
+      setScrolledPastHero((prev) => (prev === next ? prev : next));
+    };
+    syncScroll();
+    window.addEventListener('scroll', syncScroll, { passive: true });
+    return () => window.removeEventListener('scroll', syncScroll);
+  }, [pathname]);
+
   const handleStarCountChange = useCallback(
     (c: number) => {
       telemetryRef.current.starCount = c;
@@ -139,9 +154,13 @@ export const ExperienceCanvas: React.FC = () => {
     return null;
   }
 
+  const isMutedBackdrop = pathname !== '/' || scrolledPastHero;
+
   return (
     <div
-      className="fixed inset-0 z-0 pointer-events-none"
+      className={`fixed inset-0 z-0 pointer-events-none transition-opacity duration-500 ease-out ${
+        isMutedBackdrop ? 'opacity-25' : 'opacity-100'
+      }`}
       aria-hidden="true"
     >
       <CanvasErrorBoundary onError={() => setWebGLSupported(false)}>
