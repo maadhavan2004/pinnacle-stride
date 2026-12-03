@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Logo, buttonVariants, cn } from '@ps/ui';
 import { TransitionLink } from '@/features/experience/TransitionLink';
+import { useOptionalExperience } from '@/features/experience/ExperienceContext';
 import { ChevronDown, Menu, X, ArrowRight, Layers, Cpu, Sparkles, Globe, Cloud, Lock } from 'lucide-react';
 
 const serviceLinks = [
@@ -42,6 +43,7 @@ const serviceLinks = [
 
 export const Header: React.FC = () => {
   const pathname = usePathname();
+  const experience = useOptionalExperience();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
 
@@ -167,6 +169,23 @@ export const Header: React.FC = () => {
 
         {/* Right Actions */}
         <div className="hidden md:flex items-center gap-2">
+          {experience && (
+            <button
+              type="button"
+              onClick={experience.toggleCalmMode}
+              aria-pressed={experience.calmMode}
+              data-testid="calm-background-toggle"
+              className={cn(
+                'px-2.5 py-1.5 rounded-md text-xs font-medium border transition-colors flex items-center gap-1.5 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+                experience.calmMode
+                  ? 'bg-primary/15 border-primary/40 text-text'
+                  : 'border-border text-text-muted hover:text-text hover:bg-surface-hover'
+              )}
+            >
+              <Sparkles className="w-3.5 h-3.5 shrink-0 text-primary" aria-hidden="true" />
+              <span>Calm background</span>
+            </button>
+          )}
           <Link
             href="/admin"
             title="Employee & Admin Portal (Alt+A)"
@@ -242,6 +261,28 @@ export const Header: React.FC = () => {
           </nav>
 
           <div className="pt-3 border-t border-border flex flex-col gap-2.5">
+            {experience && (
+              <button
+                type="button"
+                onClick={experience.toggleCalmMode}
+                aria-pressed={experience.calmMode}
+                data-testid="calm-background-toggle-mobile"
+                className={cn(
+                  'min-h-[44px] w-full px-3 rounded-md text-sm font-medium border transition-colors flex items-center justify-between touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+                  experience.calmMode
+                    ? 'bg-primary/15 border-primary/40 text-text'
+                    : 'border-border text-text-muted hover:text-text hover:bg-surface-hover'
+                )}
+              >
+                <span className="flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 shrink-0 text-primary" aria-hidden="true" />
+                  <span>Calm background</span>
+                </span>
+                <span className="text-xs font-mono text-text-subtle">
+                  {experience.calmMode ? 'On' : 'Off'}
+                </span>
+              </button>
+            )}
             <TransitionLink
               href="/contact"
               className={buttonVariants({ size: 'md', variant: 'cosmic', className: 'w-full' })}

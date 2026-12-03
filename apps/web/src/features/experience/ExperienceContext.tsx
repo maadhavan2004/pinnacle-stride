@@ -44,6 +44,9 @@ interface ExperienceContextValue {
   telemetryRef: React.MutableRefObject<ExperienceTelemetry>;
   pathname: string;
   reducedMotion: boolean;
+  calmMode: boolean;
+  setCalmMode: (v: boolean) => void;
+  toggleCalmMode: () => void;
   webGLSupported: boolean;
   setWebGLSupported: (v: boolean) => void;
   isMobile: boolean;
@@ -89,6 +92,7 @@ export const ExperienceProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   });
 
   const [reducedMotion, setReducedMotion] = useState<boolean>(false);
+  const [calmMode, setCalmModeState] = useState<boolean>(false);
   const [webGLSupported, setWebGLSupported] = useState<boolean>(true);
   const [isMobile, setIsMobile] = useState<boolean>(false);
   const [activeStation, setActiveStation] = useState<number>(0);
@@ -113,6 +117,19 @@ export const ExperienceProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     syncMotion(motionQuery.matches);
     const onMotionChange = (e: MediaQueryListEvent) => syncMotion(e.matches);
     motionQuery.addEventListener('change', onMotionChange);
+
+    try {
+      const savedCalm = window.localStorage.getItem('ps_calm_background');
+      if (savedCalm === 'true') {
+        setCalmModeState(true);
+      } else if (savedCalm === 'false') {
+        setCalmModeState(false);
+      } else if (motionQuery.matches) {
+        setCalmModeState(true);
+      }
+    } catch {
+      if (motionQuery.matches) setCalmModeState(true);
+    }
 
     const onResize = () => {
       const mobile = window.innerWidth < 768;
@@ -185,6 +202,27 @@ export const ExperienceProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     setTransitionState(null);
   }, []);
 
+  const setCalmMode = useCallback((next: boolean) => {
+    setCalmModeState(next);
+    try {
+      window.localStorage.setItem('ps_calm_background', String(next));
+    } catch {
+      // Ignore storage access failures in restricted environments
+    }
+  }, []);
+
+  const toggleCalmMode = useCallback(() => {
+    setCalmModeState((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem('ps_calm_background', String(next));
+      } catch {
+        // Ignore storage access failures in restricted environments
+      }
+      return next;
+    });
+  }, []);
+
   const triggerPageTransition = useCallback(
     (href: string, originX: number, originY: number) => {
       // Same-route hash or exact active route: skip transition
@@ -246,6 +284,9 @@ export const ExperienceProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         telemetryRef,
         pathname,
         reducedMotion,
+        calmMode,
+        setCalmMode,
+        toggleCalmMode,
         webGLSupported,
         setWebGLSupported,
         isMobile,

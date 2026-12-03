@@ -69,6 +69,7 @@ export const ExperienceCanvas: React.FC = () => {
     telemetryRef,
     isMobile,
     reducedMotion,
+    calmMode,
     setActiveStation,
     webGLSupported,
     setWebGLSupported,
@@ -155,18 +156,22 @@ export const ExperienceCanvas: React.FC = () => {
   }
 
   const isMutedBackdrop = pathname !== '/' || scrolledPastHero;
+  const effectiveReducedMotion = reducedMotion || calmMode;
+  const canvasOpacityClass = calmMode
+    ? 'opacity-10'
+    : isMutedBackdrop
+      ? 'opacity-25'
+      : 'opacity-100';
 
   return (
     <div
-      className={`fixed inset-0 z-0 pointer-events-none transition-opacity duration-500 ease-out ${
-        isMutedBackdrop ? 'opacity-25' : 'opacity-100'
-      }`}
+      className={`fixed inset-0 z-0 pointer-events-none transition-opacity duration-500 ease-out ${canvasOpacityClass}`}
       aria-hidden="true"
     >
       <CanvasErrorBoundary onError={() => setWebGLSupported(false)}>
         <Canvas
           dpr={[1, isMobile ? 1.75 : 2]}
-          frameloop={isTabHidden || contextLost ? 'never' : 'always'}
+          frameloop={isTabHidden || contextLost ? 'never' : calmMode ? 'demand' : 'always'}
           eventSource={eventSource}
           camera={{ position: [0, 0.4, 9], fov: 52, near: 0.1, far: 100 }}
           gl={{
@@ -243,7 +248,7 @@ export const ExperienceCanvas: React.FC = () => {
             qualityTier={downgradeTier}
             showSpine={false}
             showAmbientRings={pathname === '/'}
-            reducedMotion={reducedMotion}
+            reducedMotion={effectiveReducedMotion}
             onStarCountChange={handleStarCountChange}
           />
 
@@ -253,7 +258,7 @@ export const ExperienceCanvas: React.FC = () => {
             progressRef={progressRef}
             isMobile={isMobile}
             downgradeTier={downgradeTier}
-            reducedMotion={reducedMotion}
+            reducedMotion={effectiveReducedMotion}
             shockwaveRef={shockwaveRef}
             telemetryRef={telemetryRef}
           />
