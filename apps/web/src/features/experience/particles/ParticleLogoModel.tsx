@@ -185,8 +185,10 @@ const POINTS_VERTEX_SHADER = /* glsl */ `
 
 const POINTS_FRAGMENT_SHADER = /* glsl */ `
   uniform vec3 uColorRest;
+  uniform vec3 uColorAmbientRest;
   uniform vec3 uColorActive;
   uniform vec3 uColorHot;
+  uniform float uHeroWeight;
   uniform float uOpacity;
   varying float vEnergy;
 
@@ -196,7 +198,8 @@ const POINTS_FRAGMENT_SHADER = /* glsl */ `
     if (r2 > 0.25) discard;
 
     float alpha = 1.0 - smoothstep(0.11, 0.25, r2);
-    vec3 col = mix(uColorRest, uColorActive, smoothstep(0.0, 0.55, vEnergy));
+    vec3 restCol = mix(uColorAmbientRest, uColorRest, uHeroWeight);
+    vec3 col = mix(restCol, uColorActive, smoothstep(0.0, 0.55, vEnergy));
     col = mix(col, uColorHot, smoothstep(0.55, 1.0, vEnergy));
 
     float finalAlpha = alpha * mix(uOpacity * 0.78, min(1.0, uOpacity + 0.56), vEnergy);
@@ -469,8 +472,10 @@ export const ParticleLogoModel: React.FC<ParticleLogoModelProps> = ({
         uMaxPointSize: { value: maxPt },
         uStaticMode: { value: gpgpu ? 0.0 : 1.0 },
         uColorRest: { value: new THREE.Color('#B8C2D4') },
+        uColorAmbientRest: { value: new THREE.Color('#5E6E8F') },
         uColorActive: { value: new THREE.Color(theme.colors.dark.primary) },
         uColorHot: { value: new THREE.Color('#8AB0FF') },
+        uHeroWeight: { value: 0.0 },
         uOpacity: { value: 0.85 },
       },
       vertexShader: POINTS_VERTEX_SHADER,
@@ -671,9 +676,10 @@ export const ParticleLogoModel: React.FC<ParticleLogoModelProps> = ({
       isMobile ? 1.75 : 2.0
     );
 
-    // Keep desktop hero/ambient opacity unchanged; soften narrow portrait hero behind text while keeping energy highlights vivid
+    // Dim and blue-slate tint outside home hero while keeping home hero bright near 0.92
     const heroOpacity = isPortraitViewport ? (isMobile ? 0.64 : 0.78) : 0.92;
-    const ambientOpacity = gpgpu ? 0.44 : 0.28;
+    const ambientOpacity = gpgpu ? 0.16 : 0.10;
+    shaderMaterial.uniforms.uHeroWeight.value = hw;
     shaderMaterial.uniforms.uOpacity.value = THREE.MathUtils.lerp(
       ambientOpacity,
       heroOpacity,

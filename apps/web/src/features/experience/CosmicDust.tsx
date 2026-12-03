@@ -77,7 +77,7 @@ export const CosmicDust: React.FC<CosmicDustProps> = ({
       size: 0.08,
       vertexColors: true,
       transparent: true,
-      opacity: 0.8,
+      opacity: 0.35,
       sizeAttenuation: true,
       depthWrite: false,
     });
@@ -94,7 +94,7 @@ export const CosmicDust: React.FC<CosmicDustProps> = ({
     const rMat = new THREE.MeshBasicMaterial({
       color: theme.colors.dark.primary,
       transparent: true,
-      opacity: 0.24,
+      opacity: 0.08,
     });
 
     const anchors = [0.08, 0.26, 0.46, 0.68, 0.88].map((t, idx) => {

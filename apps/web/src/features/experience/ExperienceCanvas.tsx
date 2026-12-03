@@ -223,7 +223,7 @@ export const ExperienceCanvas: React.FC = () => {
             curve={curve}
             qualityTier={downgradeTier}
             showSpine={false}
-            showAmbientRings={true}
+            showAmbientRings={pathname === '/'}
             reducedMotion={reducedMotion}
             onStarCountChange={handleStarCountChange}
           />
