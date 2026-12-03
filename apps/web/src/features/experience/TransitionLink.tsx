@@ -12,6 +12,7 @@ interface TransitionLinkProps extends Omit<LinkProps, 'href'>, React.AnchorHTMLA
 export const TransitionLink: React.FC<TransitionLinkProps> = ({
   href,
   onClick,
+  className,
   children,
   ...props
 }) => {
@@ -51,7 +52,12 @@ export const TransitionLink: React.FC<TransitionLinkProps> = ({
   };
 
   return (
-    <Link href={href} onClick={handleClick} {...props}>
+    <Link
+      href={href}
+      onClick={handleClick}
+      className={className ? `touch-manipulation ${className}` : 'touch-manipulation'}
+      {...props}
+    >
       {children}
     </Link>
   );

@@ -26,12 +26,12 @@ export default function HomePage() {
 
   return (
     <HomeScrollSync>
-      <div className="flex flex-col gap-20 sm:gap-28 pb-20 overflow-hidden">
+      <div className="flex flex-col gap-20 sm:gap-28 pb-20 overflow-x-clip">
         {/* 1. HERO SECTION (Interactive GPGPU Particle Logo in Persistent 3D Canvas) */}
-        <section className="relative pt-16 sm:pt-24 lg:pt-28 pb-16 sm:pb-24 min-h-[78vh] flex items-center">
+        <section className="relative pt-14 sm:pt-24 lg:pt-28 pb-14 sm:pb-24 min-h-[78vh] min-h-[78svh] flex items-center">
           <Container>
             <div className="max-w-2xl text-left flex flex-col items-start">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-medium bg-surface/90 border border-border text-text-muted mb-6 shadow-xs">
+              <div className="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5 px-3 py-1 rounded-xl sm:rounded-full text-xs font-mono font-medium bg-surface/90 border border-border text-text-muted mb-6 shadow-xs">
                 <span className="w-1.5 h-1.5 rounded-full bg-primary" />
                 <span>PinnacleStride Engineering</span>
                 <span className="text-border">|</span>

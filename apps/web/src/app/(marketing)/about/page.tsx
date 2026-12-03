@@ -24,7 +24,7 @@ export default function AboutPage() {
   const valueIcons = [HeartHandshake, Target, Compass, Zap, Lock];
 
   return (
-    <div className="flex flex-col gap-20 sm:gap-28 py-12 sm:py-20 overflow-hidden relative">
+    <div className="flex flex-col gap-20 sm:gap-28 py-12 sm:py-20 overflow-x-clip relative">
       {/* 1. HERO HEADER */}
       <section>
         <Container size="narrow">

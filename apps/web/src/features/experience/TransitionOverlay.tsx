@@ -44,6 +44,7 @@ export const TransitionOverlay: React.FC = () => {
     gsap.set(pathEl, { strokeDasharray: len, strokeDashoffset: len, opacity: 1 });
     gsap.set(coverEl, {
       clipPath: `circle(0px at ${geometry.x}px ${geometry.y}px)`,
+      WebkitClipPath: `circle(0px at ${geometry.x}px ${geometry.y}px)`,
       opacity: 1,
     });
 
@@ -67,6 +68,7 @@ export const TransitionOverlay: React.FC = () => {
         coverEl,
         {
           clipPath: `circle(${geometry.radius}px at ${geometry.x}px ${geometry.y}px)`,
+          WebkitClipPath: `circle(${geometry.radius}px at ${geometry.x}px ${geometry.y}px)`,
           duration: 0.38,
           ease: 'power2.inOut',
         },
@@ -97,7 +99,7 @@ export const TransitionOverlay: React.FC = () => {
       {/* Expanding surface wipe from click point */}
       <div
         ref={coverRef}
-        className="absolute inset-0"
+        className="absolute inset-0 will-change-[clip-path,opacity]"
         style={{ backgroundColor: theme.colors.dark.bg }}
       />
 

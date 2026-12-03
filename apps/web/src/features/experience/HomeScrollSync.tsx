@@ -14,6 +14,8 @@ export const HomeScrollSync: React.FC<{ children: React.ReactNode }> = ({ childr
   useEffect(() => {
     if (reducedMotion || !webGLSupported || !containerRef.current) return;
 
+    ScrollTrigger.config({ ignoreMobileResize: true });
+
     const trigger = ScrollTrigger.create({
       trigger: containerRef.current,
       start: 'top top+=56',

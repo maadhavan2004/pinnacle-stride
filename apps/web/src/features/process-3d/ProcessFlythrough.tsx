@@ -55,6 +55,8 @@ export const ProcessFlythrough: React.FC<ProcessFlythroughProps> = ({ content })
   useEffect(() => {
     if (reducedMotion || !webGLSupported || !runwayRef.current) return;
 
+    ScrollTrigger.config({ ignoreMobileResize: true });
+
     const trigger = ScrollTrigger.create({
       trigger: runwayRef.current,
       start: 'top top+=56',
@@ -154,9 +156,9 @@ export const ProcessFlythrough: React.FC<ProcessFlythroughProps> = ({ content })
     <section
       ref={runwayRef}
       aria-label="Interactive 3D Engineering Process Fly-Through"
-      className="process-runway-shell relative w-full h-[500vh]"
+      className="process-runway-shell relative w-full h-[500vh] h-[500svh]"
     >
-      <div className="process-runway-sticky sticky top-14 h-[calc(100vh-3.5rem)] w-full overflow-hidden">
+      <div className="process-runway-sticky sticky top-14 h-[calc(100vh-3.5rem)] h-[calc(100svh-3.5rem)] w-full overflow-hidden">
         {/* Subtle edge darkening over the persistent WebGL canvas for crisp DOM legibility */}
         <div
           className="absolute inset-0 pointer-events-none z-10 bg-[radial-gradient(circle_at_center,transparent_48%,rgba(11,12,14,0.34)_100%)]"
@@ -164,7 +166,7 @@ export const ProcessFlythrough: React.FC<ProcessFlythroughProps> = ({ content })
         />
 
         {/* Semantic DOM Overlay Layer */}
-        <div className="relative z-20 h-full max-w-[1140px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col justify-between py-6 sm:py-10 pointer-events-none">
+        <div className="relative z-20 h-full max-w-[1140px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col justify-between pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:py-10 pointer-events-none">
           {/* Top HUD: Eyebrow & Step Progress Indicator */}
           <div className="flex flex-wrap items-center justify-between gap-3 pointer-events-auto">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-medium bg-surface/90 border border-border text-primary shadow-sm">

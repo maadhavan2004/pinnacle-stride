@@ -28,7 +28,7 @@ export const CookieBanner: React.FC = () => {
       role="region"
       aria-label="Privacy Preferences"
       className={cn(
-        'fixed bottom-5 right-5 left-5 sm:left-auto sm:max-w-sm z-50 p-4 rounded-xl shadow-lg border border-border bg-surface text-text animate-panel-in'
+        'fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-4 left-4 sm:left-auto sm:right-5 sm:max-w-sm z-50 p-4 rounded-xl shadow-lg border border-border bg-surface text-text animate-panel-in'
       )}
     >
       <div className="flex items-start gap-2.5">

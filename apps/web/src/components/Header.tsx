@@ -72,7 +72,7 @@ export const Header: React.FC = () => {
   ];
 
   return (
-    <header className="sticky top-0 z-40 w-full backdrop-blur-md bg-bg/90 border-b border-border transition-colors">
+    <header className="sticky top-0 z-40 w-full pt-[env(safe-area-inset-top)] backdrop-blur-md bg-bg/90 border-b border-border transition-colors">
       <div className="max-w-[1140px] mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
         {/* Brand Logo */}
         <TransitionLink href="/" aria-label="PinnacleStride Home" className="focus-visible:ring-1 rounded-md">
