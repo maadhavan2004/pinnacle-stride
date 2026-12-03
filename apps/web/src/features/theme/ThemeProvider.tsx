@@ -8,6 +8,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import { runVenomTransition } from './venom/runVenomTransition';
 
 export type ThemeMode = 'dark' | 'light';
 
@@ -118,7 +119,9 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     window.addEventListener('storage', onStorage);
     mediaQuery.addEventListener('change', onSchemeChange);
+    runnerRef.current = runVenomTransition;
     return () => {
+      runnerRef.current = null;
       window.removeEventListener('storage', onStorage);
       mediaQuery.removeEventListener('change', onSchemeChange);
     };
