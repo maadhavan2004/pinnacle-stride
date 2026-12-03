@@ -18,17 +18,17 @@ export default function ServicesPage() {
       <section>
         <Container size="narrow">
           <div className="text-center space-y-3">
-            <span className="text-[11px] font-mono uppercase tracking-wider text-primary font-semibold">
+            <span className="text-xs lg:text-[11px] font-mono uppercase tracking-wider text-primary font-semibold">
               Capabilities
             </span>
             <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-text">
               Engineering Services Built for Impact.
             </h1>
-            <p className="text-xs sm:text-sm text-text-muted leading-relaxed max-w-xl mx-auto pt-1">
+            <p className="text-sm text-text-muted leading-relaxed max-w-xl mx-auto pt-1">
               We deliver custom digital solutions engineered with strict type safety, open standards, and verifiable results. No cookie-cutter templates, no bloat.
             </p>
             {/* Scoping Note */}
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface border border-border text-[11px] font-mono text-text-muted mt-3 shadow-xs">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface border border-border text-xs lg:text-[11px] font-mono text-text-muted mt-3 shadow-xs">
               <ShieldCheck className="w-3.5 h-3.5 text-primary" />
               <span>We scope projects to our team's real skills, timeline, and resources.</span>
             </div>
@@ -59,19 +59,19 @@ export default function ServicesPage() {
                     {service.title}
                   </h2>
 
-                  <p className="text-xs sm:text-sm font-medium text-primary">
+                  <p className="text-sm font-medium text-primary">
                     {service.tagline}
                   </p>
 
-                  <p className="text-xs text-text-muted leading-relaxed">
+                  <p className="text-sm lg:text-xs text-text-muted leading-relaxed">
                     {service.summary}
                   </p>
 
                   <div className="pt-2">
-                    <div className="text-[11px] font-mono uppercase tracking-wider text-text-subtle mb-1.5">
+                    <div className="text-xs lg:text-[11px] font-mono uppercase tracking-wider text-text-subtle mb-1.5">
                       Business Problem Addressed:
                     </div>
-                    <p className="text-xs text-text-muted leading-relaxed bg-bg-subtle/60 p-3 rounded-lg border border-border">
+                    <p className="text-sm lg:text-xs text-text-muted leading-relaxed bg-bg-subtle/60 p-3 rounded-lg border border-border">
                       {service.problemSolved}
                     </p>
                   </div>

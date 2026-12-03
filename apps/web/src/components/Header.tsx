@@ -190,15 +190,15 @@ export const Header: React.FC = () => {
             href="/admin"
             title="Staff Access"
             aria-label="Staff Portal"
-            className="p-2 rounded-md text-text-subtle hover:text-text hover:bg-surface-hover border border-border"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-md text-text-subtle hover:text-text hover:bg-surface-hover border border-border touch-manipulation"
           >
-            <Lock className="w-3.5 h-3.5" />
+            <Lock className="w-4 h-4" />
           </Link>
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label={mobileMenuOpen ? 'Close Menu' : 'Open Menu'}
-            className="p-2 rounded-md text-text-muted hover:text-text hover:bg-surface-hover border border-border"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-md text-text-muted hover:text-text hover:bg-surface-hover border border-border touch-manipulation"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -208,22 +208,22 @@ export const Header: React.FC = () => {
       {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
         <div className="md:hidden border-b border-border bg-surface px-6 py-5 space-y-4 animate-panel-in">
-          <nav className="flex flex-col gap-2">
-            <div className="text-xs font-mono uppercase tracking-wider text-text-subtle">
+          <nav className="flex flex-col gap-1">
+            <div className="text-xs font-mono uppercase tracking-wider text-text-subtle pb-1">
               Navigation
             </div>
             <TransitionLink
               href="/services"
-              className="py-1.5 text-sm font-medium text-text hover:text-primary"
+              className="min-h-[44px] flex items-center text-sm font-medium text-text hover:text-primary"
             >
               Services Overview
             </TransitionLink>
-            <div className="pl-3 flex flex-col gap-1 border-l border-border my-1">
+            <div className="pl-3 flex flex-col gap-0.5 border-l border-border my-1">
               {serviceLinks.map((s) => (
                 <TransitionLink
                   key={s.href}
                   href={s.href}
-                  className="py-1 text-sm text-text-muted hover:text-text"
+                  className="min-h-[44px] flex items-center text-sm text-text-muted hover:text-text"
                 >
                   {s.title}
                 </TransitionLink>
@@ -234,7 +234,7 @@ export const Header: React.FC = () => {
               <TransitionLink
                 key={link.href}
                 href={link.href}
-                className="py-1.5 text-sm font-medium text-text hover:text-primary"
+                className="min-h-[44px] flex items-center text-sm font-medium text-text hover:text-primary"
               >
                 {link.label}
               </TransitionLink>

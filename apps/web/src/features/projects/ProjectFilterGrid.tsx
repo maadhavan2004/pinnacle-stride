@@ -74,7 +74,7 @@ export const ProjectFilterGrid: React.FC<Props> = ({ projects }) => {
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => setSelectedCategory(cat.value)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 whitespace-nowrap ${
+                className={`px-3 py-2.5 lg:py-1.5 rounded-lg text-xs font-medium transition-all duration-150 whitespace-nowrap touch-manipulation ${
                   isActive
                     ? 'bg-primary text-primary-fg shadow-sm'
                     : 'text-text-muted hover:text-text hover:bg-surface-hover'
@@ -97,11 +97,11 @@ export const ProjectFilterGrid: React.FC<Props> = ({ projects }) => {
             <div className="space-y-3.5">
               {/* Category Pill with Icon (NO green "Internal Project" badge) */}
               <div className="flex items-center justify-between gap-2">
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono text-accent bg-primary/10 border border-primary/25">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs lg:text-[10px] font-mono text-accent bg-primary/10 border border-primary/25">
                   {getCategoryIcon(project.category)}
                   <span>{getCategoryLabel(project.category)}</span>
                 </div>
-                <span className="text-[10px] font-mono text-text-subtle">
+                <span className="text-xs lg:text-[10px] font-mono text-text-subtle">
                   Engineering Spec
                 </span>
               </div>
@@ -112,7 +112,7 @@ export const ProjectFilterGrid: React.FC<Props> = ({ projects }) => {
               </h3>
 
               {/* Summary */}
-              <p className="text-xs text-text-muted leading-relaxed line-clamp-3">
+              <p className="text-sm lg:text-xs text-text-muted leading-relaxed line-clamp-3">
                 {project.summary}
               </p>
 
@@ -121,7 +121,7 @@ export const ProjectFilterGrid: React.FC<Props> = ({ projects }) => {
                 {project.technologies.slice(0, 5).map((t) => (
                   <span
                     key={t}
-                    className="text-[10px] font-mono px-2 py-0.5 rounded bg-bg-subtle/80 border border-border text-text-subtle"
+                    className="text-xs lg:text-[10px] font-mono px-2 py-0.5 rounded bg-bg-subtle/80 border border-border text-text-subtle"
                   >
                     {t}
                   </span>
@@ -133,7 +133,7 @@ export const ProjectFilterGrid: React.FC<Props> = ({ projects }) => {
             <div className="pt-4 mt-4 border-t border-border flex items-center justify-between">
               <TransitionLink
                 href={`/projects/${project.slug}`}
-                className="inline-flex items-center text-xs font-medium text-text group-hover:text-primary transition-colors"
+                className="inline-flex items-center min-h-[44px] lg:min-h-0 text-sm lg:text-xs font-medium text-text group-hover:text-primary transition-colors"
               >
                 <span>Read Case Study</span>
                 <ArrowRight className="w-3.5 h-3.5 ml-1 transition-transform group-hover:translate-x-0.5" />
@@ -146,7 +146,7 @@ export const ProjectFilterGrid: React.FC<Props> = ({ projects }) => {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Repository"
-                    className="p-1.5 rounded-lg text-text-subtle hover:text-text hover:bg-surface-hover border border-border transition-colors"
+                    className="min-w-[44px] min-h-[44px] lg:min-w-0 lg:min-h-0 flex items-center justify-center p-1.5 rounded-lg text-text-subtle hover:text-text hover:bg-surface-hover border border-border transition-colors"
                   >
                     <Github className="w-3.5 h-3.5" />
                   </a>
@@ -157,7 +157,7 @@ export const ProjectFilterGrid: React.FC<Props> = ({ projects }) => {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Live Demo"
-                    className="p-1.5 rounded-lg text-text-subtle hover:text-text hover:bg-surface-hover border border-border transition-colors"
+                    className="min-w-[44px] min-h-[44px] lg:min-w-0 lg:min-h-0 flex items-center justify-center p-1.5 rounded-lg text-text-subtle hover:text-text hover:bg-surface-hover border border-border transition-colors"
                   >
                     <ExternalLink className="w-3.5 h-3.5" />
                   </a>

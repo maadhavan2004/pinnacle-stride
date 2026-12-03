@@ -55,7 +55,7 @@ export default async function ServiceDetailPage({ params }: Props) {
           <p className="text-sm font-medium text-primary">
             {service.tagline}
           </p>
-          <p className="text-xs sm:text-sm text-text-muted leading-relaxed">
+          <p className="text-sm text-text-muted leading-relaxed">
             {service.summary}
           </p>
 
@@ -75,7 +75,7 @@ export default async function ServiceDetailPage({ params }: Props) {
               <h2 className="text-sm font-semibold text-text">
                 The Business Problem
               </h2>
-              <p className="text-xs text-text-muted leading-relaxed">
+              <p className="text-sm lg:text-xs text-text-muted leading-relaxed">
                 {service.problemSolved}
               </p>
             </Card>
@@ -87,7 +87,7 @@ export default async function ServiceDetailPage({ params }: Props) {
               </h2>
               <ul className="space-y-2">
                 {service.deliverables.map((item, i) => (
-                  <li key={i} className="flex items-start gap-2 text-xs text-text-muted">
+                  <li key={i} className="flex items-start gap-2 text-sm lg:text-xs text-text-muted">
                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />
                     <span>{item}</span>
                   </li>
@@ -109,7 +109,7 @@ export default async function ServiceDetailPage({ params }: Props) {
               {service.whatWeBuild.map((item, i) => (
                 <div
                   key={i}
-                  className="p-3.5 rounded-lg bg-surface/80 backdrop-blur-md border border-border text-xs text-text flex items-start gap-2.5 shadow-xs"
+                  className="p-3.5 rounded-lg bg-surface/90 lg:bg-surface/80 lg:backdrop-blur-md border border-border text-sm lg:text-xs text-text flex items-start gap-2.5 shadow-xs"
                 >
                   <CheckCircle2 className="w-3.5 h-3.5 text-primary shrink-0 mt-0.5" />
                   <span>{item}</span>

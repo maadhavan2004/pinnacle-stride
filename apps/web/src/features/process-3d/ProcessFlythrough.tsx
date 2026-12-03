@@ -251,7 +251,7 @@ export const ProcessFlythrough: React.FC<ProcessFlythroughProps> = ({ content })
                       idx % 2 === 1 ? 'md:ml-auto' : ''
                     } ${
                       isCardActive
-                        ? 'opacity-100 translate-y-0 pointer-events-auto bg-surface/80 backdrop-blur-md border-border shadow-lg'
+                        ? 'opacity-100 translate-y-0 pointer-events-auto bg-surface/95 lg:bg-surface/80 lg:backdrop-blur-md border-border shadow-lg'
                         : 'opacity-0 translate-y-6 pointer-events-none absolute top-1/2 -translate-y-1/2'
                     }`}
                   >
@@ -319,7 +319,7 @@ export const ProcessFlythrough: React.FC<ProcessFlythroughProps> = ({ content })
 
             {/* C. Final Journey Destination CTA Overlay */}
             <div
-              className={`max-w-xl mx-auto text-center p-6 sm:p-8 rounded-2xl border border-border bg-surface/80 backdrop-blur-md shadow-lg space-y-4 transition-all duration-500 ${
+              className={`max-w-xl mx-auto text-center p-6 sm:p-8 rounded-2xl border border-border bg-surface/95 lg:bg-surface/80 lg:backdrop-blur-md shadow-lg space-y-4 transition-all duration-500 ${
                 showFinale
                   ? 'opacity-100 translate-y-0 pointer-events-auto'
                   : 'opacity-0 translate-y-6 pointer-events-none absolute inset-x-0'

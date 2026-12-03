@@ -49,7 +49,7 @@ export const CookieBanner: React.FC = () => {
           size="sm"
           variant="ghost"
           onClick={() => handleChoice('rejected')}
-          className="text-xs h-8 px-2.5"
+          className="text-xs min-h-[44px] lg:min-h-0 lg:h-8 px-2.5"
         >
           Essential Only
         </Button>
@@ -57,7 +57,7 @@ export const CookieBanner: React.FC = () => {
           size="sm"
           variant="secondary"
           onClick={() => handleChoice('accepted')}
-          className="text-xs h-8 px-3"
+          className="text-xs min-h-[44px] lg:min-h-0 lg:h-8 px-3"
         >
           Accept
         </Button>

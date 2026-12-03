@@ -11,7 +11,7 @@ export const Card = React.forwardRef<HTMLDivElement, CardProps>(
       <div
         ref={ref}
         className={cn(
-          'rounded-xl border border-border bg-surface/85 backdrop-blur-md text-text p-6 transition-all duration-200 relative overflow-hidden shadow-sm',
+          'rounded-xl border border-border bg-surface/95 lg:bg-surface/85 lg:backdrop-blur-md text-text p-6 transition-all duration-200 relative overflow-hidden shadow-sm',
           hoverEffect &&
             'hover:border-primary/50 hover:-translate-y-0.5 hover:shadow-md',
           className

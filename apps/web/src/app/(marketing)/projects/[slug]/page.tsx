@@ -78,7 +78,7 @@ export default async function CaseStudyPage({ params }: Props) {
                 ? 'Independent Product'
                 : 'Paid Client Work'}
             </Badge>
-            <span className="text-[10px] font-mono text-text-subtle">
+            <span className="text-xs lg:text-[10px] font-mono text-text-subtle">
               {project.category.replace('_', ' ')}
             </span>
           </div>
@@ -87,7 +87,7 @@ export default async function CaseStudyPage({ params }: Props) {
             {project.title}
           </h1>
 
-          <p className="text-xs sm:text-sm text-text-muted leading-relaxed">
+          <p className="text-sm text-text-muted leading-relaxed">
             {project.summary}
           </p>
 
@@ -153,7 +153,7 @@ export default async function CaseStudyPage({ params }: Props) {
               <h2 className="text-base font-semibold text-text">
                 1. Project Overview
               </h2>
-              <p className="text-xs sm:text-sm text-text-muted leading-relaxed">
+              <p className="text-sm text-text-muted leading-relaxed">
                 {project.overview}
               </p>
             </section>
@@ -164,7 +164,7 @@ export default async function CaseStudyPage({ params }: Props) {
                 2. Problem Statement
               </h2>
               <div className="p-4 rounded-xl bg-bg-subtle/60 backdrop-blur-sm border border-border">
-                <p className="text-xs sm:text-sm text-text-muted leading-relaxed">
+                <p className="text-sm text-text-muted leading-relaxed">
                   {project.problem}
                 </p>
               </div>
@@ -175,7 +175,7 @@ export default async function CaseStudyPage({ params }: Props) {
               <h2 className="text-base font-semibold text-text">
                 3. Technical Solution & Architecture
               </h2>
-              <p className="text-xs sm:text-sm text-text-muted leading-relaxed">
+              <p className="text-sm text-text-muted leading-relaxed">
                 {project.solution}
               </p>
             </section>
@@ -189,7 +189,7 @@ export default async function CaseStudyPage({ params }: Props) {
                 {project.features.map((feature, i) => (
                   <div
                     key={i}
-                    className="p-3 rounded-lg bg-surface/80 backdrop-blur-md border border-border text-xs text-text flex items-start gap-2 shadow-xs"
+                    className="p-3 rounded-lg bg-surface/90 lg:bg-surface/80 lg:backdrop-blur-md border border-border text-sm lg:text-xs text-text flex items-start gap-2 shadow-xs"
                   >
                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />
                     <span>{feature}</span>
