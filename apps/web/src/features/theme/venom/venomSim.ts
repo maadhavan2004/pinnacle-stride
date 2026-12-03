@@ -30,6 +30,7 @@ export interface VenomSimulation {
   seed1: Float32Array;
   isTip: Uint8Array;
   kind: Uint8Array;
+  firstChildBirth: Float32Array;
   /** Precomputed base irregular spike vertices for corner 0 (TR) and corner 1 (BL) */
   baseSpikes: [Float32Array, Float32Array];
 }
@@ -134,6 +135,8 @@ export function precomputeVenomSim(
   const seed1 = new Float32Array(maxSegs);
   const isTip = new Uint8Array(maxSegs);
   const kind = new Uint8Array(maxSegs);
+  const firstChildBirth = new Float32Array(maxSegs);
+  firstChildBirth.fill(9.9);
 
   let count = 0;
   const diag = Math.hypot(width, height);
@@ -204,11 +207,15 @@ export function precomputeVenomSim(
     seed1[idx] = rand() * 1000;
     isTip[idx] = 1;
     kind[idx] = segKind;
+    firstChildBirth[idx] = 9.9;
 
     if (parent >= 0 && parent < idx) {
       // Only overwrite isTip if continuing on same branch or branching doesn't erase sibling tips
       if (generation[parent] === gen) {
         isTip[parent] = 0;
+      }
+      if (tStart < firstChildBirth[parent]!) {
+        firstChildBirth[parent] = tStart;
       }
     }
 
@@ -224,8 +231,8 @@ export function precomputeVenomSim(
     return densityGrid[gy * gridCols + gx]!;
   };
 
-  // Reserve ~38% of segment budget for capillary fill so zero uncovered holes remain
-  const primaryBudget = Math.floor(maxSegs * 0.62);
+  // Reserve ~24% of segment budget for final capillary interlock after full-viewport tree spread
+  const primaryBudget = Math.floor(maxSegs * 0.76);
 
   // Min-heap-like ordered expansion by agent timestamp `t` so early growth happens chronologically
   // and density pruning reflects realistic simultaneous progression from both corners
@@ -238,11 +245,11 @@ export function precomputeVenomSim(
     const ox = isTR ? width : 0;
     const oy = isTR ? 0 : height;
     const fanStart = isTR ? Math.PI * 0.52 : -Math.PI * 0.48;
-    const fanEnd = isTR ? Math.PI * 0.98 : -Math.PI * 0.02;
+    const fanEnd = isTR ? Math.PI * 0.99 : -Math.PI * 0.01;
 
     for (let i = 0; i < leaders; i++) {
       const u = leaders > 1 ? i / (leaders - 1) : 0.5;
-      const baseAngle = fanStart + (fanEnd - fanStart) * u + (rand() - 0.5) * 0.12;
+      const baseAngle = fanStart + (fanEnd - fanStart) * u + (rand() - 0.5) * 0.1;
       // Stagger start times during initial startEnd [0.02..0.14] so leaders poke out unevenly
       const stagger = 0.02 + rand() * Math.max(0.05, config.phases.startEnd - 0.03);
       const startW = config.leaderWidthPx * (0.78 + rand() * 0.4);
@@ -280,19 +287,34 @@ export function precomputeVenomSim(
 
     if (tip.t >= spreadLimitT || tip.width < 0.8) continue;
 
-    // 1. Heading wander via multi-octave fractal noise + bias toward opposite half / center + jagged kinks
+    // 1. Heading wander via multi-octave fractal noise + fan coverage across all 4 quadrants
     const nVal = fbm2D(tip.x * 0.0075, tip.y * 0.0075, seed + tip.corner * 313, 2);
     let heading = tip.heading + nVal * 0.44;
 
-    // Mild convergence bias toward center or far corner quadrant (stronger for low generations)
-    const targetX = tip.corner === 0 ? width * 0.22 : width * 0.78;
-    const targetY = tip.corner === 0 ? height * 0.78 : height * 0.22;
+    // Pull inner leaders toward opposite corner/center, while edge-hugging leaders fan toward TL (0,0) & BR (W,H)
+    const isEdgeRunner =
+      tip.generation === 0 &&
+      (tip.corner === 0 ? Math.abs(tip.heading - Math.PI * 0.52) < 0.35 || Math.abs(tip.heading - Math.PI * 0.98) < 0.35 : Math.abs(tip.heading + Math.PI * 0.48) < 0.35 || Math.abs(tip.heading + 0.02) < 0.35);
+    const targetX = isEdgeRunner
+      ? tip.corner === 0
+        ? tip.y < height * 0.3 ? width * 0.08 : width * 0.85
+        : tip.x < width * 0.3 ? width * 0.12 : width * 0.92
+      : tip.corner === 0
+        ? width * 0.25
+        : width * 0.75;
+    const targetY = isEdgeRunner
+      ? tip.corner === 0
+        ? tip.y < height * 0.3 ? height * 0.12 : height * 0.88
+        : tip.x < width * 0.3 ? height * 0.14 : height * 0.88
+      : tip.corner === 0
+        ? height * 0.75
+        : height * 0.25;
     const toTarget = Math.atan2(
-      center.y * 0.4 + targetY * 0.6 - tip.y,
-      center.x * 0.4 + targetX * 0.6 - tip.x
+      center.y * 0.25 + targetY * 0.75 - tip.y,
+      center.x * 0.25 + targetX * 0.75 - tip.x
     );
     const diff = wrapAngle(toTarget - heading);
-    const biasStrength = tip.generation === 0 ? 0.14 : tip.generation <= 2 ? 0.07 : 0.025;
+    const biasStrength = tip.generation === 0 ? 0.1 : tip.generation <= 2 ? 0.05 : 0.015;
     heading += diff * biasStrength;
 
     // Sharp angular kink (20..48 deg sudden turn) so tendrils feel jagged and root-like
@@ -369,15 +391,21 @@ export function precomputeVenomSim(
     const outOfBounds = nx < -24 || nx > width + 24 || ny < -24 || ny > height + 24;
     if (outOfBounds) continue;
 
-    // 4. Branching (Lateral + Tip Forking) into open lower-density space
+    // 4. Branching (Lateral + Tip Forking): pace corner branching so leaders/trunks reach across the entire viewport by spreadEnd
+    const activeFrontierCap = tip.generation <= 1 ? 140 : tip.generation <= 3 ? 95 : 65;
     const canBranch =
       tip.generation < config.maxGeneration &&
       tip.width > 1.35 &&
-      frontier.length < 280;
+      frontier.length < activeFrontierCap;
+
+    const oxCorner = tip.corner === 0 ? width : 0;
+    const oyCorner = tip.corner === 0 ? 0 : height;
+    const distNorm = Math.hypot(nx - oxCorner, ny - oyCorner) / Math.max(1, diag);
+    const reachBoost = distNorm < 0.22 ? 0.55 : distNorm < 0.6 ? 1.15 : 0.95;
 
     const localDense = getDensityAt(nx, ny);
-    const openSpaceFactor = localDense <= 1 ? 1.35 : localDense <= 2 ? 0.85 : 0.25;
-    const earlyBonus = segEnd < 0.45 ? 1.2 : 0.75;
+    const openSpaceFactor = (localDense <= 1 ? 1.25 : localDense <= 2 ? 0.72 : 0.2) * reachBoost;
+    const earlyBonus = segEnd < 0.55 ? 1.05 : 0.75;
 
     // Lateral child branch emerging from parent's exact body/side at 25..70 deg
     if (
@@ -396,10 +424,10 @@ export function precomputeVenomSim(
         1.1,
         tip.width * 0.85
       );
-      // Anchor slightly along parent edge/midline so branch reads visibly growing out of parent
-      const anchorT = 0.55 + rand() * 0.35;
-      const bx0 = tip.x + (nx - tip.x) * anchorT + Math.cos(heading + side * Math.PI * 0.5) * tip.width * 0.18;
-      const by0 = tip.y + (ny - tip.y) * anchorT + Math.sin(heading + side * Math.PI * 0.5) * tip.width * 0.18;
+      // Anchor squarely inside parent centerline so child base never juts past parent silhouette
+      const anchorT = 0.58 + rand() * 0.3;
+      const bx0 = tip.x + (nx - tip.x) * anchorT;
+      const by0 = tip.y + (ny - tip.y) * anchorT;
 
       frontier.push({
         x: bx0,
@@ -481,10 +509,10 @@ export function precomputeVenomSim(
     cellOrder[j] = tmp;
   }
 
-  // Nearest existing segment fallback (fast 4-ring search + direct fallback)
+  // Nearest existing segment fallback (ring search + true closest-segment fallback so capillaries never jump the screen)
   const primaryCount = count;
-  const findNearestSeg = (gx: number, gy: number): number => {
-    const maxRing = 4;
+  const findNearestSeg = (gx: number, gy: number, tx: number, ty: number): number => {
+    const maxRing = 8;
     for (let rad = 1; rad <= maxRing; rad++) {
       for (let dy = -rad; dy <= rad; dy++) {
         for (let dx = -rad; dx <= rad; dx++) {
@@ -497,10 +525,23 @@ export function precomputeVenomSim(
         }
       }
     }
-    return primaryCount > 0 ? Math.floor(rand() * primaryCount) : -1;
+    if (primaryCount === 0) return -1;
+    let bestSeg = 0;
+    let bestDistSq = Infinity;
+    const step = Math.max(1, Math.floor(primaryCount / 180));
+    for (let i = 0; i < primaryCount; i += step) {
+      const ddx = x1[i]! - tx;
+      const ddy = y1[i]! - ty;
+      const dSq = ddx * ddx + ddy * ddy;
+      if (dSq < bestDistSq) {
+        bestDistSq = dSq;
+        bestSeg = i;
+      }
+    }
+    return bestSeg;
   };
 
-  for (let k = 0; k < totalCells && count < maxSegs - 1; k++) {
+  for (let k = 0; k < totalCells && count < maxSegs - 2; k++) {
     const cIdx = cellOrder[k]!;
     if (densityGrid[cIdx]! >= 1) continue;
 
@@ -509,76 +550,60 @@ export function precomputeVenomSim(
     const targetX = (gx + 0.25 + rand() * 0.5) * cellSize;
     const targetY = (gy + 0.25 + rand() * 0.5) * cellSize;
 
-    const anchorSeg = findNearestSeg(gx, gy);
+    const anchorSeg = findNearestSeg(gx, gy, targetX, targetY);
     if (anchorSeg < 0) continue;
 
-    const ax = x1[anchorSeg]!;
-    const ay = y1[anchorSeg]!;
-    const dist = Math.hypot(targetX - ax, targetY - ay);
-    if (dist < 2) continue;
+    let curX = x1[anchorSeg]!;
+    let curY = y1[anchorSeg]!;
+    const dist = Math.hypot(targetX - curX, targetY - curY);
+    if (dist < 4 || dist > stepBase * 7.0) continue;
 
-    const tBirth = clamp(
-      fillStart + rand() * (fillSpan * 0.6),
-      Math.max(fillStart, birthTime[anchorSeg]! + 0.015),
-      fillEnd - 0.05
+    let curT = clamp(
+      fillStart + rand() * (fillSpan * 0.45),
+      Math.max(fillStart, birthTime[anchorSeg]! + 0.012),
+      fillEnd - 0.055
     );
-    const tStop = Math.min(fillEnd - 0.005, tBirth + 0.04 + rand() * 0.05);
-    const baseCapW = clamp(Math.max(9.0, w1[anchorSeg]! * 1.15), 8.0, 16);
+    let curW = clamp(Math.max(1.8, w1[anchorSeg]! * 0.88), 1.8, 4.8);
+    let curParent = anchorSeg;
     const capCorner = cornerIdx[anchorSeg]! as 0 | 1;
     const capGen = Math.min(config.maxGeneration, generation[anchorSeg]! + 1);
 
-    if (dist > stepBase * 2.2 && count < maxSegs - 2) {
-      const ang = Math.atan2(targetY - ay, targetX - ax);
-      const kink = (rand() - 0.5) * 0.52;
-      const midX = ax + Math.cos(ang + kink) * dist * 0.52;
-      const midY = ay + Math.sin(ang + kink) * dist * 0.52;
-      const tMid = (tBirth + tStop) * 0.5;
+    const stepCap = Math.max(14, stepBase * 0.72);
+    const steps = clamp(Math.ceil(dist / stepCap), 2, 5);
+    const dtStep = Math.min(0.016, (fillEnd - 0.01 - curT) / steps);
+    if (dtStep <= 0.002) continue;
 
-      const s1 = addSegment(
-        ax,
-        ay,
-        midX,
-        midY,
-        baseCapW,
-        baseCapW * 0.85,
-        tBirth,
-        tMid,
+    let heading = Math.atan2(targetY - curY, targetX - curX);
+    for (let st = 0; st < steps && count < maxSegs; st++) {
+      const toTgt = Math.atan2(targetY - curY, targetX - curX);
+      heading += wrapAngle(toTgt - heading) * 0.65 + (rand() - 0.5) * 0.55;
+      const segLen = st === steps - 1 ? Math.min(stepCap * 1.1, Math.hypot(targetX - curX, targetY - curY)) : stepCap * (0.8 + rand() * 0.4);
+      const nx = curX + Math.cos(heading) * segLen;
+      const ny = curY + Math.sin(heading) * segLen;
+      const nextW = Math.max(0.8, curW * 0.8);
+      const nextT = Math.min(fillEnd - 0.004, curT + dtStep);
+
+      const sId = addSegment(
+        curX,
+        curY,
+        nx,
+        ny,
+        curW,
+        nextW,
+        curT,
+        nextT,
         capGen,
         capCorner,
-        anchorSeg,
+        curParent,
         SEGMENT_KIND_CAPILLARY
       );
-      if (s1 >= 0 && count < maxSegs) {
-        addSegment(
-          midX,
-          midY,
-          targetX,
-          targetY,
-          baseCapW * 0.85,
-          6.0,
-          tMid,
-          tStop,
-          capGen,
-          capCorner,
-          s1,
-          SEGMENT_KIND_CAPILLARY
-        );
-      }
-    } else {
-      addSegment(
-        ax,
-        ay,
-        targetX,
-        targetY,
-        baseCapW,
-        6.0,
-        tBirth,
-        tStop,
-        capGen,
-        capCorner,
-        anchorSeg,
-        SEGMENT_KIND_CAPILLARY
-      );
+      if (sId < 0) break;
+
+      curX = nx;
+      curY = ny;
+      curW = nextW;
+      curT = nextT;
+      curParent = sId;
     }
   }
 
@@ -607,6 +632,7 @@ export function precomputeVenomSim(
     seed1,
     isTip,
     kind,
+    firstChildBirth,
     baseSpikes: [
       buildSpikyBase(0, width, height, config.baseSpikeCount, rand),
       buildSpikyBase(1, width, height, config.baseSpikeCount, rand),

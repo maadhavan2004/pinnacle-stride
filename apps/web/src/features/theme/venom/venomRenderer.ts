@@ -89,8 +89,10 @@ export function renderVenomRoots(
       : progress <= fillEnd
       ? (progress - spreadEnd) / Math.max(0.01, fillEnd - spreadEnd)
       : 1;
-  // Exponential swelling near end of fill phase guarantees zero leftover micro-holes
-  const swellFactor = 1 + fillRamp * 2.2 + Math.pow(fillRamp, 3) * 5.2;
+  // Cohesive swelling across spreadEnd -> fillEnd so roots interlock into solid coverage without shard confetti
+  const swellFactor = 1 + fillRamp * 2.2 + Math.pow(fillRamp, 1.9) * 4.8;
+  const barbAtten = Math.max(0, 1 - 1.25 * fillRamp);
+  const noiseAtten = Math.max(0.08, 1 - 0.92 * fillRamp);
 
   // Reverse-order symbiote withdrawal over [fillEnd .. withdrawEnd]:
   // latest/outer thin tips snap back first, thick origin trunks soak back last.
@@ -106,11 +108,17 @@ export function renderVenomRoots(
   const veinPath = new Path2D();
   const filamentPath = new Path2D();
 
-  // 1. Irregular spiky corner base masses
+  // 1. Irregular spiky corner base masses + late spiky flood surge (0.76 -> fillEnd) closing 100% of gaps cleanly
+  const diag = Math.hypot(sim.width, sim.height);
+  const floodRamp = clamp((progress - 0.75) / Math.max(0.02, fillEnd - 0.75), 0, 1);
+  const floodMul = isWithdrawing
+    ? Math.max(0, 1 - Math.pow(withdrawNorm, 0.78) * 1.18) * (diag / 34)
+    : Math.pow(floodRamp, 1.35) * (diag / 34);
+
   const baseGrow = clamp(progress / Math.max(0.02, startEnd), 0, 1);
   const baseScale = isWithdrawing
-    ? Math.max(0, 1 - Math.pow(withdrawNorm, 1.5)) * (1 + fillRamp * 0.4)
-    : Math.pow(baseGrow, 0.75) * (1 + fillRamp * 0.85);
+    ? Math.max(0, 1 - Math.pow(withdrawNorm, 1.5)) * 1.35 + floodMul
+    : Math.pow(baseGrow, 0.75) * (1 + fillRamp * 0.9) + floodMul;
   appendSpikyBase(basePath, sim.baseSpikes[0], baseScale, sim.width, 0);
   appendSpikyBase(basePath, sim.baseSpikes[1], baseScale, 0, sim.height);
 
@@ -163,18 +171,26 @@ export function renderVenomRoots(
 
     const isCap = sim.kind[i] === SEGMENT_KIND_CAPILLARY;
     const localSwell = isCap
-      ? 1 + fillRamp * 3.8 + Math.pow(fillRamp, 2.4) * 5.0
+      ? 1 + fillRamp * 1.35 + Math.pow(fillRamp, 1.8) * 1.5
       : swellFactor;
 
     const wa = sim.w0[i]! * localSwell * widthRetractScale;
-    const isLeadingTip = activeSpan < 0.99 || sim.isTip[i] === 1;
+    const isLeadingTip =
+      activeSpan < 0.99 || sim.isTip[i] === 1 || progress < sim.firstChildBirth[i]!;
     const wbRaw = isLeadingTip ? 0.0 : sim.w1[i]! * localSwell * widthRetractScale;
+
+    // Tiny backward root overlap eliminates miter/kink pinches on thick bends
+    const jointBack = wa >= 3.2 ? Math.min(len * 0.28, wa * 0.28) : 0;
+    const segAx = ax - ux * jointBack;
+    const segAy = ay - uy * jointBack;
+    const segDx = bx - segAx;
+    const segDy = by - segAy;
 
     const s0 = sim.seed0[i]!;
     const s1 = sim.seed1[i]!;
 
-    // 3 subdivisions per segment give ragged 3-10px micro-serrations along every strand
-    const steps = len > 14 ? 3 : 2;
+    // Thin filaments/capillaries use a fast single quad; thicker roots keep jagged micro-serrations
+    const steps = wa < 3.0 || len < 10 ? 1 : len > 16 ? 3 : 2;
     const leftX = scratchLX;
     const leftY = scratchLY;
     const rightX = scratchRX;
@@ -182,24 +198,35 @@ export function renderVenomRoots(
 
     for (let k = 0; k <= steps; k++) {
       const f = k / steps;
-      const px = ax + dx * f;
-      const py = ay + dy * f;
+      const px = segAx + segDx * f;
+      const py = segAy + segDy * f;
       const baseW = wa + (wbRaw - wa) * f;
 
-      // Irregular pinch/bulge along body (zero smooth sine lobes)
-      const pinch =
-        1 + pinchStr * jaggedNoise1D(f * 3.2 + s0 * 0.05, Math.floor(s0));
+      // Irregular pinch/bulge along body (clamped so opposite sides never cross & self-intersect)
+      const pinch = clamp(
+        1 + pinchStr * (1 - 0.5 * fillRamp) * jaggedNoise1D(f * 3.2 + s0 * 0.05, Math.floor(s0)),
+        0.55,
+        1.45
+      );
       const wHalf = Math.max(0, baseW * pinch * 0.5);
 
       const nPos = (f * len) / wavelength;
       const jL =
         f === 0 || (isLeadingTip && k === steps)
           ? 0
-          : jaggedNoise1D(nPos + s0, 101) * wHalf * noiseAmp * 2.2;
+          : clamp(
+              jaggedNoise1D(nPos + s0, 101) * wHalf * noiseAmp * 1.65 * noiseAtten,
+              -wHalf * 0.42,
+              wHalf * 0.72
+            );
       const jR =
         f === 0 || (isLeadingTip && k === steps)
           ? 0
-          : jaggedNoise1D(nPos + s1, 211) * wHalf * noiseAmp * 2.2;
+          : clamp(
+              jaggedNoise1D(nPos + s1, 211) * wHalf * noiseAmp * 1.65 * noiseAtten,
+              -wHalf * 0.42,
+              wHalf * 0.72
+            );
 
       const radL = Math.max(0, wHalf + jL);
       const radR = Math.max(0, wHalf + jR);
@@ -210,13 +237,23 @@ export function renderVenomRoots(
       rightY[k] = py - ny * radR;
     }
 
-    // Main jagged ribbon polygon with optional sharp edge barbs
+    // Main jagged ribbon polygon with pointed edge barbs
     basePath.moveTo(leftX[0]!, leftY[0]!);
     for (let k = 1; k <= steps; k++) {
       basePath.lineTo(leftX[k]!, leftY[k]!);
-      // Pointed barb spike on left edge
-      if (k < steps && !isWithdrawing && wa > 2.4 && ((Math.floor(s0 + k * 7) % 100) / 100) < cfg.barbDensity * 0.45) {
-        const barbLen = wa * cfg.barbLengthMul * (0.45 + ((s1 * k) % 1) * 0.65);
+      // Pointed barb spike on left edge (attenuates during fill so strands fuse cleanly)
+      if (
+        k < steps &&
+        !isWithdrawing &&
+        barbAtten > 0.12 &&
+        wa > 2.6 &&
+        ((Math.floor(s0 + k * 7) % 100) / 100) < cfg.barbDensity * 0.45
+      ) {
+        const barbLen = Math.min(
+          len * 0.42,
+          12,
+          wa * cfg.barbLengthMul * barbAtten * (0.45 + ((s1 * k) % 1) * 0.65)
+        );
         const mx = (leftX[k]! + leftX[k - 1]!) * 0.5;
         const my = (leftY[k]! + leftY[k - 1]!) * 0.5;
         const tipBx = mx + (nx * 0.85 - ux * 0.52) * barbLen;
@@ -227,8 +264,19 @@ export function renderVenomRoots(
     }
     for (let k = steps; k >= 0; k--) {
       basePath.lineTo(rightX[k]!, rightY[k]!);
-      if (k > 0 && k < steps && !isWithdrawing && wa > 2.4 && ((Math.floor(s1 + k * 11) % 100) / 100) < cfg.barbDensity * 0.45) {
-        const barbLen = wa * cfg.barbLengthMul * (0.45 + ((s0 * k) % 1) * 0.65);
+      if (
+        k > 0 &&
+        k < steps &&
+        !isWithdrawing &&
+        barbAtten > 0.12 &&
+        wa > 2.6 &&
+        ((Math.floor(s1 + k * 11) % 100) / 100) < cfg.barbDensity * 0.45
+      ) {
+        const barbLen = Math.min(
+          len * 0.42,
+          12,
+          wa * cfg.barbLengthMul * barbAtten * (0.45 + ((s0 * k) % 1) * 0.65)
+        );
         const mx = (rightX[k]! + rightX[k - 1]!) * 0.5;
         const my = (rightY[k]! + rightY[k - 1]!) * 0.5;
         const tipBx = mx + (-nx * 0.85 - ux * 0.52) * barbLen;
@@ -312,8 +360,8 @@ export function renderVenomRoots(
       filamentPath.lineTo(fxMid, fyMid);
       filamentPath.lineTo(fx1, fy1);
 
-      // Tiny angular speck just ahead of leading tips
-      if (isLeadingTip && ((Math.floor(s0) % 5) === 0)) {
+      // Tiny angular speck just ahead of leading tips during spread only
+      if (isLeadingTip && fillRamp < 0.15 && ((Math.floor(s0) % 5) === 0)) {
         const spDist = 4 + (s1 % 9);
         const sx = bx + ux * spDist;
         const sy = by + uy * spDist;

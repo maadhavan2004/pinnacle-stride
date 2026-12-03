@@ -166,10 +166,14 @@ export async function runVenomTransition({
     const ctx = overlay.ctx;
     document.body.appendChild(canvas);
 
+    const holdKeyframes =
+      '@keyframes venom-vt-hold{from{opacity:1;}to{opacity:1;}}';
+    const holdRules =
+      '::view-transition-old(root),::view-transition-new(root),::view-transition-group(venom-overlay),::view-transition-new(venom-overlay){animation:venom-vt-hold 120s linear !important;}';
+
     clipStyleEl = document.createElement('style');
     clipStyleEl.dataset.testid = 'venom-clip-style';
-    clipStyleEl.textContent =
-      "html[data-theme-transitioning='true']::view-transition-new(root){clip-path:path(nonzero,'M 0 0 Z');}";
+    clipStyleEl.textContent = `${holdKeyframes}${holdRules}::view-transition-new(root){clip-path:path('M 0 0 Z');}`;
     document.head.appendChild(clipStyleEl);
 
     const vt = doc.startViewTransition(() => {
@@ -180,19 +184,20 @@ export async function runVenomTransition({
 
     const startTime = performance.now();
     let clipCleared = false;
+    let lastClipT = -1;
 
     await new Promise<void>((resolve) => {
       const renderTick = (now: number) => {
         const t = Math.min(1, (now - startTime) / durationMs);
 
-        if (!clipCleared && clipStyleEl) {
+        if (!clipCleared && clipStyleEl && (t - lastClipT >= 0.008 || t >= config.phases.fillEnd - 0.015)) {
+          lastClipT = t;
           const clipExpr = buildRootRevealClipPath(sim, t, config);
           if (clipExpr === 'none') {
             clipCleared = true;
-            clipStyleEl.textContent =
-              "html[data-theme-transitioning='true']::view-transition-new(root){clip-path:none;}";
+            clipStyleEl.textContent = `${holdKeyframes}${holdRules}::view-transition-new(root){clip-path:none;}`;
           } else {
-            clipStyleEl.textContent = `html[data-theme-transitioning='true']::view-transition-new(root){clip-path:${clipExpr};}`;
+            clipStyleEl.textContent = `${holdKeyframes}${holdRules}::view-transition-new(root){clip-path:${clipExpr};}`;
           }
         }
 
@@ -201,6 +206,10 @@ export async function runVenomTransition({
         if (t < 1) {
           rafId = requestAnimationFrame(renderTick);
         } else {
+          if (clipStyleEl) {
+            clipStyleEl.textContent =
+              '::view-transition-old(root),::view-transition-new(root),::view-transition-group(venom-overlay),::view-transition-new(venom-overlay){animation:none !important;}';
+          }
           resolve();
         }
       };

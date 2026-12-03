@@ -21,17 +21,20 @@ export function buildRootRevealClipPath(
     return 'none';
   }
   if (t <= 0.025) {
-    return "path(nonzero, 'M 0 0 Z')";
+    return "path('M 0 0 Z')";
   }
 
   const parts: string[] = [];
   let verts = 0;
   const maxVerts = Math.max(400, cfg.clipVertexBudget);
 
-  // 1. Irregular spiky corner anchors inset slightly inside drawn baseSpikes
+  // 1. Irregular spiky corner anchors inset slightly inside drawn baseSpikes + flood surge
   const baseGrow = clamp((t - 0.015) / Math.max(0.02, startEnd), 0, 1);
   if (baseGrow > 0.02) {
-    const baseScale = Math.pow(baseGrow, 0.8) * 0.72;
+    const diag = Math.hypot(sim.width, sim.height);
+    const floodRamp = clamp((t - 0.76) / Math.max(0.02, fillEnd - 0.76), 0, 1);
+    const floodMul = Math.pow(floodRamp, 1.35) * (diag / 42);
+    const baseScale = Math.pow(baseGrow, 0.8) * 0.72 + floodMul * 0.78;
     for (let c = 0; c < 2; c++) {
       const pts = sim.baseSpikes[c]!;
       const ox = c === 0 ? sim.width : 0;
@@ -55,7 +58,7 @@ export function buildRootRevealClipPath(
     if (sim.birthTime[i]! + lag <= t) eligible++;
   }
   if (eligible === 0) {
-    return parts.length > 0 ? `path(nonzero, '${parts.join(' ')}')` : "path(nonzero, 'M 0 0 Z')";
+    return parts.length > 0 ? `path('${parts.join(' ')}')` : "path('M 0 0 Z')";
   }
 
   // Budget 4 vertices per jagged kite/ribbon polygon
@@ -97,9 +100,16 @@ export function buildRootRevealClipPath(
     const jagA = 0.72 + (s0 % 1) * 0.55;
     const jagB = 0.72 + (s1 % 1) * 0.55;
 
-    const ageHalo = Math.pow(clamp(age / fillEnd, 0, 1), 1.45) * diag * 0.14 + fillRamp * diag * 0.18;
-    const rx = Math.max(2, sim.w0[i]! * 0.36 + ageHalo);
-    const ry = Math.max(2, sim.w1[i]! * 0.34 + ageHalo * 0.88);
+    const spreadHalo =
+      age > 0.16
+        ? Math.pow(clamp((age - 0.16) / Math.max(0.1, cfg.phases.spreadEnd), 0, 1), 1.8) *
+          diag *
+          0.032
+        : 0;
+    const fillHalo =
+      fillRamp > 0 ? Math.pow(fillRamp, 1.3) * diag * 0.12 : 0;
+    const rx = Math.max(1.5, sim.w0[i]! * 0.34 + spreadHalo + fillHalo);
+    const ry = Math.max(1.5, sim.w1[i]! * 0.32 + (spreadHalo + fillHalo) * 0.88);
 
     // 4-point jagged diamond/ribbon spanning segment spine (never smooth circles)
     const p0x = Math.round(ax - ux * rx * 0.35 + nx * rx * 0.65 * jagA);
@@ -116,6 +126,6 @@ export function buildRootRevealClipPath(
   }
 
   return parts.length > 0
-    ? `path(nonzero, '${parts.join(' ')}')`
-    : "path(nonzero, 'M 0 0 Z')";
+    ? `path('${parts.join(' ')}')`
+    : "path('M 0 0 Z')";
 }

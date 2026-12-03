@@ -212,14 +212,15 @@ export const VenomDevStudio: React.FC = () => {
 
   // Clip path for dual-theme target conversion layer
   const clipPathData = useMemo(() => {
-    if (!showThemeClip) return { path: "M 0 0 Z", verts: 0 };
-    const path = buildRootRevealClipPath(simResult.sim, progress, config);
+    if (!showThemeClip) return { expr: "path('M 0 0 Z')", verts: 0 };
+    const expr = buildRootRevealClipPath(simResult.sim, progress, config);
+    if (expr === 'none') return { expr: 'none', verts: 0 };
     let verts = 0;
-    for (let i = 0; i < path.length; i++) {
-      const ch = path.charCodeAt(i);
+    for (let i = 0; i < expr.length; i++) {
+      const ch = expr.charCodeAt(i);
       if (ch === 77 || ch === 76) verts++; // 'M' or 'L'
     }
-    return { path, verts };
+    return { expr, verts };
   }, [showThemeClip, simResult.sim, progress, config]);
 
   // Draw canvas whenever progress, direction, debugOverlay, config, or viewport changes
@@ -326,7 +327,7 @@ export const VenomDevStudio: React.FC = () => {
       {showThemeClip && (
         <div
           className="pointer-events-none absolute inset-0 z-[1]"
-          style={{ clipPath: `path(nonzero, "${clipPathData.path}")` }}
+          style={{ clipPath: clipPathData.expr }}
         >
           <MockPagePreview mode={toMode} />
         </div>
@@ -339,8 +340,8 @@ export const VenomDevStudio: React.FC = () => {
         className="pointer-events-none fixed inset-0 z-10 h-full w-full"
       />
 
-      {/* Quick toggle pill when HUD is collapsed */}
-      <div className="fixed bottom-4 left-4 z-30 flex items-center gap-2">
+      {/* Quick toggle pill */}
+      <div className="fixed bottom-4 left-4 z-40 flex items-center gap-2">
         <button
           type="button"
           data-testid="toggle-hud"
@@ -355,7 +356,7 @@ export const VenomDevStudio: React.FC = () => {
       {!hudHidden && (
         <aside
           data-testid="venom-hud"
-          className="fixed right-4 top-4 z-30 flex max-h-[calc(100vh-2rem)] w-80 flex-col gap-3 overflow-y-auto border border-neutral-700 bg-neutral-950/92 p-4 text-neutral-100 backdrop-blur-md"
+          className="fixed right-4 top-4 z-30 flex max-h-[calc(100vh-4.5rem)] w-[min(20rem,calc(100vw-2rem))] flex-col gap-3 overflow-y-auto border border-neutral-700 bg-neutral-950/92 p-4 text-neutral-100 backdrop-blur-md"
         >
           <div className="flex items-center justify-between border-b border-neutral-800 pb-2">
             <div>

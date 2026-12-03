@@ -106,10 +106,6 @@
   mix-blend-mode: normal;
 }
 
-html[data-theme-transitioning='true']::view-transition-new(root) {
-  clip-path: path(nonzero, 'M 0 0 Z');
-}
-
 html[data-theme-transitioning='true'],
 html[data-theme-transitioning='true'] * {
   pointer-events: none !important;
