@@ -302,7 +302,7 @@ export default function AdminInquiriesPage() {
               required
               value={loginEmail}
               onChange={(e) => setLoginEmail(e.target.value)}
-              className="w-full h-10 px-3 rounded-lg text-xs bg-bg border border-border text-text focus:outline-none focus:ring-1 focus:ring-primary"
+              className="w-full h-10 px-3 rounded-lg text-xs bg-bg border border-border-control text-text focus:outline-none focus:ring-1 focus:ring-primary"
               placeholder="owner@pinnaclestride.com"
             />
           </div>
@@ -317,7 +317,7 @@ export default function AdminInquiriesPage() {
               required
               value={loginPassword}
               onChange={(e) => setLoginPassword(e.target.value)}
-              className="w-full h-10 px-3 rounded-lg text-xs bg-bg border border-border text-text focus:outline-none focus:ring-1 focus:ring-primary"
+              className="w-full h-10 px-3 rounded-lg text-xs bg-bg border border-border-control text-text focus:outline-none focus:ring-1 focus:ring-primary"
             />
           </div>
 

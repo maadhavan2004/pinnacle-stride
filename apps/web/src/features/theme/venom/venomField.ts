@@ -16,49 +16,51 @@ export const VENOM_TUNABLES = {
   /** Maximum canvas backing DPR to stay smooth during high-density transitions */
   dprCap: 1.5,
   /** Polar sample rays per corner — kept constant across t so SVG path() interpolates smoothly */
-  raysPerCorner: 56,
+  raysPerCorner: 64,
   /** Pre-sampled WAAPI keyframe count over [0, 1] matching the organic easing curve */
-  keyframeCount: 42,
+  keyframeCount: 48,
   /** Primary crawling finger tendrils launched from each corner */
-  tendrilCount: 7,
+  tendrilCount: 8,
   /** Secondary branching finger harmonics */
-  branchHarmonic: 13,
+  branchHarmonic: 14,
   /** Wobble spatial frequency & amplitude for organic pulsing motion */
-  wobbleFreq: 3.6,
-  wobbleAmp: 0.22,
+  wobbleFreq: 3.4,
+  wobbleAmp: 0.14,
   /** Bulbous head swelling strength at the tips of advancing tendrils */
-  bulbStrength: 0.16,
-  /** Thick liquid band width hiding the theme seam (in fraction of viewport diagonal + clamps) */
-  bandFraction: 0.095,
-  minBandPx: 32,
-  maxBandPx: 112,
+  bulbStrength: 0.12,
+  /** Thick liquid band width hiding the theme seam (fraction of viewport diagonal + clamps) */
+  bandFraction: 0.068,
+  minBandPx: 30,
+  maxBandPx: 88,
   /** Detached and rejoining viscous droplets + stretched strands ahead of each front */
-  dropletsPerCorner: 14,
+  dropletsPerCorner: 16,
   /** Hairline red veins inside the thick symbiote mass */
-  veinsPerCorner: 7,
+  veinsPerCorner: 8,
   /** Palette tuning per transition direction */
   colors: {
     // Dark -> Light: white glossy symbiote taking over a dark page
     darkToLight: {
-      base: '#F8F9FB',
-      midTone: '#DFE4EC',
-      deepShade: '#98A4B8',
-      edgeDark: 'rgba(15, 23, 42, 0.38)',
-      specular: 'rgba(255, 255, 255, 0.96)',
-      specularSoft: 'rgba(255, 255, 255, 0.45)',
-      vein: 'rgba(215, 25, 31, 0.22)',
-      dropShadow: 'rgba(0, 0, 0, 0.42)',
+      base: '#F5F7FA',
+      midTone: '#D4DCE8',
+      deepShade: '#9AA6BA',
+      innerRim: 'rgba(15, 23, 42, 0.22)',
+      edgeDark: 'rgba(15, 23, 42, 0.42)',
+      specular: 'rgba(255, 255, 255, 0.98)',
+      specularSoft: 'rgba(255, 255, 255, 0.55)',
+      vein: 'rgba(215, 25, 31, 0.26)',
+      dropShadow: 'rgba(0, 0, 0, 0.45)',
     },
     // Light -> Dark: obsidian black glossy symbiote taking over a light page
     lightToDark: {
-      base: '#080A0E',
-      midTone: '#111622',
+      base: '#07090D',
+      midTone: '#111827',
       deepShade: '#030406',
-      edgeDark: 'rgba(0, 0, 0, 0.65)',
-      specular: 'rgba(165, 200, 255, 0.52)',
-      specularSoft: 'rgba(120, 165, 255, 0.2)',
-      vein: 'rgba(215, 25, 31, 0.2)',
-      dropShadow: 'rgba(10, 10, 14, 0.32)',
+      innerRim: 'rgba(96, 165, 250, 0.28)',
+      edgeDark: 'rgba(0, 0, 0, 0.68)',
+      specular: 'rgba(165, 205, 255, 0.62)',
+      specularSoft: 'rgba(96, 165, 250, 0.24)',
+      vein: 'rgba(215, 25, 31, 0.24)',
+      dropShadow: 'rgba(10, 10, 16, 0.34)',
     },
   },
 } as const;
@@ -71,7 +73,7 @@ export interface Point2D {
 export interface CornerTendrilSpec {
   centerU: number;
   width: number;
-  reachMul: number;
+  reachBoost: number;
   phaseLag: number;
   surgeFreq: number;
   swayPhase: number;
@@ -117,25 +119,26 @@ function createRng(seed: number): () => number {
 }
 
 /**
- * Organic 3-phase symbiote pacing:
- * - Slow grab [0.00..0.20]: fingers probe out of corners
- * - Surging spread [0.20..0.78]: rapid engulfing reach across center
- * - Viscous settle [0.78..1.00]: thick merging waves finish clearing edges
+ * Organic 3-phase symbiote pacing calibrated to the dual-corner cover radius:
+ * - t=0.25 -> ~0.22 reach
+ * - t=0.50 -> ~0.50 reach (fronts collide diagonally across middle)
+ * - t=0.75 -> ~0.75 reach (final top-left & bottom-right corners visibly wrapping)
+ * - t=1.00 -> 1.00 reach (100% edge wrap completed cleanly)
  */
 export function easeVenom(p: number): number {
   const t = Math.max(0, Math.min(1, p));
   if (t < 0.2) {
     const u = t / 0.2;
-    return 0.11 * (u * u * (2.2 - 1.2 * u));
+    return 0.16 * (u * u * (2.1 - 1.1 * u));
   }
-  if (t < 0.78) {
-    const u = (t - 0.2) / 0.58;
+  if (t < 0.8) {
+    const u = (t - 0.2) / 0.6;
     const s = u * u * (3 - 2 * u);
-    return 0.11 + 0.72 * Math.pow(s, 0.92);
+    return 0.16 + 0.62 * s;
   }
-  const u = (t - 0.78) / 0.22;
-  const s = 1 - Math.pow(1 - u, 2.2);
-  return 0.83 + 0.17 * s;
+  const u = (t - 0.8) / 0.2;
+  const s = 1 - Math.pow(1 - u, 1.8);
+  return 0.78 + 0.22 * s;
 }
 
 export function createVenomSeed(seedNumber = Date.now()): VenomFieldSeed {
@@ -147,11 +150,11 @@ export function createVenomSeed(seedNumber = Date.now()): VenomFieldSeed {
     for (let i = 0; i < count; i++) {
       const even = (i + 0.5) / count;
       specs.push({
-        centerU: Math.max(0.05, Math.min(0.95, even + (rand() - 0.5) * 0.1)),
-        width: 0.055 + rand() * 0.045,
-        reachMul: 1.06 + rand() * 0.42,
-        phaseLag: rand() * 0.14,
-        surgeFreq: 2.2 + rand() * 2.4,
+        centerU: Math.max(0.06, Math.min(0.94, even + (rand() - 0.5) * 0.08)),
+        width: 0.048 + rand() * 0.036,
+        reachBoost: 0.14 + rand() * 0.22,
+        phaseLag: rand() * 0.12,
+        surgeFreq: 2.2 + rand() * 2.2,
         swayPhase: rand() * Math.PI * 2,
       });
     }
@@ -161,14 +164,14 @@ export function createVenomSeed(seedNumber = Date.now()): VenomFieldSeed {
   const makeDroplets = (): VenomDropletSpec[] => {
     const list: VenomDropletSpec[] = [];
     for (let i = 0; i < VENOM_TUNABLES.dropletsPerCorner; i++) {
-      const start = 0.08 + rand() * 0.55;
+      const start = 0.06 + rand() * 0.62;
       list.push({
         u: 0.08 + rand() * 0.84,
         aheadOffset: 16 + rand() * 44,
         radius: 3.5 + rand() * 7.5,
-        stretch: 1.4 + rand() * 1.4,
+        stretch: 1.45 + rand() * 1.4,
         phase: rand() * Math.PI * 2,
-        detachWindow: [start, Math.min(0.9, start + 0.28 + rand() * 0.22)],
+        detachWindow: [start, Math.min(0.94, start + 0.26 + rand() * 0.22)],
       });
     }
     return list;
@@ -191,8 +194,10 @@ function buildCornerGeometry(
 ): CornerGeometry {
   const rays = VENOM_TUNABLES.raysPerCorner;
   const diag = Math.hypot(width, height);
-  // Expand beyond full diagonal so both corner polygons overlap completely past edges at t = 1
-  const maxReach = diag * 1.18;
+  // Exact max distance from min(dist to TR, dist to BL) inside W x H rectangle is (W^2+H^2)/(2*max(W,H))
+  const exactCoverRadius =
+    (width * width + height * height) / Math.max(1, 2 * Math.max(width, height));
+  const maxReach = exactCoverRadius * 1.15;
 
   const isTopRight = cornerIdx === 0;
   const origin: Point2D = isTopRight ? { x: width, y: 0 } : { x: 0, y: height };
@@ -209,12 +214,12 @@ function buildCornerGeometry(
     VENOM_TUNABLES.minBandPx,
     Math.min(VENOM_TUNABLES.maxBandPx, diag * VENOM_TUNABLES.bandFraction)
   );
-  // Liquid wall starts thinner when first entering, thickens across spread, then clears edge at end
+  // Liquid wall starts moderate at corners, swells through middle collision, thins out past edges
   const bandWeight =
-    progress < 0.86
-      ? 0.45 + 0.55 * Math.sin(Math.min(1, progress / 0.86) * Math.PI * 0.72)
-      : Math.max(0, 1 - (progress - 0.86) / 0.14);
-  const clearBoost = progress > 0.86 ? ((progress - 0.86) / 0.14) * diag * 0.32 : 0;
+    progress < 0.88
+      ? 0.55 + 0.45 * Math.sin(Math.min(1, progress / 0.88) * Math.PI * 0.78)
+      : Math.max(0, 1 - (progress - 0.88) / 0.12);
+  const clearBoost = progress > 0.88 ? ((progress - 0.88) / 0.12) * diag * 0.18 : 0;
 
   const tendrils = seed.corners[cornerIdx];
   const cornerPhase = seed.phaseOffsets[cornerIdx];
@@ -231,44 +236,40 @@ function buildCornerGeometry(
     // Slight organic angular curl so fingers curve diagonally as they lunge inward
     const curlOffset =
       Math.sin(u * Math.PI * 4 + cornerPhase + progress * 3.1) *
-      0.032 *
+      0.026 *
       Math.sin(progress * Math.PI);
     const theta = baseTheta + curlOffset;
 
-    // Combine crawling primary tendrils, secondary branching fingers, and bulbous tip swell
-    let lobe = 0.68;
+    // Normalized tendril silhouette factor kept cleanly in [0.80, 1.30] mid-flight
+    let lobe = 0.82;
     for (let k = 0; k < tendrils.length; k++) {
       const sp = tendrils[k]!;
       const localProgress = Math.max(0, (eased - sp.phaseLag * (1 - eased)) / (1 - sp.phaseLag * 0.5));
       const du = (u - sp.centerU) / sp.width;
       const gaussian = Math.exp(-(du * du));
 
-      // Bulbous swelling near tendril tips mid-flight
       const pulse = 1 + VENOM_TUNABLES.bulbStrength * Math.sin(progress * sp.surgeFreq * Math.PI + sp.swayPhase);
-      const branch = Math.exp(-Math.pow((u - (sp.centerU + Math.sin(progress * 5 + k) * 0.045)) / (sp.width * 0.52), 2)) * 0.22;
+      const branch = Math.exp(-Math.pow((u - (sp.centerU + Math.sin(progress * 5 + k) * 0.04)) / (sp.width * 0.55), 2)) * 0.14;
 
-      lobe += (gaussian * (sp.reachMul - 0.68) * pulse + branch) * Math.min(1, localProgress * 1.4);
+      lobe += (gaussian * sp.reachBoost * pulse + branch) * Math.min(1, localProgress * 1.6);
     }
 
-    // Fine branching ripples along the goo front
     const branchRipple =
-      Math.sin(u * Math.PI * VENOM_TUNABLES.branchHarmonic + cornerPhase + progress * 6.2) *
-      0.065 *
+      Math.sin(u * Math.PI * VENOM_TUNABLES.branchHarmonic + cornerPhase + progress * 6.0) *
+      0.045 *
       Math.sin(progress * Math.PI);
     const wobble =
-      Math.sin(u * Math.PI * VENOM_TUNABLES.wobbleFreq + progress * 5.0 + cornerPhase) *
+      Math.sin(u * Math.PI * VENOM_TUNABLES.wobbleFreq + progress * 4.8 + cornerPhase) *
       VENOM_TUNABLES.wobbleAmp *
       Math.sin(progress * Math.PI);
 
-    // Taper extra tendril reach back to 1.0 right at the finish so clip finishes evenly outside screen
-    const finishTighten = 1 - Math.pow(progress, 3) * 0.25;
-    const shapeFactor = Math.max(0.45, 1 + (lobe + branchRipple + wobble - 1) * finishTighten);
+    // Smoothly converge shapeFactor toward 1.08 as progress -> 1 so every ray clears the viewport edge cleanly
+    const rawShape = Math.max(0.76, Math.min(1.34, lobe + branchRipple + wobble));
+    const settleMix = Math.pow(progress, 2.2);
+    const shapeFactor = rawShape * (1 - settleMix) + 1.08 * settleMix;
 
-    // Corner boost near the diagonal 45deg center (u ~ 0.5) so two corners meet dramatically
-    const centerBias = 1 + 0.14 * Math.sin(u * Math.PI) * Math.sin(progress * Math.PI);
-
-    const outerRadius = Math.max(0, eased * maxReach * shapeFactor * centerBias + clearBoost);
-    const localBand = baseBand * bandWeight * (0.78 + 0.44 * Math.sin(u * Math.PI * 5 + cornerPhase));
+    const outerRadius = Math.max(0, eased * maxReach * shapeFactor + clearBoost);
+    const localBand = baseBand * bandWeight * (0.82 + 0.36 * Math.sin(u * Math.PI * 5 + cornerPhase));
     const clipRadius = Math.max(0, outerRadius - localBand);
 
     const cosT = Math.cos(theta);
