@@ -204,20 +204,13 @@ export function renderVenomOverlay(
       }
     }
     ctx.strokeStyle = palette.specularSoft;
-    ctx.lineWidth = 7;
+    ctx.lineWidth = 8;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.stroke();
 
     ctx.strokeStyle = palette.specular;
-    ctx.lineWidth = 2.2;
-    ctx.stroke();
-
-    // Inner liquid rim darkening right along outer silhouette edge
-    ctx.beginPath();
-    traceSmoothPolygon(ctx, corner.anchor, corner.outerPoints);
-    ctx.strokeStyle = palette.edgeDark;
-    ctx.lineWidth = 4;
+    ctx.lineWidth = 2.4;
     ctx.stroke();
   }
   ctx.restore();
@@ -233,24 +226,19 @@ export function renderVenomOverlay(
     ctx.beginPath();
     for (let cIdx = 0; cIdx < 2; cIdx++) {
       const corner = sample.corners[cIdx as 0 | 1];
-      // Linear polygon slightly inset toward origin relative to clipPoints (zero subpixel seam)
       const insetPts: Point2D[] = corner.clipPoints.map((pt, idx) => {
         const outer = corner.outerPoints[idx]!;
         const dx = outer.x - pt.x;
         const dy = outer.y - pt.y;
         const dist = Math.hypot(dx, dy);
         if (dist < 1) return pt;
-        const insetPx = Math.min(dist * 0.3, 6);
+        const insetPx = Math.min(dist * 0.25, 4);
         return {
           x: pt.x - (dx / dist) * insetPx,
           y: pt.y - (dy / dist) * insetPx,
         };
       });
-      ctx.moveTo(corner.anchor.x, corner.anchor.y);
-      for (let i = 0; i < insetPts.length; i++) {
-        ctx.lineTo(insetPts[i]!.x, insetPts[i]!.y);
-      }
-      ctx.closePath();
+      traceSmoothPolygon(ctx, corner.anchor, insetPts);
     }
     ctx.fillStyle = '#000';
     ctx.fill('nonzero');

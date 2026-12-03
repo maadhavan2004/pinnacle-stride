@@ -45,7 +45,6 @@ function createOverlayCanvas(width: number, height: number): {
   const dpr = Math.min(window.devicePixelRatio || 1, VENOM_TUNABLES.dprCap);
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden', 'true');
-  canvas.setAttribute('popover', 'manual');
   canvas.dataset.testid = 'venom-transition-canvas';
   canvas.style.position = 'fixed';
   canvas.style.inset = '0';
@@ -56,10 +55,9 @@ function createOverlayCanvas(width: number, height: number): {
   canvas.style.background = 'transparent';
   canvas.style.width = '100vw';
   canvas.style.height = '100vh';
-  canvas.style.maxWidth = 'none';
-  canvas.style.maxHeight = 'none';
   canvas.style.zIndex = '2147483647';
   canvas.style.pointerEvents = 'none';
+  canvas.style.setProperty('view-transition-name', 'venom-overlay');
   canvas.width = Math.max(1, Math.round(width * dpr));
   canvas.height = Math.max(1, Math.round(height * dpr));
 
@@ -73,11 +71,6 @@ function createOverlayCanvas(width: number, height: number): {
 
 function attachOverlayCanvas(canvas: HTMLCanvasElement): void {
   document.body.appendChild(canvas);
-  try {
-    (canvas as HTMLElement & { showPopover?: () => void }).showPopover?.();
-  } catch {
-    // Browsers without Popover API fall back to high fixed z-index
-  }
 }
 
 /**
@@ -181,16 +174,16 @@ export async function runVenomTransition({
   let rafId = 0;
 
   try {
+    const overlay = createOverlayCanvas(width, height);
+    canvas = overlay.canvas;
+    const ctx = overlay.ctx;
+    attachOverlayCanvas(canvas);
+
     const vt = doc.startViewTransition(() => {
       applyTheme();
     });
 
     await vt.ready;
-
-    const overlay = createOverlayCanvas(width, height);
-    canvas = overlay.canvas;
-    const ctx = overlay.ctx;
-    attachOverlayCanvas(canvas);
 
     const anim = document.documentElement.animate(keyframes, {
       duration: durationMs,

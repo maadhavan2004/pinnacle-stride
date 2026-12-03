@@ -74,6 +74,10 @@
 }
 
 /* Dual-corner Venom View Transition setup */
+::view-transition-group(root) {
+  z-index: 1;
+}
+
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
@@ -86,6 +90,20 @@
 
 ::view-transition-new(root) {
   z-index: 2;
+}
+
+::view-transition-group(venom-overlay) {
+  animation: none;
+  z-index: 10;
+}
+
+::view-transition-old(venom-overlay) {
+  display: none;
+}
+
+::view-transition-new(venom-overlay) {
+  animation: none;
+  mix-blend-mode: normal;
 }
 
 html[data-theme-transitioning='true']::view-transition-new(root) {
