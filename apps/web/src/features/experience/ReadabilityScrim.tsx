@@ -30,10 +30,6 @@ export const ReadabilityScrim: React.FC = () => {
     return () => window.removeEventListener('scroll', syncScroll);
   }, [pathname]);
 
-  if (pathname.startsWith('/admin')) {
-    return null;
-  }
-
   const isVisible = pathname !== '/' || scrolledPastHero;
 
   return (

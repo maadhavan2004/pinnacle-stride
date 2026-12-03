@@ -31,11 +31,16 @@ const DebugMount: React.FC = () => {
   return <DynamicDebugOverlay />;
 };
 
+const NO_CANVAS_ROUTES = ['/admin', '/privacy', '/terms', '/cookies'];
+
+function isNoCanvasRoute(pathname: string): boolean {
+  return NO_CANVAS_ROUTES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+  );
+}
+
 const CanvasMount: React.FC = () => {
   const { webGLSupported } = useExperience();
-  const pathname = usePathname() || '/';
-  // Keep /admin control-plane isolated without background WebGL overhead
-  if (pathname.startsWith('/admin')) return null;
 
   if (!webGLSupported) {
     return (
@@ -59,11 +64,22 @@ const CanvasMount: React.FC = () => {
   return <DynamicExperienceCanvas />;
 };
 
+const BackdropLayers: React.FC = () => {
+  const pathname = usePathname() || '/';
+  if (isNoCanvasRoute(pathname)) return null;
+
+  return (
+    <>
+      <CanvasMount />
+      <ReadabilityScrim />
+    </>
+  );
+};
+
 export const ExperienceShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   return (
     <ExperienceProvider>
-      <CanvasMount />
-      <ReadabilityScrim />
+      <BackdropLayers />
       <TransitionOverlay />
       <DebugMount />
       {children}
