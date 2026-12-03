@@ -107,7 +107,7 @@
 }
 
 html[data-theme-transitioning='true']::view-transition-new(root) {
-  clip-path: path('M 0 0 Z');
+  clip-path: path(nonzero, 'M 0 0 Z');
 }
 
 html[data-theme-transitioning='true'],

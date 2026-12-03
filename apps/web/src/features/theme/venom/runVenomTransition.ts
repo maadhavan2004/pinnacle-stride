@@ -1,10 +1,7 @@
-import {
-  VENOM_TUNABLES,
-  buildVenomKeyframes,
-  createVenomSeed,
-  sampleVenomField,
-} from './venomField';
-import { VenomDirection, renderVenomOverlay } from './venomRenderer';
+import { DEFAULT_VENOM_CONFIG, VenomConfig } from './venomConfig';
+import { VenomDirection, renderVenomRoots } from './venomRenderer';
+import { buildRootRevealClipPath } from './venomRevealClip';
+import { precomputeVenomSim } from './venomSim';
 
 export interface VenomTransitionParams {
   from: 'dark' | 'light';
@@ -30,19 +27,26 @@ function getSlowMultiplier(): number {
   return Math.min(20, parsed);
 }
 
-function getDurationMs(): number {
+function isForcedFallback(): boolean {
+  if (typeof window === 'undefined') return false;
+  return new URLSearchParams(window.location.search).get('venomFallback') === '1';
+}
+
+function getDurationMs(config: VenomConfig): number {
   const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
-  const base = isMobile
-    ? VENOM_TUNABLES.mobileDurationMs
-    : VENOM_TUNABLES.desktopDurationMs;
+  const base = isMobile ? config.mobileDurationMs : config.desktopDurationMs;
   return base * getSlowMultiplier();
 }
 
-function createOverlayCanvas(width: number, height: number): {
+function createOverlayCanvas(
+  width: number,
+  height: number,
+  config: VenomConfig
+): {
   canvas: HTMLCanvasElement;
   ctx: CanvasRenderingContext2D;
 } {
-  const dpr = Math.min(window.devicePixelRatio || 1, VENOM_TUNABLES.dprCap);
+  const dpr = Math.min(window.devicePixelRatio || 1, config.dprCap);
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden', 'true');
   canvas.dataset.testid = 'venom-transition-canvas';
@@ -69,29 +73,27 @@ function createOverlayCanvas(width: number, height: number): {
   return { canvas, ctx };
 }
 
-function attachOverlayCanvas(canvas: HTMLCanvasElement): void {
-  document.body.appendChild(canvas);
-}
-
 /**
- * Fallback animation when View Transitions API is unavailable (e.g. Firefox / older Safari):
- * opaque symbiote expands from both corners until covering the viewport, swaps theme
- * underneath the liquid, then smoothly dissolves away.
+ * Cover-then-Retract fallback (when View Transitions API is unavailable or forced via ?venomFallback=1):
+ * Roots grow, branch, and thicken across 0..fillEnd until the viewport is covered,
+ * theme swaps underneath opaque tar at fillEnd, then strands retract back into both corners.
  */
-function runCanvasFallback(
+function runCoverRetractFallback(
   direction: VenomDirection,
   durationMs: number,
-  applyTheme: () => void
+  applyTheme: () => void,
+  config: VenomConfig
 ): Promise<void> {
   return new Promise((resolve) => {
     const width = window.innerWidth || 1280;
     const height = window.innerHeight || 720;
-    const { canvas, ctx } = createOverlayCanvas(width, height);
-    attachOverlayCanvas(canvas);
+    const isMobile = width < 768;
+    const seed = (Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0;
+    const sim = precomputeVenomSim(width, height, seed, config, isMobile);
+    const { canvas, ctx } = createOverlayCanvas(width, height, config);
+    canvas.style.removeProperty('view-transition-name');
+    document.body.appendChild(canvas);
 
-    const seed = createVenomSeed();
-    const coverDuration = durationMs * 0.78;
-    const fadeDuration = Math.max(240, durationMs * 0.22);
     const start = performance.now();
     let swapped = false;
     let rafId = 0;
@@ -104,34 +106,16 @@ function runCanvasFallback(
     };
 
     const tick = (now: number) => {
-      const elapsed = now - start;
+      const t = Math.min(1, (now - start) / durationMs);
 
-      if (elapsed <= coverDuration) {
-        const p = Math.min(1, elapsed / coverDuration);
-        const sample = sampleVenomField(p, width, height, seed);
-        renderVenomOverlay(ctx, width, height, sample, seed, {
-          direction,
-          solidFill: true,
-          alpha: 1,
-        });
-        rafId = requestAnimationFrame(tick);
-        return;
-      }
-
-      if (!swapped) {
+      if (!swapped && t >= config.phases.fillEnd) {
         swapped = true;
         applyTheme();
       }
 
-      const fadeProgress = Math.min(1, (elapsed - coverDuration) / fadeDuration);
-      const sample = sampleVenomField(1, width, height, seed);
-      renderVenomOverlay(ctx, width, height, sample, seed, {
-        direction,
-        solidFill: true,
-        alpha: 1 - fadeProgress * fadeProgress,
-      });
+      renderVenomRoots(ctx, sim, t, { direction, config });
 
-      if (fadeProgress < 1) {
+      if (t < 1) {
         rafId = requestAnimationFrame(tick);
       } else {
         cleanup();
@@ -153,31 +137,40 @@ export async function runVenomTransition({
     return;
   }
 
+  const config = DEFAULT_VENOM_CONFIG;
   const direction: VenomDirection =
     from === 'dark' && to === 'light' ? 'darkToLight' : 'lightToDark';
-  const durationMs = getDurationMs();
+  const durationMs = getDurationMs(config);
   const doc = document as DocumentWithVT;
 
   document.documentElement.dataset.themeTransitioning = 'true';
 
-  if (typeof doc.startViewTransition !== 'function') {
-    await runCanvasFallback(direction, durationMs, applyTheme);
+  if (isForcedFallback() || typeof doc.startViewTransition !== 'function') {
+    await runCoverRetractFallback(direction, durationMs, applyTheme, config);
     return;
   }
 
   const width = window.innerWidth || 1280;
   const height = window.innerHeight || 720;
-  const seed = createVenomSeed();
-  const keyframes = buildVenomKeyframes(width, height, seed);
+  const isMobile = width < 768;
+  const seed = (Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0;
+  const sim = precomputeVenomSim(width, height, seed, config, isMobile);
 
   let canvas: HTMLCanvasElement | null = null;
+  let clipStyleEl: HTMLStyleElement | null = null;
   let rafId = 0;
 
   try {
-    const overlay = createOverlayCanvas(width, height);
+    const overlay = createOverlayCanvas(width, height, config);
     canvas = overlay.canvas;
     const ctx = overlay.ctx;
-    attachOverlayCanvas(canvas);
+    document.body.appendChild(canvas);
+
+    clipStyleEl = document.createElement('style');
+    clipStyleEl.dataset.testid = 'venom-clip-style';
+    clipStyleEl.textContent =
+      "html[data-theme-transitioning='true']::view-transition-new(root){clip-path:path(nonzero,'M 0 0 Z');}";
+    document.head.appendChild(clipStyleEl);
 
     const vt = doc.startViewTransition(() => {
       applyTheme();
@@ -185,50 +178,42 @@ export async function runVenomTransition({
 
     await vt.ready;
 
-    const anim = document.documentElement.animate(keyframes, {
-      duration: durationMs,
-      easing: 'linear',
-      fill: 'forwards',
-      pseudoElement: '::view-transition-new(root)',
-    });
-
     const startTime = performance.now();
+    let clipCleared = false;
 
     await new Promise<void>((resolve) => {
-      let finished = false;
-      const done = () => {
-        if (finished) return;
-        finished = true;
-        cancelAnimationFrame(rafId);
-        resolve();
-      };
-
       const renderTick = (now: number) => {
-        const p = Math.min(1, (now - startTime) / durationMs);
-        const sample = sampleVenomField(p, width, height, seed);
-        renderVenomOverlay(ctx, width, height, sample, seed, {
-          direction,
-          solidFill: false,
-          alpha: 1,
-        });
+        const t = Math.min(1, (now - startTime) / durationMs);
 
-        if (p < 1) {
+        if (!clipCleared && clipStyleEl) {
+          const clipExpr = buildRootRevealClipPath(sim, t, config);
+          if (clipExpr === 'none') {
+            clipCleared = true;
+            clipStyleEl.textContent =
+              "html[data-theme-transitioning='true']::view-transition-new(root){clip-path:none;}";
+          } else {
+            clipStyleEl.textContent = `html[data-theme-transitioning='true']::view-transition-new(root){clip-path:${clipExpr};}`;
+          }
+        }
+
+        renderVenomRoots(ctx, sim, t, { direction, config });
+
+        if (t < 1) {
           rafId = requestAnimationFrame(renderTick);
         } else {
-          done();
+          resolve();
         }
       };
 
-      anim.finished.then(done).catch(done);
       rafId = requestAnimationFrame(renderTick);
     });
 
-    anim.cancel();
     await vt.finished.catch(() => {});
   } catch {
     applyTheme();
   } finally {
     cancelAnimationFrame(rafId);
+    clipStyleEl?.remove();
     canvas?.remove();
     delete document.documentElement.dataset.themeTransitioning;
   }
