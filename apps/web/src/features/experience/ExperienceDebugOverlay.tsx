@@ -60,7 +60,7 @@ export const ExperienceDebugOverlay: React.FC = () => {
   return (
     <aside
       data-testid="experience-debug"
-      className="fixed left-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-[80] max-w-[330px] rounded-xl border border-primary/40 bg-bg/95 p-3 text-[12px] leading-snug font-mono text-text shadow-lg pointer-events-auto select-text"
+      className="fixed left-3 top-[calc(3.75rem+env(safe-area-inset-top))] z-[80] max-w-[330px] rounded-xl border border-primary/40 bg-bg p-3 text-[12px] leading-snug font-mono text-text shadow-lg pointer-events-auto select-text"
     >
       <div className="flex items-center justify-between border-b border-border pb-1.5 mb-1.5 font-semibold text-primary">
         <span>AGY WebGL Debug (?debug=1)</span>
