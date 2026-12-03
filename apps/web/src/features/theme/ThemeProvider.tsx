@@ -54,37 +54,16 @@ export function applyThemeToDocument(mode: ThemeMode): void {
   meta.content = THEME_COLORS[mode];
 }
 
-function readStoredTheme(): ThemeMode | null {
+function clearStoredTheme(): void {
   try {
-    const raw = window.localStorage.getItem(THEME_STORAGE_KEY);
-    return raw === 'light' || raw === 'dark' ? raw : null;
-  } catch {
-    return null;
-  }
-}
-
-function writeStoredTheme(mode: ThemeMode): void {
-  try {
-    window.localStorage.setItem(THEME_STORAGE_KEY, mode);
+    window.localStorage.removeItem(THEME_STORAGE_KEY);
   } catch {
     // Private browsing or storage disabled
   }
 }
 
-function resolveClientTheme(): ThemeMode {
-  if (typeof document !== 'undefined') {
-    if (document.documentElement.classList.contains('light')) return 'light';
-    if (document.documentElement.classList.contains('dark')) return 'dark';
-  }
-  if (typeof window !== 'undefined') {
-    const stored = readStoredTheme();
-    if (stored) return stored;
-  }
-  return 'dark';
-}
-
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  // Initialize as 'dark' during SSR for hydration parity; syncs with pre-paint <html> class in useEffect
+  // Default strictly to 'dark' on initial load; light mode is optional per visit
   const [theme, setThemeState] = useState<ThemeMode>('dark');
   const [isTransitioning, setIsTransitioning] = useState(false);
 
@@ -93,25 +72,14 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const runnerRef = useRef<ThemeTransitionRunner | null>(null);
 
   useEffect(() => {
-    const initial = resolveClientTheme();
-    themeRef.current = initial;
-    setThemeState(initial);
-    applyThemeToDocument(initial);
+    clearStoredTheme();
+    themeRef.current = 'dark';
+    setThemeState('dark');
+    applyThemeToDocument('dark');
 
-    const onStorage = (e: StorageEvent) => {
-      if (e.key !== THEME_STORAGE_KEY) return;
-      const incoming = e.newValue === 'light' || e.newValue === 'dark' ? e.newValue : null;
-      if (!incoming || incoming === themeRef.current || transitioningRef.current) return;
-      themeRef.current = incoming;
-      setThemeState(incoming);
-      applyThemeToDocument(incoming);
-    };
-
-    window.addEventListener('storage', onStorage);
     runnerRef.current = runVenomTransition;
     return () => {
       runnerRef.current = null;
-      window.removeEventListener('storage', onStorage);
     };
   }, []);
 
@@ -127,7 +95,6 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       themeRef.current = next;
       setThemeState(next);
       applyThemeToDocument(next);
-      writeStoredTheme(next);
     };
 
     const reducedMotion =
