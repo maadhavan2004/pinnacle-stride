@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
 import { ExperienceProvider, useExperience } from './ExperienceContext';
+import { ReadabilityScrim } from './ReadabilityScrim';
 import { TransitionOverlay } from './TransitionOverlay';
 
 const DynamicExperienceCanvas = dynamic(
@@ -62,6 +63,7 @@ export const ExperienceShell: React.FC<{ children: React.ReactNode }> = ({ child
   return (
     <ExperienceProvider>
       <CanvasMount />
+      <ReadabilityScrim />
       <TransitionOverlay />
       <DebugMount />
       {children}
