@@ -1,23 +1,45 @@
-:root {
-  /* Dark-Only Flat Graphite & Cobalt Design System */
+:root,
+:root.dark {
+  color-scheme: dark;
+
+  /* Dark Theme: Flat Graphite & Cobalt Design System */
   --bg: #0B0C0E;
+  --bg-rgb: 11 12 14;
   --bg-subtle: #121418;
+  --bg-subtle-rgb: 18 20 24;
   --surface: #121418;
+  --surface-rgb: 18 20 24;
   --surface-hover: #1A1D24;
+  --surface-hover-rgb: 26 29 36;
   --text: #EDEEF0;
+  --text-rgb: 237 238 240;
   --text-muted: #B4BBC8;
+  --text-muted-rgb: 180 187 200;
   --text-subtle: #8A93A1;
+  --text-subtle-rgb: 138 147 161;
   --primary: #4C7DFF;
+  --primary-rgb: 76 125 255;
   --primary-hover: #6490FF;
+  --primary-hover-rgb: 100 144 255;
   --primary-fg: #FFFFFF;
+  --primary-fg-rgb: 255 255 255;
   --accent: #4C7DFF;
+  --accent-rgb: 76 125 255;
   --accent-hover: #6490FF;
+  --accent-hover-rgb: 100 144 255;
   --border: #23272E;
+  --border-rgb: 35 39 46;
   --border-subtle: #191C22;
+  --border-subtle-rgb: 25 28 34;
+  --border-control: #23272E;
+  --border-control-rgb: 35 39 46;
 
   --success: #10B981;
+  --success-rgb: 16 185 129;
   --warning: #F59E0B;
+  --warning-rgb: 245 158 11;
   --danger: #EF4444;
+  --danger-rgb: 239 68 68;
 
   --font-sans: var(--font-inter), 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: var(--font-jetbrains-mono), 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -36,6 +58,57 @@
   --card-border: 1px solid var(--border);
   --glass-bg: rgba(18, 20, 24, 0.88);
   --glass-border: rgba(35, 39, 46, 0.95);
+}
+
+:root.light {
+  color-scheme: light;
+
+  /* Light Theme: White, Obsidian Black & Venom Red */
+  --bg: #FFFFFF;
+  --bg-rgb: 255 255 255;
+  --bg-subtle: #F5F5F6;
+  --bg-subtle-rgb: 245 245 246;
+  --surface: #FFFFFF;
+  --surface-rgb: 255 255 255;
+  --surface-hover: #F0F0F2;
+  --surface-hover-rgb: 240 240 242;
+  --text: #0A0A0B;
+  --text-rgb: 10 10 11;
+  --text-muted: #3F3F46;
+  --text-muted-rgb: 63 63 70;
+  --text-subtle: #5C5C66;
+  --text-subtle-rgb: 92 92 102;
+  --primary: #D7191F;
+  --primary-rgb: 215 25 31;
+  --primary-hover: #B80F14;
+  --primary-hover-rgb: 184 15 20;
+  --primary-fg: #FFFFFF;
+  --primary-fg-rgb: 255 255 255;
+  --accent: #D7191F;
+  --accent-rgb: 215 25 31;
+  --accent-hover: #B80F14;
+  --accent-hover-rgb: 184 15 20;
+  --border: #E4E4E7;
+  --border-rgb: 228 228 231;
+  --border-subtle: #EEEEF0;
+  --border-subtle-rgb: 238 238 240;
+  --border-control: #85858F;
+  --border-control-rgb: 133 133 143;
+
+  --success: #047857;
+  --success-rgb: 4 120 87;
+  --warning: #B45309;
+  --warning-rgb: 180 83 9;
+  --danger: #991B1B;
+  --danger-rgb: 153 27 27;
+
+  --shadow-sm: 0 1px 2px 0 rgba(10, 10, 11, 0.06);
+  --shadow-md: 0 6px 20px -4px rgba(10, 10, 11, 0.1), 0 2px 6px -2px rgba(10, 10, 11, 0.05);
+  --shadow-lg: 0 16px 36px -6px rgba(10, 10, 11, 0.14), 0 4px 12px -4px rgba(10, 10, 11, 0.06);
+
+  --card-border: 1px solid var(--border);
+  --glass-bg: rgba(255, 255, 255, 0.88);
+  --glass-border: rgba(228, 228, 231, 0.95);
 }
 
 body {

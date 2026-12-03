@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter, JetBrains_Mono } from 'next/font/google';
 import { ExperienceShell } from '@/features/experience/ExperienceShell';
+import { ThemeProvider } from '@/features/theme/ThemeProvider';
 import './globals.css';
 
 export const viewport: Viewport = {
@@ -61,6 +62,8 @@ export const metadata: Metadata = {
   },
 };
 
+const THEME_INIT_SCRIPT = `(function(){try{var k='ps-theme';var s=window.localStorage.getItem(k);var t=(s==='light'||s==='dark')?s:(window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');var r=document.documentElement;r.classList.remove('light','dark');r.classList.add(t);r.dataset.theme=t;r.style.colorScheme=t;var m=document.querySelector('meta[name="theme-color"]');if(!m){m=document.createElement('meta');m.name='theme-color';document.head.appendChild(m);}m.content=(t==='light')?'#FFFFFF':'#0B0C0E';}catch(e){document.documentElement.classList.add('dark');document.documentElement.dataset.theme='dark';}})();`;
+
 export default function RootLayout({
   children,
 }: {
@@ -69,10 +72,16 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`dark scroll-smooth ${inter.variable} ${jetbrainsMono.variable}`}
+      suppressHydrationWarning
+      className={`scroll-smooth ${inter.variable} ${jetbrainsMono.variable}`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className="min-h-screen flex flex-col antialiased selection:bg-primary/25 selection:text-text bg-bg text-text font-sans relative">
-        <ExperienceShell>{children}</ExperienceShell>
+        <ThemeProvider>
+          <ExperienceShell>{children}</ExperienceShell>
+        </ThemeProvider>
       </body>
     </html>
   );
