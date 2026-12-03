@@ -1,249 +1,394 @@
+import { DEFAULT_VENOM_CONFIG, VenomConfig } from './venomConfig';
+import { jaggedNoise1D } from './venomNoise';
 import {
-  CornerGeometry,
-  Point2D,
-  VENOM_TUNABLES,
-  VenomFieldSeed,
-  VenomFrameSample,
-} from './venomField';
+  SEGMENT_KIND_CAPILLARY,
+  VenomSimulation,
+} from './venomSim';
 
 export type VenomDirection = 'darkToLight' | 'lightToDark';
 
 export interface VenomRenderOptions {
   direction: VenomDirection;
-  /**
-   * When true (Firefox / no-View-Transition fallback), fills the whole interior
-   * cleanly without punching out the center so the symbiote covers the viewport
-   * before swapping classes.
-   */
-  solidFill?: boolean;
-  /** Overall opacity used during fallback dissolve phase */
+  config?: VenomConfig;
+  /** Optional debug overlay showing skeleton, generation colors & occupancy grid */
+  debugOverlay?: boolean;
+  /** Optional global fade multiplier (default 1) */
   alpha?: number;
 }
 
-function traceSmoothPolygon(
-  ctx: CanvasRenderingContext2D,
-  anchor: Point2D,
-  points: Point2D[]
-): void {
-  if (points.length === 0) return;
-  ctx.moveTo(anchor.x, anchor.y);
-  ctx.lineTo(points[0]!.x, points[0]!.y);
-  for (let i = 0; i < points.length - 1; i++) {
-    const curr = points[i]!;
-    const next = points[i + 1]!;
-    const midX = (curr.x + next.x) * 0.5;
-    const midY = (curr.y + next.y) * 0.5;
-    ctx.quadraticCurveTo(curr.x, curr.y, midX, midY);
-  }
-  const last = points[points.length - 1]!;
-  ctx.lineTo(last.x, last.y);
-  ctx.closePath();
+const GEN_DEBUG_COLORS = [
+  '#FF3B30',
+  '#FF9500',
+  '#FFCC00',
+  '#34C759',
+  '#00C7BE',
+  '#32ADE6',
+  '#AF52DE',
+] as const;
+
+// Reusable scratch buffers for zero-GC-allocation segment tessellation per frame
+const scratchLX = new Float32Array(5);
+const scratchLY = new Float32Array(5);
+const scratchRX = new Float32Array(5);
+const scratchRY = new Float32Array(5);
+
+function clamp(v: number, lo: number, hi: number): number {
+  return v < lo ? lo : v > hi ? hi : v;
 }
 
-function drawDropletsAndStrands(
-  ctx: CanvasRenderingContext2D,
-  cornerIdx: 0 | 1,
-  corner: CornerGeometry,
-  sample: VenomFrameSample,
-  seed: VenomFieldSeed,
-  palette: (typeof VENOM_TUNABLES.colors)[VenomDirection]
+function appendSpikyBase(
+  path: Path2D,
+  pts: Float32Array,
+  scale: number,
+  originX: number,
+  originY: number
 ): void {
-  const { progress } = sample;
-  if (progress <= 0.04 || progress >= 0.96) return;
-
-  const droplets = seed.droplets[cornerIdx];
-  const count = corner.outerPoints.length;
-
-  for (let i = 0; i < droplets.length; i++) {
-    const drop = droplets[i]!;
-    const [wStart, wEnd] = drop.detachWindow;
-    if (progress < wStart || progress > wEnd) continue;
-
-    const life = (progress - wStart) / Math.max(0.01, wEnd - wStart);
-    const bulge = Math.sin(life * Math.PI);
-    if (bulge <= 0.05) continue;
-
-    const rayIdx = Math.min(count - 1, Math.max(0, Math.round(drop.u * (count - 1))));
-    const basePt = corner.outerPoints[rayIdx]!;
-    const theta = corner.thetas[rayIdx] ?? 0;
-
-    // Detach forward along ray then pull slightly back as main tendril overtakes
-    const reachDist = drop.aheadOffset * bulge * (1 - life * 0.25);
-    const dx = Math.cos(theta);
-    const dy = Math.sin(theta);
-
-    const dropX = basePt.x + dx * reachDist;
-    const dropY = basePt.y + dy * reachDist;
-    const r = drop.radius * (0.6 + 0.55 * bulge);
-
-    // Thin viscous strand bridging back to tendril while stretching
-    if (life < 0.72) {
-      ctx.beginPath();
-      ctx.moveTo(basePt.x - dx * 4, basePt.y - dy * 4);
-      const midX = (basePt.x + dropX) * 0.5 - dy * Math.sin(drop.phase + progress * 9) * 5;
-      const midY = (basePt.y + dropY) * 0.5 + dx * Math.sin(drop.phase + progress * 9) * 5;
-      ctx.quadraticCurveTo(midX, midY, dropX, dropY);
-      ctx.strokeStyle = palette.base;
-      ctx.lineWidth = Math.max(1.2, r * (1 - life) * 0.85);
-      ctx.lineCap = 'round';
-      ctx.stroke();
-    }
-
-    // Bulbous symbiote droplet with tiny specular glint
-    ctx.save();
-    ctx.translate(dropX, dropY);
-    ctx.rotate(theta);
-    ctx.beginPath();
-    ctx.ellipse(0, 0, r * drop.stretch, r * 0.88, 0, 0, Math.PI * 2);
-    ctx.fillStyle = palette.base;
-    ctx.fill();
-
-    ctx.beginPath();
-    ctx.ellipse(-r * 0.15, -r * 0.28, r * 0.55, r * 0.22, -0.25, 0, Math.PI * 2);
-    ctx.fillStyle = palette.specular;
-    ctx.fill();
-    ctx.restore();
+  if (scale <= 0.01 || pts.length < 6) return;
+  path.moveTo(pts[0]!, pts[1]!);
+  for (let i = 2; i < pts.length; i += 2) {
+    const px = originX + (pts[i]! - originX) * scale;
+    const py = originY + (pts[i + 1]! - originY) * scale;
+    path.lineTo(px, py);
   }
+  path.closePath();
 }
 
-export function renderVenomOverlay(
+/**
+ * Renders the branching symbiote root network using sharp straight-segment polygons,
+ * high-frequency edge noise, pointed barbs, fibrous tar hairs, and wet core/specular sheen.
+ * Strictly avoids blur, shadowBlur, round caps/joins, and spline smoothing.
+ */
+export function renderVenomRoots(
   ctx: CanvasRenderingContext2D,
-  width: number,
-  height: number,
-  sample: VenomFrameSample,
-  seed: VenomFieldSeed,
+  sim: VenomSimulation,
+  t: number,
   options: VenomRenderOptions
 ): void {
-  const palette = VENOM_TUNABLES.colors[options.direction];
+  const cfg = options.config ?? DEFAULT_VENOM_CONFIG;
+  const palette = cfg.colors[options.direction];
+  const progress = clamp(t, 0, 1);
   const alpha = options.alpha ?? 1;
 
   ctx.save();
-  ctx.clearRect(0, 0, width, height);
-  if (alpha <= 0.005) {
+  ctx.clearRect(0, 0, sim.width, sim.height);
+  if (progress <= 0.001 || alpha <= 0.005) {
     ctx.restore();
     return;
   }
+
   ctx.globalAlpha = alpha;
+  ctx.lineCap = 'butt';
+  ctx.lineJoin = 'miter';
 
-  // 1. Soft contact shadow ahead of the advancing symbiote front
-  ctx.save();
-  ctx.beginPath();
-  traceSmoothPolygon(ctx, sample.corners[0].anchor, sample.corners[0].outerPoints);
-  traceSmoothPolygon(ctx, sample.corners[1].anchor, sample.corners[1].outerPoints);
-  ctx.shadowColor = palette.dropShadow;
-  ctx.shadowBlur = 22;
-  ctx.shadowOffsetX = 0;
-  ctx.shadowOffsetY = 0;
-  ctx.fillStyle = palette.edgeDark;
-  ctx.fill('nonzero');
-  ctx.restore();
+  const { fillEnd, startEnd, spreadEnd, withdrawEnd } = cfg.phases;
 
-  // 2. Main viscous body gradient across the viewport diagonal
-  const bodyGrad = ctx.createLinearGradient(width, 0, 0, height);
-  bodyGrad.addColorStop(0, palette.deepShade);
-  bodyGrad.addColorStop(0.28, palette.midTone);
-  bodyGrad.addColorStop(0.5, palette.base);
-  bodyGrad.addColorStop(0.72, palette.midTone);
-  bodyGrad.addColorStop(1, palette.deepShade);
+  // Fill thickening ramps across spreadEnd -> fillEnd so capillaries & strands cover 100% of gaps
+  const fillRamp =
+    progress <= spreadEnd
+      ? 0
+      : progress <= fillEnd
+      ? (progress - spreadEnd) / Math.max(0.01, fillEnd - spreadEnd)
+      : 1;
+  // Exponential swelling near end of fill phase guarantees zero leftover micro-holes
+  const swellFactor = 1 + fillRamp * 2.2 + Math.pow(fillRamp, 3) * 5.2;
 
-  ctx.save();
-  ctx.beginPath();
-  traceSmoothPolygon(ctx, sample.corners[0].anchor, sample.corners[0].outerPoints);
-  traceSmoothPolygon(ctx, sample.corners[1].anchor, sample.corners[1].outerPoints);
-  ctx.fillStyle = bodyGrad;
-  ctx.fill('nonzero');
+  // Reverse-order symbiote withdrawal over [fillEnd .. withdrawEnd]:
+  // latest/outer thin tips snap back first, thick origin trunks soak back last.
+  const isWithdrawing = progress > fillEnd;
+  const withdrawNorm = isWithdrawing
+    ? clamp((progress - fillEnd) / Math.max(0.01, withdrawEnd - fillEnd), 0, 1)
+    : 0;
 
-  // 3. Draw internal organic liquid ridges, hairline crimson veins, and specular streaks clipped inside body
-  ctx.clip('nonzero');
+  const basePath = new Path2D();
+  const corePath = new Path2D();
+  const specularPath = new Path2D();
+  const tipPath = new Path2D();
+  const veinPath = new Path2D();
+  const filamentPath = new Path2D();
 
-  for (let cIdx = 0; cIdx < 2; cIdx++) {
-    const corner = sample.corners[cIdx as 0 | 1];
-    const pts = corner.outerPoints;
-    const cPts = corner.clipPoints;
-    const len = pts.length;
+  // 1. Irregular spiky corner base masses
+  const baseGrow = clamp(progress / Math.max(0.02, startEnd), 0, 1);
+  const baseScale = isWithdrawing
+    ? Math.max(0, 1 - Math.pow(withdrawNorm, 1.5)) * (1 + fillRamp * 0.4)
+    : Math.pow(baseGrow, 0.75) * (1 + fillRamp * 0.85);
+  appendSpikyBase(basePath, sim.baseSpikes[0], baseScale, sim.width, 0);
+  appendSpikyBase(basePath, sim.baseSpikes[1], baseScale, 0, sim.height);
 
-    // Subtle red veins weaving through thick goo band
-    const veins = VENOM_TUNABLES.veinsPerCorner;
-    ctx.strokeStyle = palette.vein;
-    ctx.lineCap = 'round';
-    for (let v = 0; v < veins; v++) {
-      const idx = Math.min(len - 2, Math.max(1, Math.round(((v + 0.5) / veins) * (len - 1))));
-      const pOuter = pts[idx]!;
-      const pInner = cPts[idx]!;
-      const midX = (pOuter.x + pInner.x) * 0.5;
-      const midY = (pOuter.y + pInner.y) * 0.5;
-      const perpX = -(pOuter.y - pInner.y) * 0.25;
-      const perpY = (pOuter.x - pInner.x) * 0.25;
-      const wave = Math.sin(sample.progress * 6 + v * 1.9 + seed.phaseOffsets[cIdx as 0 | 1]);
+  const wavelength = Math.max(2.5, cfg.edgeNoiseWavelengthPx);
+  const noiseAmp = cfg.edgeNoiseAmp;
+  const pinchStr = cfg.pinchStrength;
 
-      ctx.beginPath();
-      ctx.moveTo(pInner.x, pInner.y);
-      ctx.quadraticCurveTo(
-        midX + perpX * wave,
-        midY + perpY * wave,
-        pOuter.x - (pOuter.x - pInner.x) * 0.14,
-        pOuter.y - (pOuter.y - pInner.y) * 0.14
-      );
-      ctx.lineWidth = 1.15;
-      ctx.stroke();
-    }
+  // 2. Build sharp jagged root polygons batched into Path2D layers
+  for (let i = 0; i < sim.count; i++) {
+    const bTime = sim.birthTime[i]!;
+    if (bTime > progress) continue;
 
-    // Glossy specular highlights riding just inside the outer tendril lobes
-    ctx.beginPath();
-    let started = false;
-    for (let i = 0; i < len; i++) {
-      const o = pts[i]!;
-      const inner = cPts[i]!;
-      const sx = o.x - (o.x - inner.x) * 0.24;
-      const sy = o.y - (o.y - inner.y) * 0.24;
-      if (!started) {
-        ctx.moveTo(sx, sy);
-        started = true;
-      } else {
-        ctx.lineTo(sx, sy);
+    // Reverse withdrawal threshold: higher birthTime + higher generation retract sooner
+    let activeSpan = clamp(
+      (progress - bTime) / Math.max(0.004, sim.endTime[i]! - bTime),
+      0,
+      1
+    );
+    let widthRetractScale = 1;
+
+    if (isWithdrawing) {
+      const genBias = (sim.generation[i]! / Math.max(1, cfg.maxGeneration)) * 0.14;
+      const segRetractStart = clamp((1 - bTime) * 0.76 - genBias, 0, 0.84);
+      if (withdrawNorm >= segRetractStart + 0.16) continue;
+      if (withdrawNorm > segRetractStart) {
+        const localRet = (withdrawNorm - segRetractStart) / 0.16;
+        activeSpan *= 1 - localRet;
+        widthRetractScale = 1 - localRet * 0.75;
       }
     }
-    ctx.strokeStyle = palette.specularSoft;
-    ctx.lineWidth = 8;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.stroke();
 
-    ctx.strokeStyle = palette.specular;
-    ctx.lineWidth = 2.4;
-    ctx.stroke();
-  }
-  ctx.restore();
+    if (activeSpan <= 0.02) continue;
 
-  // 4. Detached & rejoining symbiote droplets / strands ahead of tendrils
-  drawDropletsAndStrands(ctx, 0, sample.corners[0], sample, seed, palette);
-  drawDropletsAndStrands(ctx, 1, sample.corners[1], sample, seed, palette);
+    const ax = sim.x0[i]!;
+    const ay = sim.y0[i]!;
+    const bxFull = sim.x1[i]!;
+    const byFull = sim.y1[i]!;
+    const bx = ax + (bxFull - ax) * activeSpan;
+    const by = ay + (byFull - ay) * activeSpan;
 
-  // 5. Punch out interior revealed zone cleanly (inset slightly behind clip edge so seam stays hidden under goo)
-  if (!options.solidFill) {
-    ctx.save();
-    ctx.globalCompositeOperation = 'destination-out';
-    ctx.beginPath();
-    for (let cIdx = 0; cIdx < 2; cIdx++) {
-      const corner = sample.corners[cIdx as 0 | 1];
-      const insetPts: Point2D[] = corner.clipPoints.map((pt, idx) => {
-        const outer = corner.outerPoints[idx]!;
-        const dx = outer.x - pt.x;
-        const dy = outer.y - pt.y;
-        const dist = Math.hypot(dx, dy);
-        if (dist < 1) return pt;
-        const insetPx = Math.min(dist * 0.25, 4);
-        return {
-          x: pt.x - (dx / dist) * insetPx,
-          y: pt.y - (dy / dist) * insetPx,
-        };
-      });
-      traceSmoothPolygon(ctx, corner.anchor, insetPts);
+    const dx = bx - ax;
+    const dy = by - ay;
+    const len = Math.hypot(dx, dy);
+    if (len < 0.8) continue;
+
+    const ux = dx / len;
+    const uy = dy / len;
+    const nx = -uy;
+    const ny = ux;
+
+    const isCap = sim.kind[i] === SEGMENT_KIND_CAPILLARY;
+    const localSwell = isCap
+      ? 1 + fillRamp * 3.8 + Math.pow(fillRamp, 2.4) * 5.0
+      : swellFactor;
+
+    const wa = sim.w0[i]! * localSwell * widthRetractScale;
+    const isLeadingTip = activeSpan < 0.99 || sim.isTip[i] === 1;
+    const wbRaw = isLeadingTip ? 0.0 : sim.w1[i]! * localSwell * widthRetractScale;
+
+    const s0 = sim.seed0[i]!;
+    const s1 = sim.seed1[i]!;
+
+    // 3 subdivisions per segment give ragged 3-10px micro-serrations along every strand
+    const steps = len > 14 ? 3 : 2;
+    const leftX = scratchLX;
+    const leftY = scratchLY;
+    const rightX = scratchRX;
+    const rightY = scratchRY;
+
+    for (let k = 0; k <= steps; k++) {
+      const f = k / steps;
+      const px = ax + dx * f;
+      const py = ay + dy * f;
+      const baseW = wa + (wbRaw - wa) * f;
+
+      // Irregular pinch/bulge along body (zero smooth sine lobes)
+      const pinch =
+        1 + pinchStr * jaggedNoise1D(f * 3.2 + s0 * 0.05, Math.floor(s0));
+      const wHalf = Math.max(0, baseW * pinch * 0.5);
+
+      const nPos = (f * len) / wavelength;
+      const jL =
+        f === 0 || (isLeadingTip && k === steps)
+          ? 0
+          : jaggedNoise1D(nPos + s0, 101) * wHalf * noiseAmp * 2.2;
+      const jR =
+        f === 0 || (isLeadingTip && k === steps)
+          ? 0
+          : jaggedNoise1D(nPos + s1, 211) * wHalf * noiseAmp * 2.2;
+
+      const radL = Math.max(0, wHalf + jL);
+      const radR = Math.max(0, wHalf + jR);
+
+      leftX[k] = px + nx * radL;
+      leftY[k] = py + ny * radL;
+      rightX[k] = px - nx * radR;
+      rightY[k] = py - ny * radR;
     }
-    ctx.fillStyle = '#000';
-    ctx.fill('nonzero');
+
+    // Main jagged ribbon polygon with optional sharp edge barbs
+    basePath.moveTo(leftX[0]!, leftY[0]!);
+    for (let k = 1; k <= steps; k++) {
+      basePath.lineTo(leftX[k]!, leftY[k]!);
+      // Pointed barb spike on left edge
+      if (k < steps && !isWithdrawing && wa > 2.4 && ((Math.floor(s0 + k * 7) % 100) / 100) < cfg.barbDensity * 0.45) {
+        const barbLen = wa * cfg.barbLengthMul * (0.45 + ((s1 * k) % 1) * 0.65);
+        const mx = (leftX[k]! + leftX[k - 1]!) * 0.5;
+        const my = (leftY[k]! + leftY[k - 1]!) * 0.5;
+        const tipBx = mx + (nx * 0.85 - ux * 0.52) * barbLen;
+        const tipBy = my + (ny * 0.85 - uy * 0.52) * barbLen;
+        basePath.lineTo(tipBx, tipBy);
+        basePath.lineTo(leftX[k]!, leftY[k]!);
+      }
+    }
+    for (let k = steps; k >= 0; k--) {
+      basePath.lineTo(rightX[k]!, rightY[k]!);
+      if (k > 0 && k < steps && !isWithdrawing && wa > 2.4 && ((Math.floor(s1 + k * 11) % 100) / 100) < cfg.barbDensity * 0.45) {
+        const barbLen = wa * cfg.barbLengthMul * (0.45 + ((s0 * k) % 1) * 0.65);
+        const mx = (rightX[k]! + rightX[k - 1]!) * 0.5;
+        const my = (rightY[k]! + rightY[k - 1]!) * 0.5;
+        const tipBx = mx + (-nx * 0.85 - ux * 0.52) * barbLen;
+        const tipBy = my + (-ny * 0.85 - uy * 0.52) * barbLen;
+        basePath.lineTo(tipBx, tipBy);
+        basePath.lineTo(rightX[k]!, rightY[k]!);
+      }
+    }
+    basePath.closePath();
+
+    // Inner core spine shading on medium/thick trunks
+    if (wa >= 3.2 && !isCap) {
+      const cHalfA = wa * 0.22;
+      const cHalfB = wbRaw * 0.22;
+      corePath.moveTo(ax + nx * cHalfA, ay + ny * cHalfA);
+      corePath.lineTo(bx + nx * cHalfB, by + ny * cHalfB);
+      corePath.lineTo(bx - nx * cHalfB, by - ny * cHalfB);
+      corePath.lineTo(ax - nx * cHalfA, ay - ny * cHalfA);
+      corePath.closePath();
+    }
+
+    // Wet upper-left offset specular highlight strip on thick roots
+    if (wa >= 4.2 && cfg.highlightStrength > 0.05 && !isWithdrawing) {
+      // Offset toward (-0.707, -0.707) light direction projected onto normal
+      const sideSign = -nx - ny >= 0 ? 1 : -1;
+      const offA = wa * 0.26 * sideSign;
+      const offB = wbRaw * 0.24 * sideSign;
+      const sHalfA = Math.max(0.6, wa * 0.09);
+      const sHalfB = Math.max(0.2, wbRaw * 0.07);
+      const sx0 = ax + nx * offA;
+      const sy0 = ay + ny * offA;
+      const sx1 = bx + nx * offB;
+      const sy1 = by + ny * offB;
+
+      specularPath.moveTo(sx0 + nx * sHalfA, sy0 + ny * sHalfA);
+      specularPath.lineTo(sx1 + nx * sHalfB, sy1 + ny * sHalfB);
+      specularPath.lineTo(sx1 - nx * sHalfB, sy1 - ny * sHalfB);
+      specularPath.lineTo(sx0 - nx * sHalfA, sy0 - ny * sHalfA);
+      specularPath.closePath();
+    }
+
+    // Bright wet leading tip spearpoint
+    if (activeSpan < 0.99 && !isWithdrawing && len > 6) {
+      const tipBack = Math.min(len * 0.45, 11);
+      const tw = Math.max(0.8, wa * 0.22);
+      const tx0 = bx - ux * tipBack;
+      const ty0 = by - uy * tipBack;
+      tipPath.moveTo(tx0 + nx * tw, ty0 + ny * tw);
+      tipPath.lineTo(bx, by);
+      tipPath.lineTo(tx0 - nx * tw, ty0 - ny * tw);
+      tipPath.closePath();
+    }
+
+    // Subtle crimson internal hairline veins on select primary trunks
+    if (sim.generation[i]! <= 2 && ((Math.floor(s0) % 10) < 3) && !isWithdrawing) {
+      veinPath.moveTo(ax + nx * wa * 0.08, ay + ny * wa * 0.08);
+      veinPath.lineTo(
+        (ax + bx) * 0.5 - nx * wa * 0.1,
+        (ay + by) * 0.5 - ny * wa * 0.1
+      );
+      veinPath.lineTo(bx, by);
+    }
+
+    // Frayed fibrous filaments (0.5..1.5px jagged tar hairs) + tiny detached tip specks
+    if (!isWithdrawing && ((Math.floor(s1 * 13) % 100) / 100) < cfg.filamentDensity * 0.48) {
+      const fLen =
+        cfg.filamentMinPx + ((s0 % 1) * (cfg.filamentMaxPx - cfg.filamentMinPx));
+      const fSide = (Math.floor(s0) % 2 === 0 ? 1 : -1) * (0.28 + ((s1 % 1) * 0.55));
+      const cosF = Math.cos(fSide);
+      const sinF = Math.sin(fSide);
+      const fxDir = ux * cosF - uy * sinF;
+      const fyDir = ux * sinF + uy * cosF;
+      const fx0 = ax + dx * 0.65;
+      const fy0 = ay + dy * 0.65;
+      const fxMid = fx0 + fxDir * fLen * 0.55 + nx * (s0 % 3 - 1.5);
+      const fyMid = fy0 + fyDir * fLen * 0.55 + ny * (s0 % 3 - 1.5);
+      const fx1 = fx0 + fxDir * fLen;
+      const fy1 = fy0 + fyDir * fLen;
+
+      filamentPath.moveTo(fx0, fy0);
+      filamentPath.lineTo(fxMid, fyMid);
+      filamentPath.lineTo(fx1, fy1);
+
+      // Tiny angular speck just ahead of leading tips
+      if (isLeadingTip && ((Math.floor(s0) % 5) === 0)) {
+        const spDist = 4 + (s1 % 9);
+        const sx = bx + ux * spDist;
+        const sy = by + uy * spDist;
+        basePath.moveTo(sx + ux * 3.5, sy + uy * 3.5);
+        basePath.lineTo(sx - ux * 1.5 + nx * 1.4, sy - uy * 1.5 + ny * 1.4);
+        basePath.lineTo(sx - ux * 1.5 - nx * 1.4, sy - uy * 1.5 - ny * 1.4);
+        basePath.closePath();
+      }
+    }
+  }
+
+  // 3. Flush batched sharp Path2D layers (strictly zero blur, zero round joins)
+  ctx.fillStyle = palette.base;
+  ctx.fill(basePath, 'nonzero');
+
+  ctx.fillStyle = palette.core;
+  ctx.fill(corePath, 'nonzero');
+
+  if (cfg.highlightStrength > 0.01) {
+    ctx.save();
+    ctx.globalAlpha = alpha * cfg.highlightStrength;
+    ctx.fillStyle = palette.specular;
+    ctx.fill(specularPath, 'nonzero');
+    ctx.fillStyle = palette.tipSheen;
+    ctx.fill(tipPath, 'nonzero');
     ctx.restore();
   }
 
+  ctx.strokeStyle = palette.vein;
+  ctx.lineWidth = 0.9;
+  ctx.stroke(veinPath);
+
+  ctx.strokeStyle = palette.filament;
+  ctx.lineWidth = 0.95;
+  ctx.stroke(filamentPath);
+
+  // Optional dev inspection overlay: occupancy grid + generation skeleton
+  if (options.debugOverlay) {
+    renderDebugOverlay(ctx, sim, progress);
+  }
+
+  ctx.restore();
+}
+
+function renderDebugOverlay(
+  ctx: CanvasRenderingContext2D,
+  sim: VenomSimulation,
+  progress: number
+): void {
+  const cs = sim.gridCellSize;
+  ctx.save();
+  ctx.lineWidth = 0.75;
+  for (let r = 0; r < sim.gridRows; r++) {
+    for (let c = 0; c < sim.gridCols; c++) {
+      const idx = r * sim.gridCols + c;
+      const d = sim.densityGrid[idx]!;
+      const hit = sim.firstHitTime[idx]! <= progress;
+      ctx.strokeStyle = hit ? 'rgba(16, 185, 129, 0.22)' : 'rgba(239, 68, 68, 0.14)';
+      ctx.strokeRect(c * cs, r * cs, cs, cs);
+      if (d > 0 && hit) {
+        ctx.fillStyle = `rgba(16, 185, 129, ${Math.min(0.28, d * 0.06)})`;
+        ctx.fillRect(c * cs, r * cs, cs, cs);
+      }
+    }
+  }
+
+  ctx.lineWidth = 1.3;
+  for (let i = 0; i < sim.count; i++) {
+    if (sim.birthTime[i]! > progress) continue;
+    const gen = Math.min(GEN_DEBUG_COLORS.length - 1, sim.generation[i]!);
+    ctx.strokeStyle = GEN_DEBUG_COLORS[gen]!;
+    ctx.beginPath();
+    ctx.moveTo(sim.x0[i]!, sim.y0[i]!);
+    ctx.lineTo(sim.x1[i]!, sim.y1[i]!);
+    ctx.stroke();
+  }
   ctx.restore();
 }
