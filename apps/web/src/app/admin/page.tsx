@@ -285,7 +285,7 @@ export default function AdminInquiriesPage() {
         </div>
 
         {loginError && (
-          <div role="alert" className="p-3 rounded-lg bg-red-500/10 border border-red-500/25 text-red-400 text-xs flex items-center gap-2">
+          <div role="alert" className="p-3 rounded-lg bg-danger/10 border border-danger/25 text-danger text-xs flex items-center gap-2">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{loginError}</span>
           </div>
@@ -332,8 +332,11 @@ export default function AdminInquiriesPage() {
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
       {fetchError && (
-        <div role="alert" className="p-3 rounded-xl bg-red-500/10 border border-red-500/25 text-red-400 text-xs flex items-center justify-between gap-2">
-          <span>{fetchError}</span>
+        <div role="alert" className="p-3 rounded-xl bg-danger/10 border border-danger/25 text-danger text-xs flex items-center justify-between gap-2">
+          <span className="flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            <span>{fetchError}</span>
+          </span>
           <Button size="sm" variant="secondary" onClick={() => fetchInquiries()}>
             Retry
           </Button>
@@ -355,9 +358,9 @@ export default function AdminInquiriesPage() {
         <div className="p-4 rounded-xl border border-border bg-surface shadow-xs space-y-1">
           <div className="text-[11px] font-mono text-text-subtle uppercase tracking-wider flex items-center justify-between">
             <span>Awaiting Triage</span>
-            <span className="w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
+            <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
           </div>
-          <div className="text-2xl font-bold font-mono tracking-tight text-blue-500">
+          <div className="text-2xl font-bold font-mono tracking-tight text-primary">
             {metrics.newCount}
           </div>
           <div className="text-[11px] text-text-subtle">Status: NEW</div>
@@ -366,7 +369,7 @@ export default function AdminInquiriesPage() {
         <div className="p-4 rounded-xl border border-border bg-surface shadow-xs space-y-1">
           <div className="text-[11px] font-mono text-text-subtle uppercase tracking-wider flex items-center justify-between">
             <span>Qualified Pipeline</span>
-            <TrendingUp className="w-3.5 h-3.5 text-amber-500" />
+            <TrendingUp className="w-3.5 h-3.5 text-warning" />
           </div>
           <div className="text-2xl font-bold font-mono tracking-tight text-text">
             {metrics.qualifiedCount}
@@ -377,9 +380,9 @@ export default function AdminInquiriesPage() {
         <div className="p-4 rounded-xl border border-border bg-surface shadow-xs space-y-1">
           <div className="text-[11px] font-mono text-text-subtle uppercase tracking-wider flex items-center justify-between">
             <span>Milestones Won</span>
-            <CheckCircle className="w-3.5 h-3.5 text-emerald-500" />
+            <CheckCircle className="w-3.5 h-3.5 text-success" />
           </div>
-          <div className="text-2xl font-bold font-mono tracking-tight text-emerald-500">
+          <div className="text-2xl font-bold font-mono tracking-tight text-success">
             {metrics.wonCount}
           </div>
           <div className="text-[11px] text-text-subtle">Active engagements</div>
@@ -396,7 +399,7 @@ export default function AdminInquiriesPage() {
             placeholder="Search leads by name, email, company, keyword..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-8 pr-3 py-1.5 rounded-lg text-xs bg-surface border border-border text-text placeholder:text-text-subtle focus:outline-none focus:ring-1 focus:ring-primary"
+            className="w-full pl-8 pr-3 py-1.5 rounded-lg text-xs bg-surface border border-border-control text-text placeholder:text-text-subtle focus:outline-none focus:ring-1 focus:ring-primary"
           />
         </div>
 
@@ -544,7 +547,7 @@ export default function AdminInquiriesPage() {
                       aria-label="Copy email"
                       className="text-text-subtle hover:text-text p-1 rounded"
                     >
-                      {copiedId ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
+                      {copiedId ? <Check className="w-3 h-3 text-success" /> : <Copy className="w-3 h-3" />}
                     </button>
                   </div>
                 </div>

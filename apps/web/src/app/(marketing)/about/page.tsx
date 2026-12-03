@@ -69,7 +69,7 @@ export default function AboutPage() {
             </div>
 
             <div className="p-6 sm:p-8 rounded-2xl bg-surface/85 backdrop-blur-md border border-border hover:border-primary/50 transition-all duration-200 space-y-3.5 shadow-sm">
-              <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-success flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl bg-success/10 border border-success/25 text-success flex items-center justify-center">
                 <ShieldCheck className="w-5 h-5" />
               </div>
               <h2 className="text-lg font-bold text-text">Our Problem-Solving Approach</h2>

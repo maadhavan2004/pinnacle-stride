@@ -20,13 +20,13 @@ const baseStyles =
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    'bg-text text-bg hover:bg-white shadow-sm border border-transparent font-medium',
+    'bg-text text-bg hover:bg-text/90 shadow-sm border border-transparent font-medium',
   cosmic:
     'bg-primary hover:bg-primary-hover text-primary-fg shadow-md border border-primary/40 font-medium',
   secondary:
-    'bg-surface hover:bg-surface-hover text-text border border-border shadow-xs hover:border-primary/50',
+    'bg-surface hover:bg-surface-hover text-text border border-border-control shadow-xs hover:border-primary/60',
   outline:
-    'bg-transparent border border-border text-text hover:bg-surface-hover hover:border-primary/40',
+    'bg-transparent border border-border-control text-text hover:bg-surface-hover hover:border-primary/60',
   ghost:
     'bg-transparent hover:bg-surface-hover text-text-muted hover:text-text',
   link:

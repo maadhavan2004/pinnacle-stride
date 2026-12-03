@@ -142,7 +142,7 @@ export default function ProductsPage() {
                       <div className="text-xs font-mono text-text-subtle">Hybrid RAG Stack</div>
                     </div>
                   </div>
-                  <span className="text-xs font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-success border border-emerald-500/25">
+                  <span className="text-xs font-mono px-2 py-0.5 rounded bg-success/10 text-success border border-success/25">
                     Active Sprint
                   </span>
                 </div>

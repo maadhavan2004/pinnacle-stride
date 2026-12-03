@@ -69,10 +69,10 @@ export const AdminApiStatus: React.FC<{ variant?: 'badge' | 'sidebar' }> = ({
       <span
         className={`w-1.5 h-1.5 rounded-full ${
           probe.status === 'live'
-            ? 'bg-emerald-500'
+            ? 'bg-success'
             : probe.status === 'offline'
-            ? 'bg-red-500'
-            : 'bg-amber-400 animate-pulse'
+            ? 'bg-danger'
+            : 'bg-warning animate-pulse'
         }`}
       />
       <span>

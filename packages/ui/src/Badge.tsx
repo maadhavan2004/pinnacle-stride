@@ -29,22 +29,22 @@ export const Badge: React.FC<BadgeProps> = ({
   const dotColors: Record<NonNullable<BadgeProps['variant']>, string> = {
     default: 'bg-text-subtle',
     product: 'bg-primary',
-    portfolio: 'bg-emerald-400',
+    portfolio: 'bg-success',
     client: 'bg-primary',
     cosmic: 'bg-primary',
-    'status-green': 'bg-emerald-400',
-    'status-amber': 'bg-amber-400',
+    'status-green': 'bg-success',
+    'status-amber': 'bg-warning',
     'status-blue': 'bg-primary',
   };
 
   const variants: Record<NonNullable<BadgeProps['variant']>, string> = {
     default: 'bg-surface-hover text-text-muted border-border',
     product: 'bg-primary/10 text-primary border-primary/30',
-    portfolio: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/25',
+    portfolio: 'bg-success/10 text-success border-success/25',
     client: 'bg-primary/10 text-primary border-primary/30',
     cosmic: 'bg-primary/10 text-primary border-primary/30',
-    'status-green': 'bg-emerald-500/10 text-emerald-400 border-emerald-500/25',
-    'status-amber': 'bg-amber-500/10 text-amber-400 border-amber-500/25',
+    'status-green': 'bg-success/10 text-success border-success/25',
+    'status-amber': 'bg-warning/10 text-warning border-warning/25',
     'status-blue': 'bg-primary/10 text-primary border-primary/30',
   };
 

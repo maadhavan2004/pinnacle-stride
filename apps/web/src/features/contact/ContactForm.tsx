@@ -130,7 +130,7 @@ export const ContactForm: React.FC = () => {
   if (isSuccess) {
     return (
       <div className="p-8 sm:p-12 rounded-2xl bg-surface/85 backdrop-blur-md border border-border text-center space-y-5 shadow-md animate-panel-in">
-        <div className="w-14 h-14 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 text-success flex items-center justify-center mx-auto">
+        <div className="w-14 h-14 rounded-2xl bg-success/10 border border-success/25 text-success flex items-center justify-center mx-auto">
           <CheckCircle2 className="w-7 h-7" />
         </div>
         <div className="space-y-2">
@@ -181,7 +181,7 @@ export const ContactForm: React.FC = () => {
       className="p-6 sm:p-10 rounded-2xl bg-surface/85 backdrop-blur-md border border-border/90 shadow-sm space-y-6"
     >
       {apiError && (
-        <div role="alert" className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-xs flex items-center gap-2.5">
+        <div role="alert" className="p-3.5 rounded-xl bg-danger/10 border border-danger/25 text-danger text-xs flex items-center gap-2.5">
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>{apiError}</span>
         </div>
@@ -264,7 +264,7 @@ export const ContactForm: React.FC = () => {
       <div className="space-y-1.5">
         <label htmlFor="serviceType-select" className="text-xs font-medium text-text flex items-center justify-between">
           <span className="flex items-center gap-1">
-            Service Scope <span className="text-red-500 font-mono">*</span>
+            Service Scope <span className="text-danger font-mono" aria-hidden="true">*</span>
           </span>
           <span className="text-[10px] font-mono text-text-subtle">Integrated Category</span>
         </label>
@@ -274,7 +274,7 @@ export const ContactForm: React.FC = () => {
           value={formData.serviceType || ''}
           onChange={(e) => handleChange('serviceType', e.target.value as ServiceType)}
           className={`w-full h-10 px-3 rounded-xl text-xs bg-surface text-text border transition-colors focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer font-sans ${
-            errors.serviceType ? 'border-red-500 ring-1 ring-red-500/30' : 'border-border'
+            errors.serviceType ? 'border-danger ring-1 ring-danger/30' : 'border-border-control'
           }`}
           required
         >
@@ -288,8 +288,9 @@ export const ContactForm: React.FC = () => {
           ))}
         </select>
         {errors.serviceType && (
-          <p role="alert" className="text-[11px] font-medium text-red-400">
-            {errors.serviceType}
+          <p role="alert" className="text-[11px] font-medium text-danger flex items-center gap-1">
+            <AlertCircle className="w-3 h-3 shrink-0" />
+            <span>{errors.serviceType}</span>
           </p>
         )}
       </div>
@@ -300,7 +301,7 @@ export const ContactForm: React.FC = () => {
           <div className="flex items-center gap-1.5 text-xs font-semibold text-text">
             <Sparkles className="w-3.5 h-3.5 text-primary" />
             <label htmlFor="otherServiceDetails">
-              Tell us about the technology or solution you have in mind <span className="text-red-500 font-mono">*</span>
+              Tell us about the technology or solution you have in mind <span className="text-danger font-mono" aria-hidden="true">*</span>
             </label>
           </div>
           <p className="text-[11px] text-text-muted leading-relaxed">
@@ -317,8 +318,9 @@ export const ContactForm: React.FC = () => {
             required={isOthersSelected}
           />
           {errors.otherServiceDetails && (
-            <p role="alert" className="text-[11px] font-medium text-red-400">
-              {errors.otherServiceDetails}
+            <p role="alert" className="text-[11px] font-medium text-danger flex items-center gap-1">
+              <AlertCircle className="w-3 h-3 shrink-0" />
+              <span>{errors.otherServiceDetails}</span>
             </p>
           )}
         </div>
@@ -330,7 +332,7 @@ export const ContactForm: React.FC = () => {
         <div className="space-y-1.5">
           <label htmlFor="budgetRange-select" className="text-xs font-medium text-text flex items-center justify-between">
             <span className="flex items-center gap-1">
-              Indicative Budget <span className="text-red-500 font-mono">*</span>
+              Indicative Budget <span className="text-danger font-mono" aria-hidden="true">*</span>
             </span>
           </label>
           <select
@@ -339,7 +341,7 @@ export const ContactForm: React.FC = () => {
             value={formData.budgetRange || ''}
             onChange={(e) => handleChange('budgetRange', e.target.value as BudgetRange)}
             className={`w-full h-10 px-3 rounded-xl text-xs bg-surface text-text border transition-colors focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer font-sans ${
-              errors.budgetRange ? 'border-red-500 ring-1 ring-red-500/30' : 'border-border'
+              errors.budgetRange ? 'border-danger ring-1 ring-danger/30' : 'border-border-control'
             }`}
             required
           >
@@ -357,8 +359,9 @@ export const ContactForm: React.FC = () => {
             <option value="NOT_SURE">Not sure yet / Need guidance</option>
           </select>
           {errors.budgetRange && (
-            <p role="alert" className="text-[11px] font-medium text-red-400">
-              {errors.budgetRange}
+            <p role="alert" className="text-[11px] font-medium text-danger flex items-center gap-1">
+              <AlertCircle className="w-3 h-3 shrink-0" />
+              <span>{errors.budgetRange}</span>
             </p>
           )}
         </div>
@@ -373,7 +376,7 @@ export const ContactForm: React.FC = () => {
             name="timeline"
             value={formData.timeline || 'FLEXIBLE'}
             onChange={(e) => handleChange('timeline', e.target.value as TimelineOption)}
-            className="w-full h-10 px-3 rounded-xl text-xs bg-surface text-text border border-border focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer font-sans"
+            className="w-full h-10 px-3 rounded-xl text-xs bg-surface text-text border border-border-control focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer font-sans"
           >
             {TimelineOptionEnum.options.map((t) => (
               <option key={t} value={t}>
@@ -425,8 +428,9 @@ export const ContactForm: React.FC = () => {
           </span>
         </label>
         {errors.consent && (
-          <p role="alert" className="text-[11px] font-medium text-red-400 pl-6">
-            {errors.consent}
+          <p role="alert" className="text-[11px] font-medium text-danger pl-6 flex items-center gap-1">
+            <AlertCircle className="w-3 h-3 shrink-0" />
+            <span>{errors.consent}</span>
           </p>
         )}
       </div>

@@ -34,7 +34,9 @@ export const FormField: React.FC<FieldWrapperProps> = ({
           className="text-xs font-medium text-text-muted flex items-center gap-1 select-none"
         >
           {label}
-          {required && <span className="text-red-500 font-mono">*</span>}
+          {required && (
+            <span className="text-danger font-mono" aria-hidden="true">*</span>
+          )}
         </label>
       )}
       {children(id, describedBy)}
@@ -64,8 +66,8 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         ref={ref}
         className={cn(
           'w-full h-9 px-3 rounded-lg text-xs transition-colors',
-          'bg-surface text-text border border-border',
-          'placeholder:text-text-subtle/60',
+          'bg-surface text-text border border-border-control',
+          'placeholder:text-text-subtle/75',
           'focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary',
           error && 'border-danger focus:ring-danger focus:border-danger',
           className
@@ -88,8 +90,8 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
         ref={ref}
         className={cn(
           'w-full p-3 rounded-lg text-xs transition-colors resize-y min-h-[100px]',
-          'bg-surface text-text border border-border',
-          'placeholder:text-text-subtle/60',
+          'bg-surface text-text border border-border-control',
+          'placeholder:text-text-subtle/75',
           'focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary',
           error && 'border-danger focus:ring-danger focus:border-danger',
           className

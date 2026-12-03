@@ -191,7 +191,7 @@ export default async function CaseStudyPage({ params }: Props) {
                     key={i}
                     className="p-3 rounded-lg bg-surface/90 lg:bg-surface/80 lg:backdrop-blur-md border border-border text-sm lg:text-xs text-text flex items-start gap-2 shadow-xs"
                   >
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />
+                    <CheckCircle2 className="w-3.5 h-3.5 text-success shrink-0 mt-0.5" />
                     <span>{feature}</span>
                   </div>
                 ))}
@@ -231,7 +231,7 @@ export default async function CaseStudyPage({ params }: Props) {
                 <h2 className="text-base font-semibold text-text">
                   7. Verified Outcomes & Results
                 </h2>
-                <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400">
+                <div className="p-4 rounded-xl bg-success/10 border border-success/25 text-success">
                   <p className="text-xs sm:text-sm leading-relaxed">{project.results}</p>
                 </div>
               </section>

@@ -19,11 +19,11 @@ export default function Error({
     <div className="py-20 sm:py-28 flex items-center justify-center">
       <Container size="narrow">
         <div className="text-center space-y-5">
-          <div className="w-12 h-12 rounded-xl bg-red-500/10 border border-red-500/20 text-red-500 flex items-center justify-center mx-auto shadow-xs">
+          <div className="w-12 h-12 rounded-xl bg-danger/10 border border-danger/25 text-danger flex items-center justify-center mx-auto shadow-xs">
             <AlertTriangle className="w-5 h-5" />
           </div>
 
-          <span className="font-mono text-xs uppercase tracking-wider text-red-500 font-medium">
+          <span className="font-mono text-xs uppercase tracking-wider text-danger font-medium">
             500 · System Error
           </span>
 

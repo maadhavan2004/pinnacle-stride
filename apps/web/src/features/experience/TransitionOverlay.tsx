@@ -10,7 +10,10 @@ export const TransitionOverlay: React.FC = () => {
   const coverRef = useRef<HTMLDivElement>(null);
   const pathRef = useRef<SVGPathElement>(null);
 
-  const theme = useMemo(() => getRuntimeTheme(), []);
+  const theme = useMemo(() => {
+    void transitionState;
+    return getRuntimeTheme();
+  }, [transitionState]);
 
   const geometry = useMemo(() => {
     if (!transitionState || typeof window === 'undefined') {
@@ -100,10 +103,10 @@ export const TransitionOverlay: React.FC = () => {
       <div
         ref={coverRef}
         className="absolute inset-0 will-change-[clip-path,opacity]"
-        style={{ backgroundColor: theme.colors.dark.bg }}
+        style={{ backgroundColor: theme.active.bg }}
       />
 
-      {/* Thick round-capped Cobalt stroke drawing from click point */}
+      {/* Thick round-capped accent stroke drawing from click point */}
       <svg
         width={geometry.w}
         height={geometry.h}
@@ -114,7 +117,7 @@ export const TransitionOverlay: React.FC = () => {
           ref={pathRef}
           d={geometry.d}
           fill="none"
-          stroke={theme.colors.dark.primary}
+          stroke={theme.active.primary}
           strokeWidth={6}
           strokeLinecap="round"
         />

@@ -334,7 +334,7 @@ export const ProcessFlythrough: React.FC<ProcessFlythroughProps> = ({ content })
                   : 'opacity-0 translate-y-6 pointer-events-none absolute inset-x-0'
               }`}
             >
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono bg-emerald-500/10 border border-emerald-500/25 text-success">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono bg-success/10 border border-success/25 text-success">
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 Flight Complete • Idea to Production
               </span>

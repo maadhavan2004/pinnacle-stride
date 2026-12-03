@@ -103,7 +103,7 @@ export default function ServicesPage() {
                     <ul className="space-y-2">
                       {service.whatWeBuild.map((item, i) => (
                         <li key={i} className="flex items-start gap-2 text-text-muted">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />
+                          <CheckCircle2 className="w-3.5 h-3.5 text-success shrink-0 mt-0.5" />
                           <span>{item}</span>
                         </li>
                       ))}

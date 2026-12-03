@@ -9,15 +9,23 @@ export const CookieBanner: React.FC = () => {
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
-    const consent = localStorage.getItem('ps_cookie_consent');
-    if (!consent) {
-      const timer = setTimeout(() => setIsVisible(true), 1200);
-      return () => clearTimeout(timer);
+    try {
+      const consent = window.localStorage.getItem('ps_cookie_consent');
+      if (!consent) {
+        const timer = setTimeout(() => setIsVisible(true), 1200);
+        return () => clearTimeout(timer);
+      }
+    } catch {
+      // Storage disabled in private browsing
     }
   }, []);
 
   const handleChoice = (choice: 'accepted' | 'rejected') => {
-    localStorage.setItem('ps_cookie_consent', choice);
+    try {
+      window.localStorage.setItem('ps_cookie_consent', choice);
+    } catch {
+      // Ignore storage errors
+    }
     setIsVisible(false);
   };
 

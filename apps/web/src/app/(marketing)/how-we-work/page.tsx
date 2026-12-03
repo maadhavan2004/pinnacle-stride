@@ -27,7 +27,7 @@ export default function HowWeWorkPage() {
 
   const principleToneClass = {
     primary: 'bg-primary/10 border-primary/25 text-primary',
-    emerald: 'bg-emerald-500/10 border-emerald-500/25 text-success',
+    emerald: 'bg-success/10 border-success/25 text-success',
     sky: 'bg-surface-hover border-border text-text',
   } as const;
 
