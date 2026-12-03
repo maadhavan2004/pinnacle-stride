@@ -46,6 +46,10 @@
     font-variant-numeric: tabular-nums;
   }
 
+  .text-scrim {
+    text-shadow: 0 1px 14px rgba(11, 12, 14, 0.9), 0 0 2px rgba(11, 12, 14, 0.8);
+  }
+
   .bg-grid-subtle {
     background-size: 40px 40px;
     background-image:

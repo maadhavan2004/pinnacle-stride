@@ -49,7 +49,7 @@ export const SectionHeading: React.FC<SectionHeadingProps> = ({
   return (
     <div
       className={cn(
-        'mb-10 sm:mb-14',
+        'mb-10 sm:mb-14 bg-bg/60 backdrop-blur-sm rounded-xl p-5 sm:p-6',
         align === 'center' ? 'mx-auto text-center max-w-2xl' : 'text-left max-w-2xl',
         className
       )}
