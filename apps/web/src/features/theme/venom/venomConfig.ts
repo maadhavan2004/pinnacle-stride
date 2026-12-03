@@ -92,8 +92,8 @@ export interface VenomConfig {
 }
 
 export const DEFAULT_VENOM_CONFIG: VenomConfig = {
-  desktopDurationMs: 2800,
-  mobileDurationMs: 2000,
+  desktopDurationMs: 3000,
+  mobileDurationMs: 2200,
   dprCap: 1.5,
   maxSegmentsDesktop: 2800,
   maxSegmentsMobile: 1700,
@@ -125,9 +125,9 @@ export const DEFAULT_VENOM_CONFIG: VenomConfig = {
   gridCellSizePx: 24,
   denseThreshold: 4,
   phases: {
-    startEnd: 0.15,
-    spreadEnd: 0.65,
-    fillEnd: 0.88,
+    startEnd: 0.14,
+    spreadEnd: 0.6,
+    fillEnd: 0.8,
     withdrawEnd: 1.0,
   },
   clipVertexBudget: 1500,

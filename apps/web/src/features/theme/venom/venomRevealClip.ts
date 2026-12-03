@@ -16,8 +16,8 @@ export function buildRootRevealClipPath(
   t: number,
   cfg: VenomConfig = DEFAULT_VENOM_CONFIG
 ): string {
-  const { fillEnd, startEnd } = cfg.phases;
-  if (t >= fillEnd - 0.01) {
+  const { fillEnd, spreadEnd, startEnd } = cfg.phases;
+  if (t >= fillEnd - 0.008) {
     return 'none';
   }
   if (t <= 0.025) {
@@ -32,8 +32,10 @@ export function buildRootRevealClipPath(
   const baseGrow = clamp((t - 0.015) / Math.max(0.02, startEnd), 0, 1);
   if (baseGrow > 0.02) {
     const diag = Math.hypot(sim.width, sim.height);
-    const floodRamp = clamp((t - 0.76) / Math.max(0.02, fillEnd - 0.76), 0, 1);
-    const floodMul = Math.pow(floodRamp, 1.35) * (diag / 42);
+    const floodStart = spreadEnd + (fillEnd - spreadEnd) * 0.44;
+    const floodRaw = clamp((t - floodStart) / Math.max(0.02, fillEnd - floodStart), 0, 1);
+    const floodRamp = floodRaw * floodRaw * (3 - 2 * floodRaw);
+    const floodMul = floodRamp * (diag / 34);
     const baseScale = Math.pow(baseGrow, 0.8) * 0.72 + floodMul * 0.78;
     for (let c = 0; c < 2; c++) {
       const pts = sim.baseSpikes[c]!;

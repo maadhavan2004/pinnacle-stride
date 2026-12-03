@@ -76,30 +76,40 @@ export function renderVenomRoots(
     return;
   }
 
-  ctx.globalAlpha = alpha;
+  const { fillEnd, startEnd, spreadEnd, withdrawEnd } = cfg.phases;
+
+  // Reverse-order symbiote withdrawal over [fillEnd .. withdrawEnd] with smooth easing
+  const isWithdrawing = progress > fillEnd;
+  const withdrawNorm = isWithdrawing
+    ? clamp((progress - fillEnd) / Math.max(0.01, withdrawEnd - fillEnd), 0, 1)
+    : 0;
+  const wEase = withdrawNorm * withdrawNorm * (3 - 2 * withdrawNorm);
+  const fadeOut = isWithdrawing
+    ? 1 - clamp((withdrawNorm - 0.84) / 0.16, 0, 1)
+    : 1;
+  const effectiveAlpha = alpha * fadeOut * fadeOut;
+  if (effectiveAlpha <= 0.005) {
+    ctx.restore();
+    return;
+  }
+
+  ctx.globalAlpha = effectiveAlpha;
   ctx.lineCap = 'butt';
   ctx.lineJoin = 'miter';
 
-  const { fillEnd, startEnd, spreadEnd, withdrawEnd } = cfg.phases;
-
-  // Fill thickening ramps across spreadEnd -> fillEnd so capillaries & strands cover 100% of gaps
-  const fillRamp =
+  // Fill thickening ramps across spreadEnd -> fillEnd, relaxing gently during withdraw so strands peel cleanly
+  const fillRampRaw =
     progress <= spreadEnd
       ? 0
       : progress <= fillEnd
       ? (progress - spreadEnd) / Math.max(0.01, fillEnd - spreadEnd)
       : 1;
+  const fillRamp = fillRampRaw * fillRampRaw * (3 - 2 * fillRampRaw);
+  const retractRelax = isWithdrawing ? 1 - wEase * 0.62 : 1;
   // Cohesive swelling across spreadEnd -> fillEnd so roots interlock into solid coverage without shard confetti
-  const swellFactor = 1 + fillRamp * 2.2 + Math.pow(fillRamp, 1.9) * 4.8;
+  const swellFactor = 1 + (fillRamp * 2.2 + Math.pow(fillRamp, 1.9) * 4.8) * retractRelax;
   const barbAtten = Math.max(0, 1 - 1.25 * fillRamp);
   const noiseAtten = Math.max(0.08, 1 - 0.92 * fillRamp);
-
-  // Reverse-order symbiote withdrawal over [fillEnd .. withdrawEnd]:
-  // latest/outer thin tips snap back first, thick origin trunks soak back last.
-  const isWithdrawing = progress > fillEnd;
-  const withdrawNorm = isWithdrawing
-    ? clamp((progress - fillEnd) / Math.max(0.01, withdrawEnd - fillEnd), 0, 1)
-    : 0;
 
   const basePath = new Path2D();
   const corePath = new Path2D();
@@ -108,16 +118,18 @@ export function renderVenomRoots(
   const veinPath = new Path2D();
   const filamentPath = new Path2D();
 
-  // 1. Irregular spiky corner base masses + late spiky flood surge (0.76 -> fillEnd) closing 100% of gaps cleanly
+  // 1. Irregular spiky corner base masses + eased flood surge closing 100% of gaps before fillEnd
   const diag = Math.hypot(sim.width, sim.height);
-  const floodRamp = clamp((progress - 0.75) / Math.max(0.02, fillEnd - 0.75), 0, 1);
+  const floodStart = spreadEnd + (fillEnd - spreadEnd) * 0.4;
+  const floodRaw = clamp((progress - floodStart) / Math.max(0.02, fillEnd - floodStart), 0, 1);
+  const floodEase = floodRaw * floodRaw * (3 - 2 * floodRaw);
   const floodMul = isWithdrawing
-    ? Math.max(0, 1 - Math.pow(withdrawNorm, 0.78) * 1.18) * (diag / 34)
-    : Math.pow(floodRamp, 1.35) * (diag / 34);
+    ? Math.max(0, 1 - Math.pow(wEase, 0.52) * 1.45) * (diag / 28)
+    : floodEase * (diag / 28);
 
   const baseGrow = clamp(progress / Math.max(0.02, startEnd), 0, 1);
   const baseScale = isWithdrawing
-    ? Math.max(0, 1 - Math.pow(withdrawNorm, 1.5)) * 1.35 + floodMul
+    ? Math.max(0, 1 - Math.pow(wEase, 1.45)) * 1.35 + floodMul
     : Math.pow(baseGrow, 0.75) * (1 + fillRamp * 0.9) + floodMul;
   appendSpikyBase(basePath, sim.baseSpikes[0], baseScale, sim.width, 0);
   appendSpikyBase(basePath, sim.baseSpikes[1], baseScale, 0, sim.height);
@@ -131,24 +143,19 @@ export function renderVenomRoots(
     const bTime = sim.birthTime[i]!;
     if (bTime > progress) continue;
 
-    // Reverse withdrawal threshold: higher birthTime + higher generation retract sooner
-    let activeSpan = clamp(
-      (progress - bTime) / Math.max(0.004, sim.endTime[i]! - bTime),
+    // During withdraw (fillEnd -> 1.0), slide a continuous per-generation playback cursor backward
+    // so every branch unzips smoothly from tip -> root with zero detached floating segments.
+    const cursorT = isWithdrawing
+      ? fillEnd * (1 - clamp(wEase * (1 + sim.generation[i]! * 0.085), 0, 1))
+      : progress;
+    if (bTime > cursorT) continue;
+
+    const activeSpan = clamp(
+      (cursorT - bTime) / Math.max(0.004, sim.endTime[i]! - bTime),
       0,
       1
     );
-    let widthRetractScale = 1;
-
-    if (isWithdrawing) {
-      const genBias = (sim.generation[i]! / Math.max(1, cfg.maxGeneration)) * 0.14;
-      const segRetractStart = clamp((1 - bTime) * 0.76 - genBias, 0, 0.84);
-      if (withdrawNorm >= segRetractStart + 0.16) continue;
-      if (withdrawNorm > segRetractStart) {
-        const localRet = (withdrawNorm - segRetractStart) / 0.16;
-        activeSpan *= 1 - localRet;
-        widthRetractScale = 1 - localRet * 0.75;
-      }
-    }
+    const widthRetractScale = isWithdrawing ? Math.max(0.25, 1 - wEase * 0.55) : 1;
 
     if (activeSpan <= 0.02) continue;
 
@@ -176,7 +183,7 @@ export function renderVenomRoots(
 
     const wa = sim.w0[i]! * localSwell * widthRetractScale;
     const isLeadingTip =
-      activeSpan < 0.99 || sim.isTip[i] === 1 || progress < sim.firstChildBirth[i]!;
+      activeSpan < 0.99 || sim.isTip[i] === 1 || cursorT < sim.firstChildBirth[i]!;
     const wbRaw = isLeadingTip ? 0.0 : sim.w1[i]! * localSwell * widthRetractScale;
 
     // Tiny backward root overlap eliminates miter/kink pinches on thick bends
@@ -382,7 +389,7 @@ export function renderVenomRoots(
 
   if (cfg.highlightStrength > 0.01) {
     ctx.save();
-    ctx.globalAlpha = alpha * cfg.highlightStrength;
+    ctx.globalAlpha = effectiveAlpha * cfg.highlightStrength;
     ctx.fillStyle = palette.specular;
     ctx.fill(specularPath, 'nonzero');
     ctx.fillStyle = palette.tipSheen;
