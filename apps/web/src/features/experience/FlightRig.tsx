@@ -11,8 +11,12 @@ export interface RouteFlightConfig {
   ambientDrift: boolean;
 }
 
-export function getRouteFlightConfig(pathname: string, isMobile: boolean): RouteFlightConfig {
-  const sx = isMobile ? 0.55 : 1;
+export function getRouteFlightConfig(
+  pathname: string,
+  aspect: number = 1.6
+): RouteFlightConfig {
+  // Preserve 1.0 lateral amplitude on all landscape/desktop screens; smoothly taper in narrow portrait
+  const sx = aspect >= 1.05 ? 1 : Math.max(0.62, aspect);
 
   return {
     waypoints: [

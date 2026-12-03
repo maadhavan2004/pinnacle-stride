@@ -17,10 +17,31 @@ export interface TransitionRequest {
   originY: number;
 }
 
+export interface ExperienceTelemetry {
+  viewportWidth: number;
+  viewportHeight: number;
+  dpr: number;
+  isMobile: boolean;
+  isMobileCondition: string;
+  reducedMotion: boolean;
+  webglSupported: boolean;
+  webglVersion: string;
+  fboPrecision: 'FloatType' | 'HalfFloatType' | 'Static' | 'Pending';
+  maxPointSize: number;
+  qualityTier: number;
+  particleCount: number;
+  starCount: number;
+  rollingFps: number;
+  contextLost: boolean;
+  paused: boolean;
+  fallbackReason: string | null;
+}
+
 interface ExperienceContextValue {
   progressRef: React.MutableRefObject<number>;
   pushImpulseRef: React.MutableRefObject<number>;
   shockwaveRef: React.MutableRefObject<ShockwaveState>;
+  telemetryRef: React.MutableRefObject<ExperienceTelemetry>;
   pathname: string;
   reducedMotion: boolean;
   webGLSupported: boolean;
@@ -47,6 +68,25 @@ export const ExperienceProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     ndcY: 0,
     startTime: 0,
   });
+  const telemetryRef = useRef<ExperienceTelemetry>({
+    viewportWidth: 0,
+    viewportHeight: 0,
+    dpr: 1,
+    isMobile: false,
+    isMobileCondition: 'window.innerWidth < 768',
+    reducedMotion: false,
+    webglSupported: true,
+    webglVersion: 'Detecting',
+    fboPrecision: 'Pending',
+    maxPointSize: 64,
+    qualityTier: 0,
+    particleCount: 0,
+    starCount: 880,
+    rollingFps: 60,
+    contextLost: false,
+    paused: false,
+    fallbackReason: null,
+  });
 
   const [reducedMotion, setReducedMotion] = useState<boolean>(false);
   const [webGLSupported, setWebGLSupported] = useState<boolean>(true);
@@ -60,11 +100,28 @@ export const ExperienceProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setReducedMotion(motionQuery.matches);
-    const onMotionChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
+    const syncMotion = (matches: boolean) => {
+      setReducedMotion(matches);
+      telemetryRef.current.reducedMotion = matches;
+      if (matches) {
+        telemetryRef.current.fallbackReason = 'prefers-reduced-motion: reduce';
+        console.info('ExperienceContext: OS prefers-reduced-motion is reduce; using reduced/static process fallback.');
+      } else if (telemetryRef.current.fallbackReason === 'prefers-reduced-motion: reduce') {
+        telemetryRef.current.fallbackReason = null;
+      }
+    };
+    syncMotion(motionQuery.matches);
+    const onMotionChange = (e: MediaQueryListEvent) => syncMotion(e.matches);
     motionQuery.addEventListener('change', onMotionChange);
 
-    const onResize = () => setIsMobile(window.innerWidth < 768);
+    const onResize = () => {
+      const mobile = window.innerWidth < 768;
+      setIsMobile(mobile);
+      telemetryRef.current.isMobile = mobile;
+      telemetryRef.current.viewportWidth = window.innerWidth;
+      telemetryRef.current.viewportHeight = window.innerHeight;
+      telemetryRef.current.dpr = window.devicePixelRatio || 1;
+    };
     onResize();
     window.addEventListener('resize', onResize);
 
@@ -74,9 +131,19 @@ export const ExperienceProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         testCanvas.getContext('webgl2') ||
         testCanvas.getContext('webgl') ||
         testCanvas.getContext('experimental-webgl');
-      if (!gl) setWebGLSupported(false);
+      if (!gl) {
+        setWebGLSupported(false);
+        telemetryRef.current.webglSupported = false;
+        telemetryRef.current.webglVersion = 'None';
+        telemetryRef.current.fallbackReason = 'webgl-unsupported';
+      } else {
+        telemetryRef.current.webglSupported = true;
+      }
     } catch {
       setWebGLSupported(false);
+      telemetryRef.current.webglSupported = false;
+      telemetryRef.current.webglVersion = 'Error';
+      telemetryRef.current.fallbackReason = 'webgl-init-error';
     }
 
     return () => {
@@ -176,6 +243,7 @@ export const ExperienceProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         progressRef,
         pushImpulseRef,
         shockwaveRef,
+        telemetryRef,
         pathname,
         reducedMotion,
         webGLSupported,

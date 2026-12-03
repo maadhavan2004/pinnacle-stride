@@ -7,24 +7,28 @@ import { getRuntimeTheme } from '../process-3d/theme';
 
 interface CosmicDustProps {
   curve: THREE.CatmullRomCurve3;
-  isMobile: boolean;
+  qualityTier?: number;
   showSpine: boolean;
   showAmbientRings?: boolean;
   reducedMotion?: boolean;
+  onStarCountChange?: (count: number) => void;
 }
+
+const MAX_STARS = 880;
 
 export const CosmicDust: React.FC<CosmicDustProps> = ({
   curve,
-  isMobile,
+  qualityTier = 0,
   showSpine,
   showAmbientRings = false,
   reducedMotion = false,
+  onStarCountChange,
 }) => {
   const pointsRef = useRef<THREE.Points>(null);
   const ringsGroupRef = useRef<THREE.Group>(null);
   const theme = useMemo(() => getRuntimeTheme(), []);
 
-  const count = isMobile ? 340 : 880;
+  const count = MAX_STARS;
 
   const {
     geometry,
@@ -70,7 +74,7 @@ export const CosmicDust: React.FC<CosmicDustProps> = ({
     geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 
     const mat = new THREE.PointsMaterial({
-      size: isMobile ? 0.095 : 0.08,
+      size: 0.08,
       vertexColors: true,
       transparent: true,
       opacity: 0.8,
@@ -78,7 +82,7 @@ export const CosmicDust: React.FC<CosmicDustProps> = ({
       depthWrite: false,
     });
 
-    const tubeGeo = new THREE.TubeGeometry(curve, isMobile ? 72 : 140, 0.008, 6, false);
+    const tubeGeo = new THREE.TubeGeometry(curve, 140, 0.008, 6, false);
     const tubeMat = new THREE.MeshBasicMaterial({
       color: theme.colors.dark.primary,
       transparent: true,
@@ -114,7 +118,13 @@ export const CosmicDust: React.FC<CosmicDustProps> = ({
       ringMaterial: rMat,
       ringAnchors: anchors,
     };
-  }, [curve, count, isMobile, theme]);
+  }, [curve, count, theme]);
+
+  useEffect(() => {
+    const activeStars = qualityTier >= 2 ? 480 : qualityTier === 1 ? 680 : MAX_STARS;
+    geometry.setDrawRange(0, activeStars);
+    onStarCountChange?.(activeStars);
+  }, [geometry, qualityTier, onStarCountChange]);
 
   useEffect(() => {
     return () => {

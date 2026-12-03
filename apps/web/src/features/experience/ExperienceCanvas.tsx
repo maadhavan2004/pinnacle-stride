@@ -1,14 +1,41 @@
 'use client';
 
-import React, { useMemo, useState, useEffect, useRef, Component, ErrorInfo, ReactNode } from 'react';
+import React, { useMemo, useState, useEffect, useRef, useCallback, Component, ErrorInfo, ReactNode } from 'react';
 import * as THREE from 'three';
-import { Canvas } from '@react-three/fiber';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { PerformanceMonitor } from '@react-three/drei';
-import { useExperience } from './ExperienceContext';
+import { useExperience, ExperienceTelemetry } from './ExperienceContext';
 import { getRouteFlightConfig, FlightRig } from './FlightRig';
 import { CosmicDust } from './CosmicDust';
 import { getRuntimeTheme } from '../process-3d/theme';
 import { ParticleLogoModel } from './particles/ParticleLogoModel';
+
+const TelemetrySampler: React.FC<{
+  telemetryRef: React.MutableRefObject<ExperienceTelemetry>;
+  qualityTier: number;
+  paused: boolean;
+}> = ({ telemetryRef, qualityTier, paused }) => {
+  const { gl, size } = useThree();
+  const emaFps = useRef(60);
+
+  useEffect(() => {
+    telemetryRef.current.webglVersion = gl.capabilities.isWebGL2 ? 'WebGL2' : 'WebGL1';
+    telemetryRef.current.dpr = gl.getPixelRatio();
+    telemetryRef.current.viewportWidth = size.width;
+    telemetryRef.current.viewportHeight = size.height;
+    telemetryRef.current.qualityTier = qualityTier;
+    telemetryRef.current.paused = paused;
+  }, [gl, size.width, size.height, qualityTier, paused, telemetryRef]);
+
+  useFrame((_state, delta) => {
+    if (paused || delta <= 0) return;
+    const instFps = Math.min(144, 1 / Math.max(delta, 0.005));
+    emaFps.current = emaFps.current * 0.92 + instFps * 0.08;
+    telemetryRef.current.rollingFps = Math.round(emaFps.current);
+  });
+
+  return null;
+};
 
 class CanvasErrorBoundary extends Component<
   { children: ReactNode; onError: () => void },
@@ -39,6 +66,7 @@ export const ExperienceCanvas: React.FC = () => {
     progressRef,
     pushImpulseRef,
     shockwaveRef,
+    telemetryRef,
     isMobile,
     reducedMotion,
     setActiveStation,
@@ -46,7 +74,14 @@ export const ExperienceCanvas: React.FC = () => {
     setWebGLSupported,
   } = useExperience();
 
-  const [downgradeTier, setDowngradeTier] = useState<number>(0);
+  const [downgradeTier, setDowngradeTier] = useState<number>(isMobile ? 1 : 0);
+  const [contextLost, setContextLost] = useState<boolean>(false);
+  const [isTabHidden, setIsTabHidden] = useState<boolean>(false);
+  const [aspect, setAspect] = useState<number>(() =>
+    typeof window !== 'undefined' && window.innerHeight > 0
+      ? window.innerWidth / window.innerHeight
+      : 1.6
+  );
   const [eventSource, setEventSource] = useState<HTMLElement | undefined>(undefined);
   const cleanupContextRef = useRef<(() => void) | null>(null);
 
@@ -55,16 +90,40 @@ export const ExperienceCanvas: React.FC = () => {
   useEffect(() => {
     if (typeof document !== 'undefined') {
       setEventSource(document.body);
+      const onVisibility = () => {
+        const hidden = document.visibilityState === 'hidden';
+        setIsTabHidden(hidden);
+        telemetryRef.current.paused = hidden;
+      };
+      document.addEventListener('visibilitychange', onVisibility);
+      const onResize = () => {
+        if (window.innerHeight > 0) {
+          setAspect(window.innerWidth / window.innerHeight);
+        }
+      };
+      window.addEventListener('resize', onResize, { passive: true });
+      return () => {
+        document.removeEventListener('visibilitychange', onVisibility);
+        window.removeEventListener('resize', onResize);
+        cleanupContextRef.current?.();
+      };
     }
 
     return () => {
       cleanupContextRef.current?.();
     };
-  }, []);
+  }, [telemetryRef]);
+
+  const handleStarCountChange = useCallback(
+    (c: number) => {
+      telemetryRef.current.starCount = c;
+    },
+    [telemetryRef]
+  );
 
   const routeConfig = useMemo(
-    () => getRouteFlightConfig(pathname, isMobile),
-    [pathname, isMobile]
+    () => getRouteFlightConfig(pathname, aspect),
+    [pathname, aspect]
   );
 
   const curve = useMemo(() => {
@@ -87,27 +146,50 @@ export const ExperienceCanvas: React.FC = () => {
     >
       <CanvasErrorBoundary onError={() => setWebGLSupported(false)}>
         <Canvas
-          dpr={[1, 2]}
+          dpr={[1, isMobile ? 1.75 : 2]}
+          frameloop={isTabHidden || contextLost ? 'never' : 'always'}
           eventSource={eventSource}
-          camera={{ position: [0, 0.4, 9], fov: isMobile ? 62 : 52, near: 0.1, far: 100 }}
+          camera={{ position: [0, 0.4, 9], fov: 52, near: 0.1, far: 100 }}
           gl={{
-            antialias: true,
+            antialias: !isMobile,
             powerPreference: 'high-performance',
             alpha: false,
           }}
           onCreated={({ gl }) => {
             const onLost = (e: Event) => {
               e.preventDefault();
+              setContextLost(true);
+              telemetryRef.current.contextLost = true;
+              telemetryRef.current.fallbackReason = 'webgl-context-lost';
+            };
+            const onRestored = () => {
+              setContextLost(false);
+              telemetryRef.current.contextLost = false;
+              telemetryRef.current.fallbackReason = reducedMotion ? 'prefers-reduced-motion: reduce' : null;
+            };
+            const onCreationError = () => {
               setWebGLSupported(false);
+              telemetryRef.current.webglSupported = false;
+              telemetryRef.current.fallbackReason = 'webgl-context-creation-error';
             };
             gl.domElement.addEventListener('webglcontextlost', onLost, false);
+            gl.domElement.addEventListener('webglcontextrestored', onRestored, false);
+            gl.domElement.addEventListener('webglcontextcreationerror', onCreationError, false);
             cleanupContextRef.current = () => {
               gl.domElement.removeEventListener('webglcontextlost', onLost, false);
+              gl.domElement.removeEventListener('webglcontextrestored', onRestored, false);
+              gl.domElement.removeEventListener('webglcontextcreationerror', onCreationError, false);
             };
           }}
         >
           <PerformanceMonitor
             onDecline={() => setDowngradeTier((t) => Math.min(2, t + 1))}
+            onIncline={() => setDowngradeTier((t) => Math.max(0, t - 1))}
+          />
+          <TelemetrySampler
+            telemetryRef={telemetryRef}
+            qualityTier={downgradeTier}
+            paused={isTabHidden || contextLost}
           />
 
           <color attach="background" args={[theme.webgl.background]} />
@@ -139,10 +221,11 @@ export const ExperienceCanvas: React.FC = () => {
 
           <CosmicDust
             curve={curve}
-            isMobile={isMobile}
+            qualityTier={downgradeTier}
             showSpine={false}
             showAmbientRings={true}
             reducedMotion={reducedMotion}
+            onStarCountChange={handleStarCountChange}
           />
 
           {/* Interactive Scroll-Disintegrating & Mouse-Sliceable Logo Particle Cloud across every public route */}
@@ -153,6 +236,7 @@ export const ExperienceCanvas: React.FC = () => {
             downgradeTier={downgradeTier}
             reducedMotion={reducedMotion}
             shockwaveRef={shockwaveRef}
+            telemetryRef={telemetryRef}
           />
         </Canvas>
       </CanvasErrorBoundary>

@@ -7,7 +7,7 @@ import { GPUComputationRenderer } from 'three/examples/jsm/misc/GPUComputationRe
 import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
 import { MeshSurfaceSampler } from 'three/examples/jsm/math/MeshSurfaceSampler.js';
 import { getRuntimeTheme } from '../../process-3d/theme';
-import { ShockwaveState } from '../ExperienceContext';
+import { ShockwaveState, ExperienceTelemetry } from '../ExperienceContext';
 
 /**
  * Closed vector silhouettes mirroring PinnacleStride's exact Logo.tsx mark:
@@ -156,6 +156,8 @@ const POINTS_VERTEX_SHADER = /* glsl */ `
   uniform sampler2D uPositionTex;
   uniform sampler2D uVelocityTex;
   uniform float uPointSize;
+  uniform float uPixelRatio;
+  uniform float uMaxPointSize;
   uniform float uStaticMode;
   attribute vec2 reference;
   varying float vEnergy;
@@ -175,7 +177,8 @@ const POINTS_VERTEX_SHADER = /* glsl */ `
     vEnergy = energy;
     vec4 mvPosition = modelViewMatrix * vec4(worldPos, 1.0);
     float sizeBoost = 1.0 + energy * 0.55;
-    gl_PointSize = clamp(uPointSize * sizeBoost * (8.5 / max(-mvPosition.z, 1.0)), 1.5, 6.8);
+    float rawSize = uPointSize * sizeBoost * (8.5 / max(-mvPosition.z, 1.0)) * uPixelRatio;
+    gl_PointSize = clamp(rawSize, 1.5 * uPixelRatio, min(uMaxPointSize, 6.8 * uPixelRatio));
     gl_Position = projectionMatrix * mvPosition;
   }
 `;
@@ -208,6 +211,7 @@ interface ParticleLogoModelProps {
   downgradeTier: number;
   reducedMotion: boolean;
   shockwaveRef: React.MutableRefObject<ShockwaveState>;
+  telemetryRef?: React.MutableRefObject<ExperienceTelemetry>;
 }
 
 export const ParticleLogoModel: React.FC<ParticleLogoModelProps> = ({
@@ -217,8 +221,9 @@ export const ParticleLogoModel: React.FC<ParticleLogoModelProps> = ({
   downgradeTier,
   reducedMotion,
   shockwaveRef,
+  telemetryRef,
 }) => {
-  const { gl, camera } = useThree();
+  const { gl, camera, size } = useThree();
   const pointsRef = useRef<THREE.Points>(null);
 
   const texSize = useMemo(() => {
@@ -294,21 +299,44 @@ export const ParticleLogoModel: React.FC<ParticleLogoModelProps> = ({
     const positions = new Float32Array(count * 3);
     const references = new Float32Array(count * 2);
 
-    for (let i = 0; i < count; i++) {
-      positions[i * 3] = sampledHomePositions[i * 4]!;
-      positions[i * 3 + 1] = sampledHomePositions[i * 4 + 1]!;
-      positions[i * 3 + 2] = sampledHomePositions[i * 4 + 2]!;
+    // Deterministic index permutation so adaptive drawRange trims particles uniformly across all SVG silhouettes
+    const indices = new Uint32Array(count);
+    for (let i = 0; i < count; i++) indices[i] = i;
+    let seed = 0x9e3779b9;
+    for (let i = count - 1; i > 0; i--) {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      const j = seed % (i + 1);
+      const tmp = indices[i]!;
+      indices[i] = indices[j]!;
+      indices[j] = tmp;
+    }
 
-      const x = (i % texSize) / texSize;
-      const y = Math.floor(i / texSize) / texSize;
-      references[i * 2] = x;
-      references[i * 2 + 1] = y;
+    for (let outIdx = 0; outIdx < count; outIdx++) {
+      const srcIdx = indices[outIdx]!;
+      positions[outIdx * 3] = sampledHomePositions[srcIdx * 4]!;
+      positions[outIdx * 3 + 1] = sampledHomePositions[srcIdx * 4 + 1]!;
+      positions[outIdx * 3 + 2] = sampledHomePositions[srcIdx * 4 + 2]!;
+
+      const x = (srcIdx % texSize) / texSize;
+      const y = Math.floor(srcIdx / texSize) / texSize;
+      references[outIdx * 2] = x;
+      references[outIdx * 2 + 1] = y;
     }
 
     geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     geo.setAttribute('reference', new THREE.BufferAttribute(references, 2));
     return geo;
   }, [count, texSize, sampledHomePositions]);
+
+  // Adaptive draw count driven by PerformanceMonitor qualityTier without tearing down FBOs
+  useEffect(() => {
+    const ratio = downgradeTier >= 2 ? 0.56 : downgradeTier === 1 ? 0.75 : 1.0;
+    const activeCount = Math.max(Math.floor(count * 0.56), Math.floor(count * ratio));
+    geometry.setDrawRange(0, activeCount);
+    if (telemetryRef) {
+      telemetryRef.current.particleCount = activeCount;
+    }
+  }, [geometry, count, downgradeTier, telemetryRef]);
 
   // Setup GPGPU Simulation with strict FBO completeness verification and FloatType -> HalfFloatType fallback.
   // Direct user interactions (mouse cut & scroll disintegrate) run even when OS reduced-motion disables idle auto-sway.
@@ -392,7 +420,7 @@ export const ParticleLogoModel: React.FC<ParticleLogoModelProps> = ({
           return null;
         }
 
-        return { gpuCompute, posVar, velVar, homeTex };
+        return { gpuCompute, posVar, velVar, homeTex, dataType };
       } catch {
         gpuCompute?.dispose();
         homeTex?.dispose();
@@ -405,18 +433,40 @@ export const ParticleLogoModel: React.FC<ParticleLogoModelProps> = ({
     const sim =
       (hasFloatFbo ? initSimulation(THREE.FloatType) : null) ??
       initSimulation(THREE.HalfFloatType);
+
+    if (telemetryRef) {
+      const rawGl = gl.getContext();
+      const range = rawGl.getParameter(rawGl.ALIASED_POINT_SIZE_RANGE) as Float32Array | number[] | null;
+      telemetryRef.current.maxPointSize = range?.[1] ? Math.round(range[1]) : 64;
+      telemetryRef.current.fboPrecision = sim
+        ? sim.dataType === THREE.FloatType
+          ? 'FloatType'
+          : 'HalfFloatType'
+        : 'Static';
+    }
+
     if (!sim) {
       console.warn('ParticleLogoModel: GPU FBO unavailable on this device, falling back to static points.');
+      if (telemetryRef && !telemetryRef.current.fallbackReason) {
+        telemetryRef.current.fallbackReason = 'gpu-fbo-unavailable';
+      }
     }
     return sim;
-  }, [texSize, count, gl, sampledHomePositions]);
+  }, [texSize, count, gl, sampledHomePositions, telemetryRef]);
 
   const shaderMaterial = useMemo(() => {
+    const rawGl = gl.getContext();
+    const range = rawGl.getParameter(rawGl.ALIASED_POINT_SIZE_RANGE) as Float32Array | number[] | null;
+    const maxPt = range?.[1] ? Number(range[1]) : 64.0;
+    const pixelRatio = Math.min(gl.getPixelRatio(), isMobile ? 1.75 : 2.0);
+
     return new THREE.ShaderMaterial({
       uniforms: {
         uPositionTex: { value: null },
         uVelocityTex: { value: null },
-        uPointSize: { value: isMobile ? 2.3 : 2.0 },
+        uPointSize: { value: 2.0 },
+        uPixelRatio: { value: pixelRatio },
+        uMaxPointSize: { value: maxPt },
         uStaticMode: { value: gpgpu ? 0.0 : 1.0 },
         uColorRest: { value: new THREE.Color('#B8C2D4') },
         uColorActive: { value: new THREE.Color(theme.colors.dark.primary) },
@@ -429,7 +479,7 @@ export const ParticleLogoModel: React.FC<ParticleLogoModelProps> = ({
       depthWrite: false,
       blending: THREE.NormalBlending,
     });
-  }, [gpgpu, isMobile, theme]);
+  }, [gpgpu, isMobile, theme, gl]);
 
   useEffect(() => {
     return () => {
@@ -442,11 +492,12 @@ export const ParticleLogoModel: React.FC<ParticleLogoModelProps> = ({
     };
   }, [geometry, shaderMaterial, gpgpu]);
 
-  // Direct window pointer + scroll / wheel tracking (works behind any DOM layer on every page)
+  // Direct window pointer + touch + scroll / wheel tracking (works behind any DOM layer on every page)
   const pointerState = useRef({
     ndcX: 0,
     ndcY: 0,
     down: false,
+    isTouch: false,
     lastMoveTime: -99999,
     initialized: false,
   });
@@ -468,27 +519,38 @@ export const ParticleLogoModel: React.FC<ParticleLogoModelProps> = ({
     if (typeof window === 'undefined') return;
     lastScrollYRef.current = window.scrollY;
 
-    const updatePointer = (clientX: number, clientY: number) => {
+    const updatePointer = (clientX: number, clientY: number, touch = false) => {
       const w = window.innerWidth || 1;
       const h = window.innerHeight || 1;
       pointerState.current.ndcX = (clientX / w) * 2 - 1;
       pointerState.current.ndcY = -(clientY / h) * 2 + 1;
       pointerState.current.lastMoveTime = performance.now();
+      if (touch) pointerState.current.isTouch = true;
     };
 
     const onPointerMove = (e: PointerEvent) => {
-      updatePointer(e.clientX, e.clientY);
+      updatePointer(e.clientX, e.clientY, e.pointerType === 'touch');
     };
     const onPointerDown = (e: PointerEvent) => {
       pointerState.current.down = true;
-      updatePointer(e.clientX, e.clientY);
+      updatePointer(e.clientX, e.clientY, e.pointerType === 'touch');
     };
     const onPointerUp = () => {
       pointerState.current.down = false;
     };
+    const onTouchStart = (e: TouchEvent) => {
+      const t = e.touches[0];
+      if (t) {
+        pointerState.current.down = true;
+        updatePointer(t.clientX, t.clientY, true);
+      }
+    };
     const onTouchMove = (e: TouchEvent) => {
       const t = e.touches[0];
-      if (t) updatePointer(t.clientX, t.clientY);
+      if (t) updatePointer(t.clientX, t.clientY, true);
+    };
+    const onTouchEnd = () => {
+      pointerState.current.down = false;
     };
 
     const triggerScrollPulse = (deltaY: number) => {
@@ -513,7 +575,11 @@ export const ParticleLogoModel: React.FC<ParticleLogoModelProps> = ({
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('pointerdown', onPointerDown, { passive: true });
     window.addEventListener('pointerup', onPointerUp, { passive: true });
+    window.addEventListener('pointercancel', onPointerUp, { passive: true });
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
     window.addEventListener('touchmove', onTouchMove, { passive: true });
+    window.addEventListener('touchend', onTouchEnd, { passive: true });
+    window.addEventListener('touchcancel', onTouchEnd, { passive: true });
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('wheel', onWheel, { passive: true });
 
@@ -521,7 +587,11 @@ export const ParticleLogoModel: React.FC<ParticleLogoModelProps> = ({
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerUp);
+      window.removeEventListener('touchstart', onTouchStart);
       window.removeEventListener('touchmove', onTouchMove);
+      window.removeEventListener('touchend', onTouchEnd);
+      window.removeEventListener('touchcancel', onTouchEnd);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('wheel', onWheel);
     };
@@ -560,13 +630,18 @@ export const ParticleLogoModel: React.FC<ParticleLogoModelProps> = ({
     );
     const hw = smoothedHeroWeight.current;
 
-    const heroX = isMobile ? 0 : 2.15;
-    const heroY = isMobile ? 1.15 : 0.08;
-    const heroZ = -8.35;
+    const aspect = size.height > 0 ? size.width / size.height : 1.6;
+    const isPortraitViewport = size.width < 1024 && aspect < 1.05;
+
+    // Desktop (>= 1024px) stays pixel-identical; portrait adjusts Z distance by aspect so full triangle stays centered without edge clipping
+    const portraitZ = -Math.max(9.6, Math.min(13.2, 5.1 / Math.max(aspect, 0.42)));
+    const heroX = isPortraitViewport ? 0 : 2.15;
+    const heroY = isPortraitViewport ? (aspect < 0.7 ? 0.95 : 0.72) : 0.08;
+    const heroZ = isPortraitViewport ? portraitZ : -8.35;
 
     const ambientX = 0;
-    const ambientY = isMobile ? 0.22 : 0.0;
-    const ambientZ = isMobile ? -10.6 : -9.8;
+    const ambientY = isPortraitViewport ? 0.2 : 0.0;
+    const ambientZ = isPortraitViewport ? portraitZ - 0.2 : -9.8;
 
     localOffset.set(
       THREE.MathUtils.lerp(ambientX, heroX, hw),
@@ -590,11 +665,18 @@ export const ParticleLogoModel: React.FC<ParticleLogoModelProps> = ({
     mesh.quaternion.copy(camera.quaternion).multiply(spinQuat);
     mesh.updateMatrixWorld();
 
-    // Adapt opacity: bold on / top hero, balanced ambient glow behind all inner & process cards
+    // Update DPR uniform dynamically if browser zoom or orientation changes
+    shaderMaterial.uniforms.uPixelRatio.value = Math.min(
+      gl.getPixelRatio(),
+      isMobile ? 1.75 : 2.0
+    );
+
+    // Keep desktop hero/ambient opacity unchanged; soften narrow portrait hero behind text while keeping energy highlights vivid
+    const heroOpacity = isPortraitViewport ? (isMobile ? 0.64 : 0.78) : 0.92;
     const ambientOpacity = gpgpu ? 0.44 : 0.28;
     shaderMaterial.uniforms.uOpacity.value = THREE.MathUtils.lerp(
       ambientOpacity,
-      0.92,
+      heroOpacity,
       hw
     );
 
@@ -652,6 +734,20 @@ export const ParticleLogoModel: React.FC<ParticleLogoModelProps> = ({
 
         prevLocalCursor.current.copy(localHit);
       }
+    } else if ((isMobile || pointerState.current.isTouch) && !reducedMotion && timeSinceMove > 2800) {
+      // Gentle idle ripple sweep on touch phones before user interaction so particle physics remain discoverable
+      const sweepX = Math.sin(t * 0.55) * 1.35;
+      const sweepY = Math.cos(t * 0.42) * 0.6;
+      const cursorPrevUniform = gpgpu.velVar.material.uniforms.uCursorPrev.value as THREE.Vector3;
+      const cursorUniform = gpgpu.velVar.material.uniforms.uCursor.value as THREE.Vector3;
+      cursorPrevUniform.copy(prevLocalCursor.current);
+      localHit.set(sweepX, sweepY, 0.15);
+      cursorUniform.copy(localHit);
+      gpgpu.velVar.material.uniforms.uCutActive.value = 1.0;
+      gpgpu.velVar.material.uniforms.uCursorSpeed.value = 0.45;
+      gpgpu.velVar.material.uniforms.uCutRadius.value = 0.56;
+      gpgpu.velVar.material.uniforms.uCutPush.value = 1.35;
+      prevLocalCursor.current.copy(localHit);
     } else {
       pointerState.current.initialized = false;
       gpgpu.velVar.material.uniforms.uCutActive.value = 0.0;
