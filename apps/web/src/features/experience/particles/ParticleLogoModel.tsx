@@ -231,7 +231,7 @@ export const ParticleLogoModel: React.FC<ParticleLogoModelProps> = ({
 
   const texSize = useMemo(() => {
     // Keep texSize stable per device class so PerformanceMonitor never tears down and rebuilds live GPU FBOs mid-flight
-    return isMobile ? 256 : 320; // 65,536 mobile / 102,400 desktop particles
+    return isMobile ? 192 : 320; // 36,864 mobile / 102,400 desktop particles
   }, [isMobile]);
 
   const count = texSize * texSize;
@@ -646,13 +646,13 @@ export const ParticleLogoModel: React.FC<ParticleLogoModelProps> = ({
     // Desktop (>= 1024px) stays pixel-identical; portrait adjusts Z distance by aspect so full triangle stays centered without edge clipping
     const portraitZ = -Math.max(9.6, Math.min(13.2, 5.1 / Math.max(aspect, 0.42)));
     const heroX = isPortraitViewport ? 0 : 2.15;
-    const heroY = isPortraitViewport ? (aspect < 0.7 ? 0.95 : 0.72) : 0.08;
+    const heroY = isPortraitViewport ? (aspect < 0.7 ? 2.35 : 1.85) : 0.08;
     const heroZ = isPortraitViewport ? portraitZ : -8.35;
 
     const routeAmbientX =
       pathname === '/projects' || pathname === '/about' ? -3.5 : 3.5;
     const ambientX = isPortraitViewport ? 0 : routeAmbientX;
-    const ambientY = isPortraitViewport ? 0.2 : 0.0;
+    const ambientY = isPortraitViewport ? 1.3 : 0.0;
     const ambientZ = isPortraitViewport ? portraitZ - 0.2 : -9.8;
 
     localOffset.set(
@@ -684,9 +684,14 @@ export const ParticleLogoModel: React.FC<ParticleLogoModelProps> = ({
       isMobile ? 1.75 : 2.0
     );
 
-    // Dim and blue-slate tint outside home hero while keeping home hero bright near 0.92
-    const heroOpacity = isPortraitViewport ? (isMobile ? 0.64 : 0.78) : 0.92;
+    // Dim and blue-slate tint outside home hero while keeping desktop home hero bright near 0.92;
+    // keep mobile logo subtle so hero typography stays sharp on small viewports
     const ambientOpacity = gpgpu ? 0.16 : 0.10;
+    const heroOpacity = isMobile
+      ? ambientOpacity
+      : isPortraitViewport
+        ? 0.78
+        : 0.92;
     shaderMaterial.uniforms.uHeroWeight.value = hw;
     shaderMaterial.uniforms.uOpacity.value = THREE.MathUtils.lerp(
       ambientOpacity,
@@ -710,8 +715,8 @@ export const ParticleLogoModel: React.FC<ParticleLogoModelProps> = ({
     gpgpu.velVar.material.uniforms.uDisintegrate.value = activeDisintegrate;
     gpgpu.velVar.material.uniforms.uScrollDir.value = scrollDirRef.current;
 
-    // Exact camera-facing raycast converted to model local coordinates for cursor slicing (home hero only)
-    const allowHeroSlicing = isHome && hw > 0.5;
+    // Exact camera-facing raycast converted to model local coordinates for cursor slicing (desktop home hero only)
+    const allowHeroSlicing = !isMobile && isHome && hw > 0.5;
     const timeSinceMove = performance.now() - pointerState.current.lastMoveTime;
     const pointerActive = timeSinceMove < 2400;
 
@@ -749,20 +754,6 @@ export const ParticleLogoModel: React.FC<ParticleLogoModelProps> = ({
 
         prevLocalCursor.current.copy(localHit);
       }
-    } else if (allowHeroSlicing && (isMobile || pointerState.current.isTouch) && !reducedMotion && timeSinceMove > 2800) {
-      // Gentle idle ripple sweep on touch phones before user interaction so particle physics remain discoverable
-      const sweepX = Math.sin(t * 0.55) * 1.35;
-      const sweepY = Math.cos(t * 0.42) * 0.6;
-      const cursorPrevUniform = gpgpu.velVar.material.uniforms.uCursorPrev.value as THREE.Vector3;
-      const cursorUniform = gpgpu.velVar.material.uniforms.uCursor.value as THREE.Vector3;
-      cursorPrevUniform.copy(prevLocalCursor.current);
-      localHit.set(sweepX, sweepY, 0.15);
-      cursorUniform.copy(localHit);
-      gpgpu.velVar.material.uniforms.uCutActive.value = 1.0;
-      gpgpu.velVar.material.uniforms.uCursorSpeed.value = 0.45;
-      gpgpu.velVar.material.uniforms.uCutRadius.value = 0.56;
-      gpgpu.velVar.material.uniforms.uCutPush.value = 1.35;
-      prevLocalCursor.current.copy(localHit);
     } else {
       pointerState.current.initialized = false;
       gpgpu.velVar.material.uniforms.uCutActive.value = 0.0;
