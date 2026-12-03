@@ -41,19 +41,20 @@ export const ProcessFlythrough: React.FC<ProcessFlythroughProps> = ({ content })
   const {
     progressRef,
     activeStation,
+    setActiveStation,
     reducedMotion,
-    webGLSupported,
   } = useExperience();
 
   const runwayRef = useRef<HTMLDivElement>(null);
   const progressBarRef = useRef<HTMLDivElement>(null);
   const scrollBoundsRef = useRef<{ start: number; end: number }>({ start: 0, end: 1 });
+  const lastStationRef = useRef(-1);
 
   // Only update React state on discrete threshold/station changes — never on every scroll tick
   const [zone, setZone] = useState<FlightZone>('intro');
 
   useEffect(() => {
-    if (reducedMotion || !webGLSupported || !runwayRef.current) return;
+    if (reducedMotion || !runwayRef.current) return;
 
     ScrollTrigger.config({ ignoreMobileResize: true });
 
@@ -77,6 +78,22 @@ export const ProcessFlythrough: React.FC<ProcessFlythroughProps> = ({ content })
         const nextZone: FlightZone =
           p < 0.055 ? 'intro' : p >= 0.94 ? 'finale' : 'stations';
         setZone((prev) => (prev === nextZone ? prev : nextZone));
+
+        if (STATION_CURVE_TS.length > 0) {
+          let nearestIdx = 0;
+          let minDist = Infinity;
+          for (let i = 0; i < STATION_CURVE_TS.length; i++) {
+            const d = Math.abs(p - (STATION_CURVE_TS[i] ?? 0));
+            if (d < minDist) {
+              minDist = d;
+              nearestIdx = i;
+            }
+          }
+          if (nearestIdx !== lastStationRef.current) {
+            lastStationRef.current = nearestIdx;
+            setActiveStation(nearestIdx);
+          }
+        }
       },
     });
 
@@ -85,7 +102,7 @@ export const ProcessFlythrough: React.FC<ProcessFlythroughProps> = ({ content })
     return () => {
       trigger.kill();
     };
-  }, [progressRef, reducedMotion, webGLSupported]);
+  }, [progressRef, reducedMotion, setActiveStation]);
 
   const scrollToProgress = useCallback((targetP: number) => {
     if (typeof window === 'undefined' || !runwayRef.current) return;
@@ -105,7 +122,7 @@ export const ProcessFlythrough: React.FC<ProcessFlythroughProps> = ({ content })
 
   // Keyboard navigation between stations
   useEffect(() => {
-    if (reducedMotion || !webGLSupported) return;
+    if (reducedMotion) return;
 
     const onKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
@@ -139,13 +156,10 @@ export const ProcessFlythrough: React.FC<ProcessFlythroughProps> = ({ content })
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeStation, content.stages.length, jumpToStation, progressRef, reducedMotion, scrollToProgress, webGLSupported]);
+  }, [activeStation, content.stages.length, jumpToStation, progressRef, reducedMotion, scrollToProgress]);
 
   if (reducedMotion) {
     return <StaticProcessFallback content={content} reason="reduced-motion" />;
-  }
-  if (!webGLSupported) {
-    return <StaticProcessFallback content={content} reason="no-webgl" />;
   }
 
   const showIntro = zone === 'intro';
@@ -159,11 +173,6 @@ export const ProcessFlythrough: React.FC<ProcessFlythroughProps> = ({ content })
       className="process-runway-shell relative w-full h-[500vh] h-[500svh]"
     >
       <div className="process-runway-sticky sticky top-14 h-[calc(100vh-3.5rem)] h-[calc(100svh-3.5rem)] w-full overflow-hidden">
-        {/* Subtle edge darkening over the persistent WebGL canvas for crisp DOM legibility */}
-        <div
-          className="absolute inset-0 pointer-events-none z-10 bg-[radial-gradient(circle_at_center,transparent_48%,rgba(11,12,14,0.34)_100%)]"
-          aria-hidden="true"
-        />
 
         {/* Semantic DOM Overlay Layer */}
         <div className="relative z-20 h-full max-w-[1140px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col justify-between pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:py-10 pointer-events-none">

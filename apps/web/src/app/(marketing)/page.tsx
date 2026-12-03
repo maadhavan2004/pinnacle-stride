@@ -30,7 +30,7 @@ export default function HomePage() {
         {/* 1. HERO SECTION (Interactive GPGPU Particle Logo in Persistent 3D Canvas) */}
         <section className="relative pt-14 sm:pt-24 lg:pt-28 pb-14 sm:pb-24 min-h-[78vh] min-h-[78svh] flex items-center">
           <Container>
-            <div className="max-w-2xl text-left flex flex-col items-start bg-bg/60 backdrop-blur-sm rounded-xl p-5 sm:p-7">
+            <div className="max-w-2xl text-left flex flex-col items-start">
               <div className="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5 px-3 py-1 rounded-xl sm:rounded-full text-xs font-mono font-medium bg-surface/90 border border-border text-text-muted mb-6 shadow-xs">
                 <span className="w-1.5 h-1.5 rounded-full bg-primary" />
                 <span>PinnacleStride Engineering</span>
@@ -38,12 +38,12 @@ export default function HomePage() {
                 <span className="text-text-subtle">Build Beyond. Stride Ahead.</span>
               </div>
 
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-text leading-[1.1] mb-6 text-scrim">
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-text leading-[1.1] mb-6">
                 Turning bold ideas into{' '}
                 <span className="text-primary">resilient software.</span>
               </h1>
 
-              <p className="text-[15px] sm:text-lg text-text-muted max-w-xl leading-relaxed mb-8 text-scrim">
+              <p className="text-[15px] sm:text-lg text-text-muted max-w-xl leading-relaxed mb-8">
                 A product-building technology startup that delivers custom web applications, grounded RAG architectures, and reproducible cloud infrastructure.
               </p>
 
