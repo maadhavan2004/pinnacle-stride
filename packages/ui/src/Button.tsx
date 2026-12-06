@@ -1,8 +1,8 @@
 import React from 'react';
-import { cn } from './utils';
 import { Loader2 } from 'lucide-react';
+import { cn } from './utils';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'outline' | 'link' | 'cosmic';
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'link';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -14,29 +14,21 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 }
 
 const baseStyles =
-  'inline-flex items-center justify-center font-medium transition-all duration-150 select-none touch-manipulation ' +
-  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-bg ' +
-  'disabled:opacity-40 disabled:cursor-not-allowed disabled:pointer-events-none active:scale-[0.985]';
+  'inline-flex items-center justify-center font-medium transition-colors duration-150 select-none touch-manipulation ' +
+  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg ' +
+  'disabled:opacity-40 disabled:cursor-not-allowed disabled:pointer-events-none';
 
 const variantClasses: Record<ButtonVariant, string> = {
-  primary:
-    'bg-text text-bg hover:bg-text/90 shadow-sm border border-transparent font-medium',
-  cosmic:
-    'bg-primary hover:bg-primary-hover text-primary-fg shadow-md border border-primary/40 font-medium',
-  secondary:
-    'bg-surface hover:bg-surface-hover text-text border border-border-control shadow-xs hover:border-primary/60',
-  outline:
-    'bg-transparent border border-border-control text-text hover:bg-surface-hover hover:border-primary/60',
-  ghost:
-    'bg-transparent hover:bg-surface-hover text-text-muted hover:text-text',
-  link:
-    'bg-transparent text-primary hover:underline underline-offset-4 p-0 h-auto min-h-0',
+  primary: 'bg-accent text-accent-fg hover:bg-accent-hover border border-transparent',
+  secondary: 'bg-surface text-text border border-border-control hover:bg-surface-hover',
+  ghost: 'bg-transparent text-text-muted hover:text-text hover:bg-surface-hover border border-transparent',
+  link: 'bg-transparent text-accent-ink hover:underline underline-offset-4 p-0 h-auto min-h-0 border border-transparent',
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
-  sm: 'text-xs min-h-[44px] lg:min-h-0 h-9 px-3.5 rounded-md gap-1.5',
-  md: 'text-sm min-h-[44px] lg:min-h-0 h-10 px-4 rounded-md gap-2',
-  lg: 'text-[15px] min-h-[44px] h-11 px-5 rounded-lg gap-2',
+  sm: 'text-caption min-h-[44px] sm:min-h-[36px] px-3.5 rounded-md gap-1.5',
+  md: 'text-caption min-h-[44px] sm:min-h-[40px] px-4 rounded-md gap-2',
+  lg: 'text-body min-h-[44px] sm:min-h-[44px] px-5 rounded-md gap-2',
 };
 
 export function buttonVariants({
@@ -48,7 +40,12 @@ export function buttonVariants({
   size?: ButtonSize;
   className?: string;
 } = {}) {
-  return cn(baseStyles, variantClasses[variant], sizeClasses[size], className);
+  return cn(
+    baseStyles,
+    variantClasses[variant],
+    variant === 'link' ? '' : sizeClasses[size],
+    className
+  );
 }
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
@@ -75,7 +72,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       >
         {isLoading ? (
           <>
-            <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+            <Loader2 className="w-4 h-4 animate-spin shrink-0" aria-hidden="true" />
             <span>{children}</span>
           </>
         ) : (

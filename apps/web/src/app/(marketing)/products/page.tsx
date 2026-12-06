@@ -126,7 +126,7 @@ export default function ProductsPage() {
             <div className="lg:col-span-5 flex flex-col gap-5 w-full">
               <div className="flex items-center justify-between lg:justify-end gap-3 p-3 rounded-xl bg-bg/60 border border-border">
                 <span className="text-xs text-text-muted font-medium">Product Status:</span>
-                <Badge variant="status-amber" size="md">
+                <Badge variant="warning" size="md">
                   In Development
                 </Badge>
               </div>
@@ -184,7 +184,7 @@ export default function ProductsPage() {
                 <div className="pt-2">
                   <Link
                     href="/contact"
-                    className={buttonVariants({ size: 'md', variant: 'cosmic', className: 'w-full' })}
+                    className={buttonVariants({ size: 'md', variant: 'primary', className: 'w-full' })}
                   >
                     Join Early Access & Testing
                     <ArrowRight className="w-3.5 h-3.5 ml-1.5" />

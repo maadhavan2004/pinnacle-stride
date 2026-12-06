@@ -2,8 +2,6 @@
 
 import React, { useState, useEffect } from 'react';
 import { Button } from './Button';
-import { cn } from './utils';
-import { ShieldCheck } from 'lucide-react';
 
 export const CookieBanner: React.FC = () => {
   const [isVisible, setIsVisible] = useState(false);
@@ -16,7 +14,7 @@ export const CookieBanner: React.FC = () => {
         return () => clearTimeout(timer);
       }
     } catch {
-      // Storage disabled in private browsing
+      // Storage disabled
     }
   }, []);
 
@@ -34,39 +32,25 @@ export const CookieBanner: React.FC = () => {
   return (
     <div
       role="region"
-      aria-label="Privacy Preferences"
-      className={cn(
-        'fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-4 left-4 sm:left-auto sm:right-5 sm:max-w-sm z-50 p-4 rounded-xl shadow-lg border border-border bg-surface text-text animate-panel-in'
-      )}
+      aria-label="Privacy preferences"
+      className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 left-4 sm:left-auto sm:right-6 sm:max-w-sm z-50 p-4 rounded-lg border border-border bg-surface text-text"
     >
-      <div className="flex items-start gap-2.5">
-        <ShieldCheck className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-        <div className="space-y-1 text-xs">
-          <p className="font-medium text-text text-sm">Privacy Preferences</p>
-          <p className="text-text-muted leading-relaxed text-xs">
-            We use strictly essential storage for session tokens and preferences. No third-party ad tracking.{' '}
-            <a href="/cookies" className="text-primary hover:underline">
-              Cookie Policy
-            </a>.
-          </p>
-        </div>
+      <div className="space-y-1">
+        <p className="font-medium text-text text-caption">Privacy preferences</p>
+        <p className="text-text-muted text-caption">
+          We use essential storage only for session and theme preferences. No third-party tracking.{' '}
+          <a href="/cookies" className="text-accent-ink hover:underline">
+            Cookie policy
+          </a>
+          .
+        </p>
       </div>
 
-      <div className="mt-3 flex items-center justify-end gap-2 pt-2 border-t border-border/50">
-        <Button
-          size="sm"
-          variant="ghost"
-          onClick={() => handleChoice('rejected')}
-          className="text-xs min-h-[44px] lg:min-h-0 lg:h-8 px-2.5"
-        >
-          Essential Only
+      <div className="mt-3 flex items-center justify-end gap-2 pt-3 border-t border-border-subtle">
+        <Button size="sm" variant="ghost" onClick={() => handleChoice('rejected')}>
+          Essential only
         </Button>
-        <Button
-          size="sm"
-          variant="secondary"
-          onClick={() => handleChoice('accepted')}
-          className="text-xs min-h-[44px] lg:min-h-0 lg:h-8 px-3"
-        >
+        <Button size="sm" variant="secondary" onClick={() => handleChoice('accepted')}>
           Accept
         </Button>
       </div>

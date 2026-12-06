@@ -321,7 +321,7 @@ export default function AdminInquiriesPage() {
             />
           </div>
 
-          <Button type="submit" size="md" variant="cosmic" isLoading={isSigningIn} className="w-full">
+          <Button type="submit" size="md" variant="primary" isLoading={isSigningIn} className="w-full">
             Sign In
           </Button>
         </form>
@@ -477,12 +477,12 @@ export default function AdminInquiriesPage() {
                     <Badge
                       variant={
                         iq.status === 'NEW'
-                          ? 'status-blue'
+                          ? 'info'
                           : iq.status === 'WON'
-                          ? 'status-green'
+                          ? 'success'
                           : iq.status === 'SPAM'
                           ? 'default'
-                          : 'status-amber'
+                          : 'warning'
                       }
                       size="sm"
                     >

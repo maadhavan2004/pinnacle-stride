@@ -80,7 +80,7 @@ export default function ServicesPage() {
                   <div className="pt-3 flex flex-wrap items-center gap-3">
                     <Link
                       href={`/contact?service=${service.serviceType}`}
-                      className={buttonVariants({ size: 'sm', variant: 'cosmic' })}
+                      className={buttonVariants({ size: 'sm', variant: 'primary' })}
                     >
                       Discuss Requirements
                       <ArrowRight className="w-3.5 h-3.5 ml-1" />

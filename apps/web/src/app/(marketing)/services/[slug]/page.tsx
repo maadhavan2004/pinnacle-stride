@@ -145,7 +145,7 @@ export default async function ServiceDetailPage({ params }: Props) {
             </div>
             <Link
               href={`/contact?service=${service.serviceType}`}
-              className={buttonVariants({ size: 'md', variant: 'cosmic' })}
+              className={buttonVariants({ size: 'md', variant: 'primary' })}
             >
               Discuss Requirements
               <ArrowRight className="w-3.5 h-3.5 ml-1.5" />

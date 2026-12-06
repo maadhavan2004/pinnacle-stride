@@ -179,7 +179,7 @@ export const Header: React.FC = () => {
           <div className="h-4 w-px bg-border mx-0.5" />
           <Link
             href="/contact"
-            className={buttonVariants({ size: 'sm', variant: 'cosmic' })}
+            className={buttonVariants({ size: 'sm', variant: 'primary' })}
           >
             Start a Project
           </Link>
@@ -246,7 +246,7 @@ export const Header: React.FC = () => {
             <ThemeToggle showLabel />
             <Link
               href="/contact"
-              className={buttonVariants({ size: 'md', variant: 'cosmic', className: 'w-full' })}
+              className={buttonVariants({ size: 'md', variant: 'primary', className: 'w-full' })}
             >
               Start a Project
             </Link>

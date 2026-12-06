@@ -102,7 +102,7 @@ export default function HowWeWorkPage() {
           <div className="mt-12 text-center">
             <Link
               href={cta.href}
-              className={buttonVariants({ size: 'lg', variant: 'cosmic' })}
+              className={buttonVariants({ size: 'lg', variant: 'primary' })}
             >
               {cta.label}
               <ArrowRight className="w-4 h-4 ml-1.5" />

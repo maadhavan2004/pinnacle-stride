@@ -38,7 +38,7 @@ export default function NotFound() {
               </Button>
             </Link>
             <Link href="/contact">
-              <Button size="sm" variant="outline">
+              <Button size="sm" variant="secondary">
                 <PhoneCall className="w-3.5 h-3.5 mr-1.5" />
                 Contact
               </Button>

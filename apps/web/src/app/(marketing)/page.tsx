@@ -49,7 +49,7 @@ export default function HomePage() {
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto">
                 <Link
                   href="/contact"
-                  className={buttonVariants({ size: 'lg', variant: 'cosmic' })}
+                  className={buttonVariants({ size: 'lg', variant: 'primary' })}
                 >
                   Start a Project
                   <ArrowRight className="w-4 h-4 ml-1.5" />
@@ -148,7 +148,7 @@ export default function HomePage() {
                     <span className="text-xs font-mono uppercase tracking-wider text-primary font-semibold">
                       Flagship In-Development Product
                     </span>
-                    <Badge variant="status-amber" size="sm">
+                    <Badge variant="warning" size="sm">
                       In Development
                     </Badge>
                   </div>
@@ -174,7 +174,7 @@ export default function HomePage() {
                   </div>
                   <Link
                     href="/products"
-                    className={buttonVariants({ size: 'sm', variant: 'cosmic', className: 'w-full' })}
+                    className={buttonVariants({ size: 'sm', variant: 'primary', className: 'w-full' })}
                   >
                     Explore Product Details
                     <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
@@ -313,7 +313,7 @@ export default function HomePage() {
               <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
                 <Link
                   href="/how-we-work"
-                  className={buttonVariants({ size: 'lg', variant: 'cosmic' })}
+                  className={buttonVariants({ size: 'lg', variant: 'primary' })}
                 >
                   <Compass className="w-4 h-4 mr-1.5" />
                   Launch 3D Process Fly-Through
@@ -340,7 +340,7 @@ export default function HomePage() {
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3 w-full sm:w-auto">
                 <Link
                   href="/contact"
-                  className={buttonVariants({ size: 'lg', variant: 'cosmic', className: 'w-full sm:w-auto' })}
+                  className={buttonVariants({ size: 'lg', variant: 'primary', className: 'w-full sm:w-auto' })}
                 >
                   Start a Project
                   <ArrowRight className="w-4 h-4 ml-1.5" />

@@ -129,7 +129,7 @@ export const StaticProcessFallback: React.FC<StaticProcessFallbackProps> = ({
         <div className="mt-12 text-center flex flex-wrap items-center justify-center gap-4">
           <Link
             href={cta.href}
-            className={buttonVariants({ variant: 'cosmic', size: 'md' })}
+            className={buttonVariants({ variant: 'primary', size: 'md' })}
           >
             {cta.label}
             <ArrowRight className="w-4 h-4 ml-1.5" />

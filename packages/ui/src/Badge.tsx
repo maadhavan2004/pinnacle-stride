@@ -1,16 +1,10 @@
 import React from 'react';
 import { cn } from './utils';
 
+export type BadgeVariant = 'default' | 'success' | 'warning' | 'danger' | 'info';
+
 export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
-  variant?:
-    | 'default'
-    | 'product'
-    | 'portfolio'
-    | 'client'
-    | 'cosmic'
-    | 'status-green'
-    | 'status-amber'
-    | 'status-blue';
+  variant?: BadgeVariant;
   size?: 'sm' | 'md';
   showDot?: boolean;
 }
@@ -18,39 +12,33 @@ export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
 export const Badge: React.FC<BadgeProps> = ({
   className,
   variant = 'default',
-  size = 'md',
-  showDot = true,
+  size = 'sm',
+  showDot = false,
   children,
   ...props
 }) => {
   const baseStyles =
-    'inline-flex items-center font-mono font-medium rounded-full select-none transition-colors border';
+    'inline-flex items-center font-sans font-medium rounded-full select-none border transition-colors duration-150';
 
-  const dotColors: Record<NonNullable<BadgeProps['variant']>, string> = {
+  const dotColors: Record<BadgeVariant, string> = {
     default: 'bg-text-subtle',
-    product: 'bg-primary',
-    portfolio: 'bg-success',
-    client: 'bg-primary',
-    cosmic: 'bg-primary',
-    'status-green': 'bg-success',
-    'status-amber': 'bg-warning',
-    'status-blue': 'bg-primary',
+    success: 'bg-success',
+    warning: 'bg-warning',
+    danger: 'bg-danger',
+    info: 'bg-accent',
   };
 
-  const variants: Record<NonNullable<BadgeProps['variant']>, string> = {
-    default: 'bg-surface-hover text-text-muted border-border',
-    product: 'bg-primary/10 text-primary border-primary/30',
-    portfolio: 'bg-success/10 text-success border-success/25',
-    client: 'bg-primary/10 text-primary border-primary/30',
-    cosmic: 'bg-primary/10 text-primary border-primary/30',
-    'status-green': 'bg-success/10 text-success border-success/25',
-    'status-amber': 'bg-warning/10 text-warning border-warning/25',
-    'status-blue': 'bg-primary/10 text-primary border-primary/30',
+  const variants: Record<BadgeVariant, string> = {
+    default: 'bg-bg-subtle text-text-muted border-border',
+    success: 'bg-success/10 text-success border-success/25',
+    warning: 'bg-warning/10 text-warning border-warning/25',
+    danger: 'bg-danger/10 text-danger border-danger/25',
+    info: 'bg-accent/10 text-accent-ink border-accent/25',
   };
 
   const sizes = {
-    sm: 'text-[11px] px-2.5 py-0.5 gap-1.5 leading-none',
-    md: 'text-xs px-3 py-1 gap-1.5 leading-none',
+    sm: 'text-caption px-2.5 py-0.5 gap-1.5',
+    md: 'text-caption px-3 py-1 gap-1.5',
   };
 
   return (

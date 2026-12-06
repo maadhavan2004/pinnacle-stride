@@ -440,7 +440,7 @@ export const ContactForm: React.FC = () => {
         <Button
           type="submit"
           size="md"
-          variant="cosmic"
+          variant="primary"
           isLoading={isSubmitting}
           className="w-full text-xs"
         >

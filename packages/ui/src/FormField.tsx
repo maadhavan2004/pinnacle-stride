@@ -1,4 +1,5 @@
 import React, { useId } from 'react';
+import { AlertCircle } from 'lucide-react';
 import { cn } from './utils';
 
 interface FieldWrapperProps {
@@ -31,24 +32,30 @@ export const FormField: React.FC<FieldWrapperProps> = ({
       {label && (
         <label
           htmlFor={id}
-          className="text-xs font-medium text-text-muted flex items-center gap-1 select-none"
+          className="text-caption font-medium text-text flex items-center gap-1 select-none"
         >
-          {label}
+          <span>{label}</span>
           {required && (
-            <span className="text-danger font-mono" aria-hidden="true">*</span>
+            <span className="text-danger" aria-hidden="true">
+              *
+            </span>
           )}
         </label>
       )}
       {children(id, describedBy)}
       {helperText && !error && (
-        <p id={helperId} className="text-[11px] text-text-subtle">
+        <p id={helperId} className="text-caption text-text-subtle">
           {helperText}
         </p>
       )}
       {error && (
-        <p id={errorId} role="alert" className="text-[11px] font-medium text-danger flex items-center gap-1">
-          <span className="w-1 h-1 rounded-full bg-danger shrink-0" />
-          {error}
+        <p
+          id={errorId}
+          role="alert"
+          className="text-caption font-medium text-danger flex items-center gap-1.5"
+        >
+          <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+          <span>{error}</span>
         </p>
       )}
     </div>
@@ -65,10 +72,10 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
       <input
         ref={ref}
         className={cn(
-          'w-full h-9 px-3 rounded-lg text-xs transition-colors',
+          'w-full min-h-[44px] h-11 px-3 rounded-md text-body transition-colors duration-150',
           'bg-surface text-text border border-border-control',
-          'placeholder:text-text-subtle/75',
-          'focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary',
+          'placeholder:text-text-subtle',
+          'focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent',
           error && 'border-danger focus:ring-danger focus:border-danger',
           className
         )}
@@ -89,10 +96,10 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
       <textarea
         ref={ref}
         className={cn(
-          'w-full p-3 rounded-lg text-xs transition-colors resize-y min-h-[100px]',
+          'w-full p-3 rounded-md text-body transition-colors duration-150 resize-y min-h-[120px]',
           'bg-surface text-text border border-border-control',
-          'placeholder:text-text-subtle/75',
-          'focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary',
+          'placeholder:text-text-subtle',
+          'focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent',
           error && 'border-danger focus:ring-danger focus:border-danger',
           className
         )}
@@ -113,9 +120,9 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
       <select
         ref={ref}
         className={cn(
-          'w-full h-9 px-3 rounded-lg text-xs transition-colors appearance-none cursor-pointer',
-          'bg-surface text-text border border-border',
-          'focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary',
+          'w-full min-h-[44px] h-11 px-3 rounded-md text-body transition-colors duration-150 appearance-none cursor-pointer',
+          'bg-surface text-text border border-border-control',
+          'focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent',
           error && 'border-danger focus:ring-danger focus:border-danger',
           className
         )}

@@ -64,10 +64,10 @@ export default async function CaseStudyPage({ params }: Props) {
             <Badge
               variant={
                 project.projectType === 'INTERNAL_PORTFOLIO'
-                  ? 'portfolio'
+                  ? 'success'
                   : project.projectType === 'INDEPENDENT_PRODUCT'
-                  ? 'product'
-                  : 'client'
+                  ? 'info'
+                  : 'default'
               }
               size="sm"
             >
@@ -249,7 +249,7 @@ export default async function CaseStudyPage({ params }: Props) {
                 </div>
                 <Link
                   href={`/contact?service=${project.category}`}
-                  className={buttonVariants({ size: 'sm', variant: 'cosmic' })}
+                  className={buttonVariants({ size: 'sm', variant: 'primary' })}
                 >
                   Discuss Scope
                   <ArrowRight className="w-3.5 h-3.5 ml-1" />
