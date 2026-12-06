@@ -6,3 +6,4 @@ export * from './products';
 export * from './team';
 export * from './legal';
 export * from './faqs';
+export * from './navigation';

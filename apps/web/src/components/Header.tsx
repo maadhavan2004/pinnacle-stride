@@ -1,260 +1,324 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Logo, buttonVariants, cn } from '@ps/ui';
+import { ChevronDown, Menu, X } from 'lucide-react';
+import { Container, Logo, buttonVariants, cn } from '@ps/ui';
+import { primaryNavItems, serviceNavItems } from '@ps/content';
 import { ThemeToggle } from '@/features/theme/ThemeToggle';
-import { ChevronDown, Menu, X, ArrowRight, Layers, Cpu, Sparkles, Globe, Cloud, Lock } from 'lucide-react';
-
-const serviceLinks = [
-  {
-    href: '/services/websites-business-solutions',
-    title: 'Websites & Solutions',
-    desc: 'High-conversion marketing engines & portals',
-    icon: Globe,
-  },
-  {
-    href: '/services/full-stack-development',
-    title: 'Full-Stack Applications',
-    desc: 'Type-safe modular web apps & operations backoffices',
-    icon: Layers,
-  },
-  {
-    href: '/services/ai-machine-learning',
-    title: 'AI & Machine Learning',
-    desc: 'Operational predictive models & inference pipelines',
-    icon: Cpu,
-  },
-  {
-    href: '/services/genai-agentic-ai',
-    title: 'Generative AI & Agentic AI',
-    desc: 'Grounded RAG assistants & autonomous agent workflows',
-    icon: Sparkles,
-  },
-  {
-    href: '/services/cloud-deployment-integrations',
-    title: 'Cloud & Infrastructure',
-    desc: 'Container topology, automatic TLS & telemetry',
-    icon: Cloud,
-  },
-];
 
 export const Header: React.FC = () => {
   const pathname = usePathname();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  const headerRef = useRef<HTMLElement>(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const servicesButtonRef = useRef<HTMLButtonElement>(null);
+  const mobileButtonRef = useRef<HTMLButtonElement>(null);
+  const mobileSheetRef = useRef<HTMLDivElement>(null);
+
+  // Close menus cleanly on navigation
   useEffect(() => {
-    setMobileMenuOpen(false);
     setServicesOpen(false);
+    setMobileMenuOpen(false);
   }, [pathname]);
 
+  // Outside click and Escape handling for desktop Services dropdown
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (
-        (e.altKey && e.key.toLowerCase() === 'a') ||
-        (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'a')
-      ) {
-        e.preventDefault();
-        window.location.href = '/admin';
+    if (!servicesOpen) return;
+
+    const handlePointerDown = (e: PointerEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setServicesOpen(false);
       }
     };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
 
-  const navLinks = [
-    { href: '/products', label: 'Products' },
-    { href: '/projects', label: 'Projects' },
-    { href: '/about', label: 'About' },
-    { href: '/how-we-work', label: 'Process' },
-  ];
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setServicesOpen(false);
+        servicesButtonRef.current?.focus();
+      }
+    };
+
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [servicesOpen]);
+
+  // Focus trap & Escape handling for full-width mobile sheet
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+
+    const sheet = mobileSheetRef.current;
+    const focusables = sheet
+      ? Array.from(
+          sheet.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          )
+        )
+      : [];
+    focusables[0]?.focus();
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setMobileMenuOpen(false);
+        mobileButtonRef.current?.focus();
+        return;
+      }
+
+      if (e.key === 'Tab' && focusables.length > 0) {
+        const container = headerRef.current;
+        const allFocusables = container
+          ? Array.from(
+              container.querySelectorAll<HTMLElement>(
+                'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+              )
+            ).filter((el) => el.offsetParent !== null)
+          : focusables;
+
+        if (allFocusables.length === 0) return;
+        const first = allFocusables[0]!;
+        const last = allFocusables[allFocusables.length - 1]!;
+
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [mobileMenuOpen]);
+
+  const handleServicesButtonKeyDown = useCallback(
+    (e: React.KeyboardEvent<HTMLButtonElement>) => {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setServicesOpen(true);
+        requestAnimationFrame(() => {
+          const firstLink = dropdownRef.current?.querySelector<HTMLAnchorElement>(
+            '#services-menu a[href]'
+          );
+          firstLink?.focus();
+        });
+      }
+    },
+    []
+  );
+
+  const isServicesActive = pathname.startsWith('/services');
 
   return (
-    <header className="sticky top-0 z-40 w-full pt-[env(safe-area-inset-top)] backdrop-blur-md bg-bg/90 border-b border-border transition-colors">
-      <div className="max-w-[1140px] mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
-        {/* Brand Logo */}
-        <Link href="/" aria-label="PinnacleStride Home" className="focus-visible:ring-1 rounded-md">
-          <Logo size="sm" />
-        </Link>
-
-        {/* Desktop Navigation */}
-        <nav className="hidden md:flex items-center gap-6" aria-label="Main Navigation">
-          {/* Services Dropdown */}
-          <div
-            className="relative"
-            onMouseEnter={() => setServicesOpen(true)}
-            onMouseLeave={() => setServicesOpen(false)}
+    <header
+      ref={headerRef}
+      className="sticky top-0 z-40 w-full bg-bg border-b border-border pt-[env(safe-area-inset-top)] transition-colors duration-150"
+    >
+      <Container>
+        <div className="h-16 flex items-center justify-between gap-4">
+          <Link
+            href="/"
+            aria-label="PinnacleStride home"
+            className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
           >
-            <button
-              type="button"
-              onClick={() => setServicesOpen(!servicesOpen)}
-              aria-expanded={servicesOpen}
-              className={cn(
-                'flex items-center gap-1 text-[13px] font-medium transition-colors py-2',
-                pathname.startsWith('/services')
-                  ? 'text-text font-semibold'
-                  : 'text-text-muted hover:text-text'
-              )}
-            >
-              Services
-              <ChevronDown
-                className={cn('w-3 h-3 transition-transform duration-150 opacity-60', servicesOpen && 'rotate-180')}
-                aria-hidden="true"
-              />
-            </button>
+            <Logo size="sm" />
+          </Link>
 
-            {servicesOpen && (
-              <div className="absolute top-full left-0 w-72 p-2 bg-surface rounded-xl border border-border shadow-lg animate-panel-in">
-                <div className="text-[11px] font-mono uppercase tracking-wider text-text-subtle px-2.5 py-1 mb-1">
-                  Capabilities
-                </div>
-                <div className="space-y-0.5">
-                  {serviceLinks.map((item) => {
-                    const Icon = item.icon;
-                    return (
-                      <Link
-                        key={item.href}
-                        href={item.href}
-                        className="flex items-start gap-2.5 p-2 rounded-lg hover:bg-surface-hover transition-colors group"
-                      >
-                        <div className="p-1 rounded bg-surface-hover text-text-muted group-hover:text-primary shrink-0 mt-0.5">
-                          <Icon className="w-3.5 h-3.5" />
-                        </div>
-                        <div>
-                          <div className="text-[13px] font-medium text-text group-hover:text-primary transition-colors">
-                            {item.title}
-                          </div>
-                          <div className="text-[11px] text-text-subtle line-clamp-1">
-                            {item.desc}
-                          </div>
-                        </div>
-                      </Link>
-                    );
-                  })}
-                </div>
-                <div className="mt-1 pt-1.5 border-t border-border/60 px-2">
-                  <Link
-                    href="/services"
-                    className="text-xs font-medium text-text-muted hover:text-text flex items-center justify-between py-1"
-                  >
-                    <span>View all services overview</span>
-                    <ArrowRight className="w-3 h-3" />
-                  </Link>
-                </div>
-              </div>
-            )}
-          </div>
-
-          {navLinks.map((link) => {
-            const isActive = pathname === link.href;
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                aria-current={isActive ? 'page' : undefined}
+          <nav className="hidden md:flex items-center gap-6" aria-label="Primary navigation">
+            <div ref={dropdownRef} className="relative">
+              <button
+                ref={servicesButtonRef}
+                type="button"
+                aria-expanded={servicesOpen}
+                aria-controls="services-menu"
+                onClick={() => setServicesOpen((open) => !open)}
+                onKeyDown={handleServicesButtonKeyDown}
                 className={cn(
-                  'text-[13px] font-medium transition-colors py-2',
-                  isActive ? 'text-text font-semibold' : 'text-text-muted hover:text-text'
+                  'inline-flex items-center gap-1 min-h-[44px] px-1 text-caption transition-colors duration-150 rounded-md',
+                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg',
+                  isServicesActive ? 'text-text' : 'text-text-muted hover:text-text'
                 )}
               >
-                {link.label}
-              </Link>
-            );
-          })}
-        </nav>
+                <span>Services</span>
+                <ChevronDown
+                  className={cn(
+                    'w-3.5 h-3.5 transition-transform duration-150',
+                    servicesOpen && 'rotate-180'
+                  )}
+                  aria-hidden="true"
+                />
+              </button>
 
-        {/* Right Actions */}
-        <div className="hidden md:flex items-center gap-2">
-          <ThemeToggle />
-          <Link
-            href="/admin"
-            title="Employee & Admin Portal (Alt+A)"
-            aria-label="Staff and Admin Portal"
-            className="min-w-[44px] min-h-[44px] p-2 rounded-md hover:bg-surface-hover text-text-subtle hover:text-text border border-border transition-colors flex items-center justify-center"
-          >
-            <Lock className="w-3.5 h-3.5" />
-          </Link>
-          <div className="h-4 w-px bg-border mx-0.5" />
-          <Link
-            href="/contact"
-            className={buttonVariants({ size: 'sm', variant: 'primary' })}
-          >
-            Start a Project
-          </Link>
-        </div>
-
-        {/* Mobile Hamburger Button */}
-        <div className="flex md:hidden items-center gap-2">
-          <Link
-            href="/admin"
-            title="Staff Access"
-            aria-label="Staff Portal"
-            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-md text-text-subtle hover:text-text hover:bg-surface-hover border border-border touch-manipulation"
-          >
-            <Lock className="w-4 h-4" />
-          </Link>
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            aria-label={mobileMenuOpen ? 'Close Menu' : 'Open Menu'}
-            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-md text-text-muted hover:text-text hover:bg-surface-hover border border-border touch-manipulation"
-          >
-            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
-        </div>
-      </div>
-
-      {/* Mobile Drawer Menu */}
-      {mobileMenuOpen && (
-        <div className="md:hidden border-b border-border bg-surface px-6 py-5 space-y-4 animate-panel-in">
-          <nav className="flex flex-col gap-1">
-            <div className="text-xs font-mono uppercase tracking-wider text-text-subtle pb-1">
-              Navigation
-            </div>
-            <Link
-              href="/services"
-              className="min-h-[44px] flex items-center text-sm font-medium text-text hover:text-primary"
-            >
-              Services Overview
-            </Link>
-            <div className="pl-3 flex flex-col gap-0.5 border-l border-border my-1">
-              {serviceLinks.map((s) => (
-                <Link
-                  key={s.href}
-                  href={s.href}
-                  className="min-h-[44px] flex items-center text-sm text-text-muted hover:text-text"
+              {servicesOpen && (
+                <div
+                  id="services-menu"
+                  className="absolute left-0 top-full mt-2 w-80 rounded-lg border border-border bg-surface p-2 z-50"
                 >
-                  {s.title}
+                  <div className="space-y-0.5">
+                    {serviceNavItems.map((item) => {
+                      const active = pathname === item.href;
+                      return (
+                        <Link
+                          key={item.href}
+                          href={item.href}
+                          aria-current={active ? 'page' : undefined}
+                          onClick={() => setServicesOpen(false)}
+                          className={cn(
+                            'block rounded-md px-3 py-2.5 transition-colors duration-150',
+                            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent',
+                            active ? 'bg-surface-hover text-text' : 'hover:bg-surface-hover'
+                          )}
+                        >
+                          <p className="text-caption text-text">{item.label}</p>
+                          <p className="text-caption text-text-muted font-normal line-clamp-1">
+                            {item.description}
+                          </p>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                  <div className="mt-2 pt-2 border-t border-border-subtle">
+                    <Link
+                      href="/services"
+                      aria-current={pathname === '/services' ? 'page' : undefined}
+                      onClick={() => setServicesOpen(false)}
+                      className="block px-3 py-2 rounded-md text-caption text-accent-ink hover:bg-surface-hover transition-colors duration-150"
+                    >
+                      View all services
+                    </Link>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {primaryNavItems.map((item) => {
+              const active =
+                pathname === item.href || pathname.startsWith(`${item.href}/`);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? 'page' : undefined}
+                  className={cn(
+                    'inline-flex items-center min-h-[44px] px-1 text-caption transition-colors duration-150 rounded-md',
+                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg',
+                    active ? 'text-text' : 'text-text-muted hover:text-text'
+                  )}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+
+          <div className="flex items-center gap-3">
+            <div className="hidden md:flex items-center gap-3">
+              <ThemeToggle />
+              <Link
+                href="/contact"
+                className={buttonVariants({ variant: 'primary', size: 'sm' })}
+              >
+                Start a project
+              </Link>
+            </div>
+
+            <button
+              ref={mobileButtonRef}
+              type="button"
+              onClick={() => setMobileMenuOpen((open) => !open)}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-nav-sheet"
+              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              className="md:hidden min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-md border border-border-control bg-surface text-text hover:bg-surface-hover transition-colors duration-150"
+            >
+              {mobileMenuOpen ? (
+                <X className="w-5 h-5" aria-hidden="true" />
+              ) : (
+                <Menu className="w-5 h-5" aria-hidden="true" />
+              )}
+            </button>
+          </div>
+        </div>
+      </Container>
+
+      {mobileMenuOpen && (
+        <div
+          id="mobile-nav-sheet"
+          ref={mobileSheetRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Mobile navigation"
+          className="md:hidden fixed inset-x-0 top-16 bottom-0 z-50 bg-bg border-t border-border overflow-y-auto px-4 py-6"
+        >
+          <div className="space-y-6">
+            <div className="space-y-1">
+              <Link
+                href="/services"
+                aria-current={pathname === '/services' ? 'page' : undefined}
+                className="flex items-center min-h-[48px] px-3 rounded-md text-body font-medium text-text hover:bg-surface-hover border-b border-border-subtle"
+              >
+                Services overview
+              </Link>
+              {serviceNavItems.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={pathname === item.href ? 'page' : undefined}
+                  className={cn(
+                    'flex items-center min-h-[48px] px-3 rounded-md text-body transition-colors duration-150',
+                    pathname === item.href
+                      ? 'text-text font-medium bg-surface-hover'
+                      : 'text-text-muted hover:text-text hover:bg-surface-hover'
+                  )}
+                >
+                  {item.label}
                 </Link>
               ))}
             </div>
 
-            {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="min-h-[44px] flex items-center text-sm font-medium text-text hover:text-primary"
-              >
-                {link.label}
-              </Link>
-            ))}
-          </nav>
+            <div className="space-y-1 pt-2 border-t border-border">
+              {primaryNavItems.map((item) => {
+                const active =
+                  pathname === item.href || pathname.startsWith(`${item.href}/`);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={active ? 'page' : undefined}
+                    className={cn(
+                      'flex items-center min-h-[48px] px-3 rounded-md text-body transition-colors duration-150',
+                      active
+                        ? 'text-text font-medium bg-surface-hover'
+                        : 'text-text-muted hover:text-text hover:bg-surface-hover'
+                    )}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </div>
 
-          <div className="pt-3 border-t border-border flex flex-col gap-2.5">
-            <ThemeToggle showLabel />
-            <Link
-              href="/contact"
-              className={buttonVariants({ size: 'md', variant: 'primary', className: 'w-full' })}
-            >
-              Start a Project
-            </Link>
-            <div className="flex items-center justify-between text-xs text-text-subtle pt-1 font-mono">
-              <span>hello@pinnaclestride.com</span>
-              <Link href="/admin" className="hover:text-text flex items-center gap-1">
-                <Lock className="w-3 h-3" />
-                <span>Staff Portal</span>
+            <div className="pt-4 border-t border-border space-y-3">
+              <ThemeToggle showLabel />
+              <Link
+                href="/contact"
+                className={buttonVariants({
+                  variant: 'primary',
+                  size: 'md',
+                  className: 'w-full',
+                })}
+              >
+                Start a project
               </Link>
             </div>
           </div>
