@@ -14,7 +14,7 @@ export type ThemeMode = 'dark' | 'light';
 
 export const THEME_STORAGE_KEY = 'ps-theme';
 export const THEME_COLORS: Record<ThemeMode, string> = {
-  dark: '#0B0C0E',
+  dark: '#0A0B0D',
   light: '#FFFFFF',
 };
 

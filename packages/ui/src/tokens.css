@@ -2,132 +2,135 @@
 :root.dark {
   color-scheme: dark;
 
-  /* Dark Theme: Flat Graphite & Cobalt Design System */
-  --bg: #0B0C0E;
-  --bg-rgb: 11 12 14;
-  --bg-subtle: #121418;
-  --bg-subtle-rgb: 18 20 24;
-  --surface: #121418;
-  --surface-rgb: 18 20 24;
-  --surface-hover: #1A1D24;
-  --surface-hover-rgb: 26 29 36;
-  --text: #EDEEF0;
-  --text-rgb: 237 238 240;
-  --text-muted: #B4BBC8;
-  --text-muted-rgb: 180 187 200;
-  --text-subtle: #8A93A1;
-  --text-subtle-rgb: 138 147 161;
-  --primary: #4C7DFF;
-  --primary-rgb: 76 125 255;
-  --primary-hover: #6490FF;
-  --primary-hover-rgb: 100 144 255;
-  --primary-fg: #FFFFFF;
-  --primary-fg-rgb: 255 255 255;
-  --accent: #4C7DFF;
-  --accent-rgb: 76 125 255;
-  --accent-hover: #6490FF;
-  --accent-hover-rgb: 100 144 255;
-  --border: #23272E;
-  --border-rgb: 35 39 46;
-  --border-subtle: #191C22;
-  --border-subtle-rgb: 25 28 34;
-  --border-control: #23272E;
-  --border-control-rgb: 35 39 46;
+  /* Dark Theme (Default): Summit Blue & Flat Graphite */
+  --bg: #0A0B0D;
+  --bg-rgb: 10 11 13;
+  --bg-subtle: #0F1114;
+  --bg-subtle-rgb: 15 17 20;
+  --surface: #111317;
+  --surface-rgb: 17 19 23;
+  --surface-hover: #171A20;
+  --surface-hover-rgb: 23 26 32;
+  --border: #1F232A;
+  --border-rgb: 31 35 42;
+  --border-subtle: #171A1F;
+  --border-subtle-rgb: 23 26 31;
+  --border-control: #5B6472;
+  --border-control-rgb: 91 100 114;
 
-  --success: #10B981;
-  --success-rgb: 16 185 129;
-  --warning: #F59E0B;
-  --warning-rgb: 245 158 11;
-  --danger: #EF4444;
-  --danger-rgb: 239 68 68;
+  --text: #ECEEF1;
+  --text-rgb: 236 238 241;
+  --text-muted: #A3ABB8;
+  --text-muted-rgb: 163 171 184;
+  --text-subtle: #8791A0;
+  --text-subtle-rgb: 135 145 160;
+
+  --accent: #3A67EE;
+  --accent-rgb: 58 103 238;
+  --accent-hover: #4B76F5;
+  --accent-hover-rgb: 75 118 245;
+  --accent-fg: #FFFFFF;
+  --accent-fg-rgb: 255 255 255;
+  --accent-ink: #7AA2FF;
+  --accent-ink-rgb: 122 162 255;
+
+  --success: #34D399;
+  --success-rgb: 52 211 153;
+  --warning: #FBBF24;
+  --warning-rgb: 251 191 36;
+  --danger: #F87171;
+  --danger-rgb: 248 113 113;
 
   --font-sans: var(--font-inter), 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
+  /* 8px base spacing / flat radii */
   --radius-xs: 4px;
   --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 18px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
   --radius-full: 9999px;
 
-  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.45);
-  --shadow-md: 0 6px 20px -4px rgba(0, 0, 0, 0.6);
-  --shadow-lg: 0 16px 36px -6px rgba(0, 0, 0, 0.75);
+  /* Responsive Typography Scale (mobile < 768px) */
+  --fs-display: 40px;
+  --fs-h2: 30px;
+  --fs-h3: 20px;
+  --fs-body-lg: 17px;
+  --fs-body: 15px;
+  --fs-caption: 13px;
+}
 
-  --card-border: 1px solid var(--border);
-  --glass-bg: rgba(18, 20, 24, 0.88);
-  --glass-border: rgba(35, 39, 46, 0.95);
+@media (min-width: 768px) {
+  :root,
+  :root.dark,
+  :root.light {
+    --fs-display: 64px;
+    --fs-h2: 40px;
+    --fs-h3: 22px;
+    --fs-body-lg: 19px;
+    --fs-body: 16px;
+    --fs-caption: 14px;
+  }
 }
 
 :root.light {
   color-scheme: light;
 
-  /* Light Theme: White, Obsidian Black & Venom Red */
+  /* Light Theme: Summit Blue & Crisp White */
   --bg: #FFFFFF;
   --bg-rgb: 255 255 255;
-  --bg-subtle: #F5F5F6;
-  --bg-subtle-rgb: 245 245 246;
+  --bg-subtle: #F6F7F9;
+  --bg-subtle-rgb: 246 247 249;
   --surface: #FFFFFF;
   --surface-rgb: 255 255 255;
-  --surface-hover: #F0F0F2;
-  --surface-hover-rgb: 240 240 242;
-  --text: #0A0A0B;
-  --text-rgb: 10 10 11;
-  --text-muted: #3F3F46;
-  --text-muted-rgb: 63 63 70;
-  --text-subtle: #5C5C66;
-  --text-subtle-rgb: 92 92 102;
-  --primary: #D7191F;
-  --primary-rgb: 215 25 31;
-  --primary-hover: #B80F14;
-  --primary-hover-rgb: 184 15 20;
-  --primary-fg: #FFFFFF;
-  --primary-fg-rgb: 255 255 255;
-  --accent: #D7191F;
-  --accent-rgb: 215 25 31;
-  --accent-hover: #B80F14;
-  --accent-hover-rgb: 184 15 20;
-  --border: #E4E4E7;
-  --border-rgb: 228 228 231;
-  --border-subtle: #EEEEF0;
-  --border-subtle-rgb: 238 238 240;
-  --border-control: #85858F;
-  --border-control-rgb: 133 133 143;
+  --surface-hover: #F0F2F5;
+  --surface-hover-rgb: 240 242 245;
+  --border: #E3E6EB;
+  --border-rgb: 227 230 235;
+  --border-subtle: #EDEFF3;
+  --border-subtle-rgb: 237 239 243;
+  --border-control: #7D8594;
+  --border-control-rgb: 125 133 148;
+
+  --text: #0B0D12;
+  --text-rgb: 11 13 18;
+  --text-muted: #3D4553;
+  --text-muted-rgb: 61 69 83;
+  --text-subtle: #5B6472;
+  --text-subtle-rgb: 91 100 114;
+
+  --accent: #2554D6;
+  --accent-rgb: 37 84 214;
+  --accent-hover: #1E47B8;
+  --accent-hover-rgb: 30 71 184;
+  --accent-fg: #FFFFFF;
+  --accent-fg-rgb: 255 255 255;
+  --accent-ink: #2554D6;
+  --accent-ink-rgb: 37 84 214;
 
   --success: #047857;
   --success-rgb: 4 120 87;
   --warning: #B45309;
   --warning-rgb: 180 83 9;
-  --danger: #991B1B;
-  --danger-rgb: 153 27 27;
-
-  --shadow-sm: 0 1px 2px 0 rgba(10, 10, 11, 0.06);
-  --shadow-md: 0 6px 20px -4px rgba(10, 10, 11, 0.1), 0 2px 6px -2px rgba(10, 10, 11, 0.05);
-  --shadow-lg: 0 16px 36px -6px rgba(10, 10, 11, 0.14), 0 4px 12px -4px rgba(10, 10, 11, 0.06);
-
-  --card-border: 1px solid var(--border);
-  --glass-bg: rgba(255, 255, 255, 0.88);
-  --glass-border: rgba(228, 228, 231, 0.95);
+  --danger: #B91C1C;
+  --danger-rgb: 185 28 28;
 }
 
 body {
   background-color: var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
-  font-size: 15px;
-  line-height: 1.6;
-  letter-spacing: -0.011em;
+  font-size: var(--fs-body);
+  line-height: 1.65;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Crisp hairline borders and accessible focus rings */
 * {
   border-color: var(--border);
 }
 
 :focus-visible {
-  outline: 2px solid var(--primary);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }

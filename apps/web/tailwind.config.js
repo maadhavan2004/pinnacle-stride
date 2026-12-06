@@ -30,14 +30,17 @@ module.exports = {
           muted: 'rgb(var(--text-muted-rgb) / <alpha-value>)',
           subtle: 'rgb(var(--text-subtle-rgb) / <alpha-value>)',
         },
+        // Temporary alias during incremental commit migration; removed in Commit (f)
         primary: {
-          DEFAULT: 'rgb(var(--primary-rgb) / <alpha-value>)',
-          hover: 'rgb(var(--primary-hover-rgb) / <alpha-value>)',
-          fg: 'rgb(var(--primary-fg-rgb) / <alpha-value>)',
+          DEFAULT: 'rgb(var(--accent-rgb) / <alpha-value>)',
+          hover: 'rgb(var(--accent-hover-rgb) / <alpha-value>)',
+          fg: 'rgb(var(--accent-fg-rgb) / <alpha-value>)',
         },
         accent: {
           DEFAULT: 'rgb(var(--accent-rgb) / <alpha-value>)',
           hover: 'rgb(var(--accent-hover-rgb) / <alpha-value>)',
+          fg: 'rgb(var(--accent-fg-rgb) / <alpha-value>)',
+          ink: 'rgb(var(--accent-ink-rgb) / <alpha-value>)',
         },
         border: {
           DEFAULT: 'rgb(var(--border-rgb) / <alpha-value>)',
@@ -48,6 +51,32 @@ module.exports = {
         warning: 'rgb(var(--warning-rgb) / <alpha-value>)',
         danger: 'rgb(var(--danger-rgb) / <alpha-value>)',
       },
+      fontSize: {
+        display: [
+          'var(--fs-display)',
+          { lineHeight: '1.05', letterSpacing: '-0.03em', fontWeight: '600' },
+        ],
+        h2: [
+          'var(--fs-h2)',
+          { lineHeight: '1.15', letterSpacing: '-0.02em', fontWeight: '600' },
+        ],
+        h3: [
+          'var(--fs-h3)',
+          { lineHeight: '1.3', letterSpacing: '-0.01em', fontWeight: '600' },
+        ],
+        'body-lg': [
+          'var(--fs-body-lg)',
+          { lineHeight: '1.6', letterSpacing: '0em', fontWeight: '400' },
+        ],
+        body: [
+          'var(--fs-body)',
+          { lineHeight: '1.65', letterSpacing: '0em', fontWeight: '400' },
+        ],
+        caption: [
+          'var(--fs-caption)',
+          { lineHeight: '1.5', letterSpacing: '0em', fontWeight: '500' },
+        ],
+      },
       fontFamily: {
         sans: ['var(--font-sans)', 'sans-serif'],
         mono: ['var(--font-mono)', 'monospace'],
@@ -57,22 +86,8 @@ module.exports = {
         sm: 'var(--radius-sm)',
         md: 'var(--radius-md)',
         lg: 'var(--radius-lg)',
-        xl: 'var(--radius-xl)',
+        xl: 'var(--radius-lg)',
         full: 'var(--radius-full)',
-      },
-      letterSpacing: {
-        tighter: '-0.03em',
-        tight: '-0.015em',
-        normal: '0',
-        wide: '0.025em',
-        wider: '0.05em',
-        widest: '0.1em',
-      },
-      boxShadow: {
-        xs: 'var(--shadow-sm)',
-        sm: 'var(--shadow-sm)',
-        md: 'var(--shadow-md)',
-        lg: 'var(--shadow-lg)',
       },
     },
   },

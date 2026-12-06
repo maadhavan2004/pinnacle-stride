@@ -18,6 +18,7 @@
     "build:api": "pnpm build:packages && pnpm --filter api build",
     "build": "pnpm build:packages && pnpm --filter web build",
     "typecheck": "pnpm -r --stream typecheck",
+    "check:contrast": "node scripts/check-contrast.mjs",
     "lint": "pnpm --filter web lint",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md,css}\"",
     "db:migrate": "pnpm --filter api db:migrate",

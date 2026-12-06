@@ -40,13 +40,13 @@ export const Logo: React.FC<LogoProps> = ({ className, showText = true, size = '
           {/* Inner Ascending Stride Ray */}
           <path
             d="M7.5 19.5L12 11L14.5 15.5L17.5 9"
-            stroke="var(--primary)"
+            stroke="var(--accent)"
             strokeWidth="1.75"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
           {/* Summit Waypoint Dot */}
-          <circle cx="17.5" cy="9" r="1.5" fill="var(--primary)" />
+          <circle cx="17.5" cy="9" r="1.5" fill="var(--accent)" />
         </svg>
       </div>
 
