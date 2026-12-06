@@ -7,3 +7,4 @@ export * from './team';
 export * from './legal';
 export * from './faqs';
 export * from './navigation';
+export * from './home';
