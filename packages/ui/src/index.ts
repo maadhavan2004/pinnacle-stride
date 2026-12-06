@@ -11,3 +11,4 @@ export * from './RevealOnScroll';
 export * from './Stat';
 export * from './LinkRow';
 export * from './CookieBanner';
+export * from './StairLoader';

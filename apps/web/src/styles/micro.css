@@ -411,3 +411,116 @@ html.js .ps-reveal.ps-highlight-mark[data-revealed='false'] {
     }
   }
 }
+
+/* Tier 4: StairLoader (3 stepping bars, static mid-height under reduced motion) */
+@keyframes ps-stair-step {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.ps-stair-bar {
+  transform-origin: bottom center;
+  transform: scaleY(0.65);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ps-stair-bar {
+    animation: ps-stair-step 900ms var(--ease-in-out) infinite;
+  }
+
+  .ps-stair-bar:nth-child(2) {
+    animation-delay: 120ms;
+  }
+
+  .ps-stair-bar:nth-child(3) {
+    animation-delay: 240ms;
+  }
+}
+
+/* Tier 4: Friendly 404 SVG stair draw + 1-step dot roll (once, static fallback) */
+.ps-404-stairs {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+.ps-404-dot {
+  transform: translate(0, 0);
+}
+
+@keyframes ps-404-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes ps-404-dot-step {
+  0% {
+    opacity: 0;
+    transform: translate(-18px, -12px);
+  }
+  30% {
+    opacity: 1;
+    transform: translate(-18px, -12px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ps-404-stairs {
+    stroke-dashoffset: 1;
+    animation: ps-404-draw var(--dur-hero) var(--ease-out) forwards;
+  }
+
+  .ps-404-dot {
+    opacity: 0;
+    animation: ps-404-dot-step var(--dur-slow) var(--ease-out) 350ms forwards;
+  }
+}
+
+/* Tier 4: Footer Back-to-top waving flag (once on hover/focus) & upward nudge */
+@keyframes ps-flag-flutter {
+  0% {
+    transform: rotate(0deg);
+  }
+  33% {
+    transform: rotate(-6deg);
+  }
+  66% {
+    transform: rotate(6deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+.ps-flag-pennant {
+  transform-box: fill-box;
+  transform-origin: left center;
+}
+
+.ps-up-arrow {
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ps-back-top:hover .ps-flag-pennant,
+  .ps-back-top:focus-visible .ps-flag-pennant {
+    animation: ps-flag-flutter var(--dur-slow) var(--ease-out) 1;
+  }
+
+  .ps-back-top:hover .ps-up-arrow,
+  .ps-back-top:focus-visible .ps-up-arrow {
+    transform: translateY(-2px);
+  }
+}

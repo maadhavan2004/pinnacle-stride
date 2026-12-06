@@ -1,6 +1,6 @@
 import React, { Suspense } from 'react';
 import type { Metadata } from 'next';
-import { Container, Section, Card } from '@ps/ui';
+import { Container, Section, Card, StairLoader } from '@ps/ui';
 import { ContactForm } from '@/features/contact/ContactForm';
 import { siteMeta } from '@ps/content';
 import { AvailabilityBadge } from '@/components/micro/AvailabilityBadge';
@@ -35,8 +35,9 @@ export default function ContactPage() {
 
             <Suspense
               fallback={
-                <Card className="p-8 text-center text-caption text-text-subtle">
-                  Loading inquiry form...
+                <Card className="p-8 flex flex-col items-center justify-center gap-3 text-caption text-text-subtle">
+                  <StairLoader tone="accent" size="md" label="Loading inquiry form" />
+                  <span>Loading inquiry form...</span>
                 </Card>
               }
             >

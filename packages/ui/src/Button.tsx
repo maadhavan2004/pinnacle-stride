@@ -1,5 +1,5 @@
 import React from 'react';
-import { Loader2 } from 'lucide-react';
+import { StairLoader } from './StairLoader';
 import { cn } from './utils';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'link';
@@ -73,7 +73,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       >
         {isLoading ? (
           <>
-            <Loader2 className="w-4 h-4 animate-spin shrink-0" aria-hidden="true" />
+            <StairLoader decorative />
             <span>{children}</span>
           </>
         ) : (

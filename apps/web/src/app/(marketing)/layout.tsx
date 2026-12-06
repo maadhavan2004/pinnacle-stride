@@ -4,6 +4,7 @@ import { Footer } from '@/components/Footer';
 import { SkipLink } from '@/components/SkipLink';
 import { CookieBanner } from '@ps/ui';
 import { ScrollProgress, CommandPalette } from '@/components/motion';
+import { TabTitleEgg } from '@/components/micro/TabTitleEgg';
 
 export default function MarketingLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -17,6 +18,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
       <Footer />
       <CookieBanner />
       <CommandPalette />
+      <TabTitleEgg />
     </>
   );
 }

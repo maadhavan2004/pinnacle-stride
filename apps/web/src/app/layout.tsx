@@ -63,7 +63,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body className="min-h-screen flex flex-col antialiased selection:bg-accent/25 selection:text-text bg-bg text-text font-sans relative">
+      <body
+        id="top"
+        className="min-h-screen flex flex-col antialiased selection:bg-accent/25 selection:text-text bg-bg text-text font-sans relative"
+      >
         <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>

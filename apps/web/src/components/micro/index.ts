@@ -10,3 +10,6 @@ export { FilterTabs } from './FilterTabs';
 export type { FilterTabOption, FilterTabsProps } from './FilterTabs';
 export { HighlightMark } from './HighlightMark';
 export type { HighlightMarkProps } from './HighlightMark';
+export { StairLoader } from './StairLoader';
+export type { StairLoaderProps } from './StairLoader';
+export { TabTitleEgg } from './TabTitleEgg';

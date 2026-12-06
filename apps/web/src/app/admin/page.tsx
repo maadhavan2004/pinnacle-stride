@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { Button, Badge } from '@ps/ui';
+import { Button, Badge, StairLoader } from '@ps/ui';
 import {
   InquiryStatus,
   InquiryStatusEnum,
@@ -446,8 +446,13 @@ export default function AdminInquiriesPage() {
             variant="secondary"
             onClick={() => fetchInquiries()}
             disabled={isLoading}
+            aria-label="Refresh inquiries"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
+            {isLoading ? (
+              <StairLoader decorative />
+            ) : (
+              <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+            )}
           </Button>
 
           <Button size="sm" variant="secondary" onClick={handleExportCsv}>

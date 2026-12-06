@@ -60,8 +60,35 @@ export const Footer: React.FC = () => {
           ))}
         </div>
 
-        <div className="pt-6">
+        <div className="pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <p className="text-caption text-text-subtle font-normal">{siteMeta.copyright}</p>
+          <a
+            href="#top"
+            className="ps-back-top group inline-flex items-center gap-2 text-caption text-text-muted hover:text-text transition-colors duration-fast ease-out rounded-md min-h-[44px] sm:min-h-0 py-1 self-start sm:self-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-subtle"
+          >
+            <svg
+              viewBox="0 0 16 16"
+              fill="none"
+              className="w-4 h-4 text-accent-ink shrink-0"
+              aria-hidden="true"
+            >
+              <path d="M4 14V2.5" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" />
+              <path d="M4 3L12.5 5.5L4 8.5Z" fill="currentColor" className="ps-flag-pennant" />
+            </svg>
+            <span className="ps-link-slide">Back to top</span>
+            <svg
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={1.6}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="ps-up-arrow w-3.5 h-3.5 shrink-0"
+              aria-hidden="true"
+            >
+              <path d="M8 13V3M4 7l4-4 4 4" />
+            </svg>
+          </a>
         </div>
       </Container>
     </footer>
