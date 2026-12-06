@@ -4,10 +4,12 @@ export const productsData: Product[] = [
   {
     slug: 'stride-flow-rag',
     name: 'StrideFlow Knowledge Engine',
-    tagline: 'Self-hosted RAG platform turning internal company specs into high-confidence queryable knowledge.',
+    tagline:
+      'Self-hosted RAG platform turning internal company specs into high-confidence queryable knowledge.',
     problem:
       'Growing engineering teams waste countless hours manually searching across scattered Notion docs, PDFs, Slack threads, and GitHub repositories without unified citations.',
-    targetUsers: 'Technical teams, engineering leads, support specialists, and compliance managers.',
+    targetUsers:
+      'Technical teams, engineering leads, support specialists, and compliance managers.',
     features: [
       'Automated multi-source document ingestion and incremental vector indexing',
       'Hybrid semantic vector + BM25 keyword search powered by PostgreSQL and pgvector',

@@ -1,5 +1,5 @@
 import { MetadataRoute } from 'next';
-import { servicesData, projectsData, productsData } from '@ps/content';
+import { servicesData, projectsData } from '@ps/content';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://pinnaclestride.com';

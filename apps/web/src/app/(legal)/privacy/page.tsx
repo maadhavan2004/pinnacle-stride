@@ -16,15 +16,9 @@ export default function PrivacyPage() {
     <div className="py-16 md:py-24">
       <Container size="narrow">
         <div className="space-y-4 pb-8 border-b border-border">
-          <span className="block text-caption font-medium text-accent-ink">
-            Legal & Compliance
-          </span>
-          <h1 className="text-display font-semibold tracking-tight text-text">
-            {doc.title}
-          </h1>
-          <p className="text-caption text-text-subtle">
-            Last updated: {doc.lastUpdated}
-          </p>
+          <span className="block text-caption font-medium text-accent-ink">Legal & Compliance</span>
+          <h1 className="text-display font-semibold tracking-tight text-text">{doc.title}</h1>
+          <p className="text-caption text-text-subtle">Last updated: {doc.lastUpdated}</p>
 
           <Card className="p-4 flex items-start gap-3">
             <ShieldCheck className="w-4 h-4 text-accent-ink shrink-0 mt-0.5" aria-hidden="true" />
@@ -38,9 +32,7 @@ export default function PrivacyPage() {
         <div className="py-10 space-y-8">
           {doc.sections.map((section, idx) => (
             <section key={idx} className="space-y-2">
-              <h2 className="text-h3 font-semibold text-text">
-                {section.heading}
-              </h2>
+              <h2 className="text-h3 font-semibold text-text">{section.heading}</h2>
               <p className="text-body text-text-muted leading-relaxed whitespace-pre-line">
                 {section.content}
               </p>

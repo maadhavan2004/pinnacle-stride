@@ -3,45 +3,46 @@
   color-scheme: dark;
 
   /* Dark Theme (Default): Summit Blue & Flat Graphite */
-  --bg: #0A0B0D;
+  --bg: #0a0b0d;
   --bg-rgb: 10 11 13;
-  --bg-subtle: #0F1114;
+  --bg-subtle: #0f1114;
   --bg-subtle-rgb: 15 17 20;
   --surface: #111317;
   --surface-rgb: 17 19 23;
-  --surface-hover: #171A20;
+  --surface-hover: #171a20;
   --surface-hover-rgb: 23 26 32;
-  --border: #1F232A;
+  --border: #1f232a;
   --border-rgb: 31 35 42;
-  --border-subtle: #171A1F;
+  --border-subtle: #171a1f;
   --border-subtle-rgb: 23 26 31;
-  --border-control: #5B6472;
+  --border-control: #5b6472;
   --border-control-rgb: 91 100 114;
 
-  --text: #ECEEF1;
+  --text: #eceef1;
   --text-rgb: 236 238 241;
-  --text-muted: #A3ABB8;
+  --text-muted: #a3abb8;
   --text-muted-rgb: 163 171 184;
-  --text-subtle: #8791A0;
+  --text-subtle: #8791a0;
   --text-subtle-rgb: 135 145 160;
 
-  --accent: #3A67EE;
+  --accent: #3a67ee;
   --accent-rgb: 58 103 238;
-  --accent-hover: #4B76F5;
+  --accent-hover: #4b76f5;
   --accent-hover-rgb: 75 118 245;
-  --accent-fg: #FFFFFF;
+  --accent-fg: #ffffff;
   --accent-fg-rgb: 255 255 255;
-  --accent-ink: #7AA2FF;
+  --accent-ink: #7aa2ff;
   --accent-ink-rgb: 122 162 255;
 
-  --success: #34D399;
+  --success: #34d399;
   --success-rgb: 52 211 153;
-  --warning: #FBBF24;
+  --warning: #fbbf24;
   --warning-rgb: 251 191 36;
-  --danger: #F87171;
+  --danger: #f87171;
   --danger-rgb: 248 113 113;
 
-  --font-sans: var(--font-inter), 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-sans:
+    var(--font-inter), 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* 8px base spacing / flat radii */
@@ -77,42 +78,42 @@
   color-scheme: light;
 
   /* Light Theme: Summit Blue & Crisp White */
-  --bg: #FFFFFF;
+  --bg: #ffffff;
   --bg-rgb: 255 255 255;
-  --bg-subtle: #F6F7F9;
+  --bg-subtle: #f6f7f9;
   --bg-subtle-rgb: 246 247 249;
-  --surface: #FFFFFF;
+  --surface: #ffffff;
   --surface-rgb: 255 255 255;
-  --surface-hover: #F0F2F5;
+  --surface-hover: #f0f2f5;
   --surface-hover-rgb: 240 242 245;
-  --border: #E3E6EB;
+  --border: #e3e6eb;
   --border-rgb: 227 230 235;
-  --border-subtle: #EDEFF3;
+  --border-subtle: #edeff3;
   --border-subtle-rgb: 237 239 243;
-  --border-control: #7D8594;
+  --border-control: #7d8594;
   --border-control-rgb: 125 133 148;
 
-  --text: #0B0D12;
+  --text: #0b0d12;
   --text-rgb: 11 13 18;
-  --text-muted: #3D4553;
+  --text-muted: #3d4553;
   --text-muted-rgb: 61 69 83;
-  --text-subtle: #5B6472;
+  --text-subtle: #5b6472;
   --text-subtle-rgb: 91 100 114;
 
-  --accent: #2554D6;
+  --accent: #2554d6;
   --accent-rgb: 37 84 214;
-  --accent-hover: #1E47B8;
+  --accent-hover: #1e47b8;
   --accent-hover-rgb: 30 71 184;
-  --accent-fg: #FFFFFF;
+  --accent-fg: #ffffff;
   --accent-fg-rgb: 255 255 255;
-  --accent-ink: #2554D6;
+  --accent-ink: #2554d6;
   --accent-ink-rgb: 37 84 214;
 
   --success: #047857;
   --success-rgb: 4 120 87;
-  --warning: #B45309;
+  --warning: #b45309;
   --warning-rgb: 180 83 9;
-  --danger: #B91C1C;
+  --danger: #b91c1c;
   --danger-rgb: 185 28 28;
 }
 

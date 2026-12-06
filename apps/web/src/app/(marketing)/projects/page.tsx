@@ -16,14 +16,13 @@ export default function ProjectsPage() {
       <Section>
         <Container>
           <div className="max-w-[720px] space-y-4">
-            <span className="block text-caption font-medium text-accent-ink">
-              Selected work
-            </span>
+            <span className="block text-caption font-medium text-accent-ink">Selected work</span>
             <h1 className="text-display font-semibold tracking-tight text-text">
               Projects built and maintained by our team.
             </h1>
             <p className="text-body-lg text-text-muted leading-relaxed">
-              Every project listed here was designed, written, and deployed by our engineers across independent software products, internal systems, and client platforms.
+              Every project listed here was designed, written, and deployed by our engineers across
+              independent software products, internal systems, and client platforms.
             </p>
           </div>
         </Container>

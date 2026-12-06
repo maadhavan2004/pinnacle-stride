@@ -30,11 +30,7 @@ export const LinkRow: React.FC<LinkRowProps> = ({
         <p className="text-body font-medium text-text group-hover:text-accent-ink transition-colors duration-150">
           {title}
         </p>
-        {description && (
-          <p className="text-caption text-text-muted line-clamp-1">
-            {description}
-          </p>
-        )}
+        {description && <p className="text-caption text-text-muted line-clamp-1">{description}</p>}
       </div>
       <ArrowRight
         className="w-4 h-4 text-text-subtle group-hover:text-accent-ink group-hover:translate-x-0.5 transition-all duration-150 shrink-0"

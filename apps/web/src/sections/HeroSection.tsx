@@ -17,9 +17,7 @@ export const HeroSection: React.FC = () => {
             {hero.titleTail}
           </h1>
 
-          <p className="mt-6 text-body-lg text-text-muted max-w-[640px]">
-            {hero.subtitle}
-          </p>
+          <p className="mt-6 text-body-lg text-text-muted max-w-[640px]">{hero.subtitle}</p>
 
           <div className="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
             <Link

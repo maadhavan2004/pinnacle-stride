@@ -1,14 +1,7 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import {
-  Container,
-  Section,
-  SectionHeading,
-  Card,
-  RevealOnScroll,
-  buttonVariants,
-} from '@ps/ui';
+import { Container, Section, SectionHeading, Card, RevealOnScroll, buttonVariants } from '@ps/ui';
 import { processContent } from '@ps/content';
 import { ArrowRight, Clock } from 'lucide-react';
 
@@ -52,13 +45,9 @@ export default function HowWeWorkPage() {
                           <span className="text-caption font-medium text-accent-ink tabular-nums">
                             0{stage.step}
                           </span>
-                          <h2 className="text-h3 font-semibold text-text">
-                            {stage.title}
-                          </h2>
+                          <h2 className="text-h3 font-semibold text-text">{stage.title}</h2>
                         </div>
-                        <p className="text-body text-text-muted leading-relaxed">
-                          {stage.summary}
-                        </p>
+                        <p className="text-body text-text-muted leading-relaxed">{stage.summary}</p>
                       </div>
 
                       <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-bg border border-border text-caption text-text-muted shrink-0 self-start">
@@ -69,9 +58,7 @@ export default function HowWeWorkPage() {
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-5">
                       <div className="space-y-2">
-                        <h3 className="text-caption font-medium text-text">
-                          Key activities
-                        </h3>
+                        <h3 className="text-caption font-medium text-text">Key activities</h3>
                         <ul className="space-y-1.5">
                           {stage.activities.map((activity) => (
                             <li
@@ -88,9 +75,7 @@ export default function HowWeWorkPage() {
                       </div>
 
                       <div className="space-y-2">
-                        <h3 className="text-caption font-medium text-text">
-                          Deliverables
-                        </h3>
+                        <h3 className="text-caption font-medium text-text">Deliverables</h3>
                         <ul className="space-y-1.5">
                           {stage.outputs.map((output) => (
                             <li
@@ -129,9 +114,7 @@ export default function HowWeWorkPage() {
                 {processContent.principlesSection.items.map((item) => (
                   <Card key={item.id} className="p-6 space-y-2.5">
                     <h3 className="text-h3 font-semibold text-text">{item.title}</h3>
-                    <p className="text-body text-text-muted leading-relaxed">
-                      {item.description}
-                    </p>
+                    <p className="text-body text-text-muted leading-relaxed">{item.description}</p>
                   </Card>
                 ))}
               </div>
@@ -157,12 +140,8 @@ export default function HowWeWorkPage() {
                     <span className="block text-caption font-medium text-accent-ink">
                       {faq.topic}
                     </span>
-                    <h3 className="text-body-lg font-semibold text-text">
-                      {faq.question}
-                    </h3>
-                    <p className="text-body text-text-muted leading-relaxed">
-                      {faq.answerMd}
-                    </p>
+                    <h3 className="text-body-lg font-semibold text-text">{faq.question}</h3>
+                    <p className="text-body text-text-muted leading-relaxed">{faq.answerMd}</p>
                   </Card>
                 ))}
               </div>
@@ -177,12 +156,8 @@ export default function HowWeWorkPage() {
           <RevealOnScroll>
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
               <div className="space-y-2 max-w-[560px]">
-                <h2 className="text-h2 font-semibold text-text">
-                  {processContent.cta.title}
-                </h2>
-                <p className="text-body text-text-muted">
-                  {processContent.cta.description}
-                </p>
+                <h2 className="text-h2 font-semibold text-text">{processContent.cta.title}</h2>
+                <p className="text-body text-text-muted">{processContent.cta.description}</p>
               </div>
 
               <div className="flex flex-wrap items-center gap-3 shrink-0">

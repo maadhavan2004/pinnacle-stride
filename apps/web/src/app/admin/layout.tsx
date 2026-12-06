@@ -4,14 +4,7 @@ import Link from 'next/link';
 import { Logo } from '@ps/ui';
 import { AdminApiStatus } from '@/components/AdminApiStatus';
 import { ThemeToggle } from '@/features/theme/ThemeToggle';
-import {
-  Inbox,
-  FolderKanban,
-  Boxes,
-  Users,
-  ExternalLink,
-  Shield,
-} from 'lucide-react';
+import { Inbox, FolderKanban, Boxes, Users, ExternalLink, Shield } from 'lucide-react';
 
 export const metadata: Metadata = {
   title: 'Operations Dashboard — PinnacleStride Admin',
@@ -64,9 +57,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         {/* Left Sidebar */}
         <aside className="w-56 border-r border-border bg-bg-subtle p-3 hidden md:flex flex-col justify-between shrink-0">
           <nav className="space-y-1">
-            <div className="text-caption font-medium text-text-subtle px-2.5 py-1.5">
-              Workspace
-            </div>
+            <div className="text-caption font-medium text-text-subtle px-2.5 py-1.5">Workspace</div>
 
             <Link
               href="/admin"
@@ -114,9 +105,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </aside>
 
         {/* Main Content Area */}
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
-          {children}
-        </main>
+        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">{children}</main>
       </div>
     </div>
   );

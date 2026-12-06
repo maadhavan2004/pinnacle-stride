@@ -10,7 +10,6 @@ import {
   ServiceTypeEnum,
   ServiceTypeLabels,
   BudgetRange,
-  BudgetRangeEnum,
   BudgetRangeLabels,
   TimelineOption,
   TimelineOptionEnum,
@@ -26,9 +25,10 @@ export const ContactForm: React.FC = () => {
     fullName: '',
     email: '',
     company: '',
-    serviceType: preselectedService && ServiceTypeEnum.options.includes(preselectedService)
-      ? preselectedService
-      : undefined,
+    serviceType:
+      preselectedService && ServiceTypeEnum.options.includes(preselectedService)
+        ? preselectedService
+        : undefined,
     otherServiceDetails: '',
     budgetRange: undefined,
     timeline: 'FLEXIBLE',
@@ -48,7 +48,10 @@ export const ContactForm: React.FC = () => {
     }
   }, [preselectedService]);
 
-  const handleChange = (field: keyof InquiryInput, value: any) => {
+  const handleChange = <K extends keyof InquiryInput>(
+    field: K,
+    value: InquiryInput[K] | undefined
+  ) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
     if (errors[field]) {
       setErrors((prev) => {
@@ -116,10 +119,11 @@ export const ContactForm: React.FC = () => {
       }
 
       setIsSuccess(true);
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : '';
       setApiError(
-        err?.message && !err.message.toLowerCase().includes('failed to fetch')
-          ? err.message
+        message && !message.toLowerCase().includes('failed to fetch')
+          ? message
           : 'Unable to reach our inquiry server right now. Please try submitting again, or email hello@pinnaclestride.com directly.'
       );
     } finally {
@@ -134,12 +138,10 @@ export const ContactForm: React.FC = () => {
           <CheckCircle2 className="w-6 h-6" aria-hidden="true" />
         </div>
         <div className="space-y-2">
-          <h2 className="text-h2 font-semibold text-text">
-            Inquiry received
-          </h2>
+          <h2 className="text-h2 font-semibold text-text">Inquiry received</h2>
           <p className="text-body text-text-muted max-w-md mx-auto leading-relaxed">
-            Thank you for reaching out. A senior engineer will review your requirements and reply within{' '}
-            <strong className="font-medium text-text">2 business days</strong>.
+            Thank you for reaching out. A senior engineer will review your requirements and reply
+            within <strong className="font-medium text-text">2 business days</strong>.
           </p>
         </div>
 
@@ -392,7 +394,8 @@ export const ContactForm: React.FC = () => {
               required
             />
             <span className="text-caption text-text-muted leading-relaxed">
-              I agree to the processing of my contact details so PinnacleStride can review this inquiry and respond in accordance with the{' '}
+              I agree to the processing of my contact details so PinnacleStride can review this
+              inquiry and respond in accordance with the{' '}
               <a
                 href="/privacy"
                 target="_blank"

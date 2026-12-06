@@ -2,21 +2,9 @@ import React from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import {
-  Container,
-  Section,
-  Card,
-  Badge,
-  buttonVariants,
-} from '@ps/ui';
+import { Container, Section, Card, Badge, buttonVariants } from '@ps/ui';
 import { projectsData } from '@ps/content';
-import {
-  ArrowLeft,
-  ArrowRight,
-  CheckCircle2,
-  Github,
-  ExternalLink,
-} from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, Github, ExternalLink } from 'lucide-react';
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -62,15 +50,15 @@ export default async function CaseStudyPage({ params }: Props) {
     project.projectType === 'INTERNAL_PORTFOLIO'
       ? 'success'
       : project.projectType === 'INDEPENDENT_PRODUCT'
-      ? 'info'
-      : 'default';
+        ? 'info'
+        : 'default';
 
   const projectTypeLabel =
     project.projectType === 'INTERNAL_PORTFOLIO'
       ? 'Internal portfolio'
       : project.projectType === 'INDEPENDENT_PRODUCT'
-      ? 'Independent product'
-      : 'Client work';
+        ? 'Independent product'
+        : 'Client work';
 
   return (
     <div>
@@ -94,13 +82,9 @@ export default async function CaseStudyPage({ params }: Props) {
               </span>
             </div>
 
-            <h1 className="text-display font-semibold tracking-tight text-text">
-              {project.title}
-            </h1>
+            <h1 className="text-display font-semibold tracking-tight text-text">{project.title}</h1>
 
-            <p className="text-body-lg text-text-muted leading-relaxed">
-              {project.summary}
-            </p>
+            <p className="text-body-lg text-text-muted leading-relaxed">{project.summary}</p>
 
             {(project.liveUrl || project.repoUrl) && (
               <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -133,9 +117,7 @@ export default async function CaseStudyPage({ params }: Props) {
           <div className="grid grid-cols-1 lg:grid-cols-4 gap-10 pt-10 items-start">
             <aside className="hidden lg:block lg:col-span-1 sticky top-24">
               <Card className="p-4 space-y-3">
-                <div className="text-caption font-medium text-text">
-                  On this page
-                </div>
+                <div className="text-caption font-medium text-text">On this page</div>
                 <nav className="space-y-1" aria-label="Case study sections">
                   {sections.map((s) => (
                     <a
@@ -165,35 +147,23 @@ export default async function CaseStudyPage({ params }: Props) {
             <div className="lg:col-span-3 space-y-10">
               <section id="overview" className="scroll-mt-24 space-y-2">
                 <h2 className="text-h3 font-semibold text-text">Overview</h2>
-                <p className="text-body text-text-muted leading-relaxed">
-                  {project.overview}
-                </p>
+                <p className="text-body text-text-muted leading-relaxed">{project.overview}</p>
               </section>
 
               <section id="problem" className="scroll-mt-24 space-y-2">
-                <h2 className="text-h3 font-semibold text-text">
-                  Problem statement
-                </h2>
+                <h2 className="text-h3 font-semibold text-text">Problem statement</h2>
                 <Card className="p-5 bg-bg-subtle">
-                  <p className="text-body text-text-muted leading-relaxed">
-                    {project.problem}
-                  </p>
+                  <p className="text-body text-text-muted leading-relaxed">{project.problem}</p>
                 </Card>
               </section>
 
               <section id="solution" className="scroll-mt-24 space-y-2">
-                <h2 className="text-h3 font-semibold text-text">
-                  Architecture & solution
-                </h2>
-                <p className="text-body text-text-muted leading-relaxed">
-                  {project.solution}
-                </p>
+                <h2 className="text-h3 font-semibold text-text">Architecture & solution</h2>
+                <p className="text-body text-text-muted leading-relaxed">{project.solution}</p>
               </section>
 
               <section id="features" className="scroll-mt-24 space-y-3">
-                <h2 className="text-h3 font-semibold text-text">
-                  Key capabilities
-                </h2>
+                <h2 className="text-h3 font-semibold text-text">Key capabilities</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {project.features.map((feature, i) => (
                     <Card key={i} className="p-4 flex items-start gap-2.5">
@@ -208,9 +178,7 @@ export default async function CaseStudyPage({ params }: Props) {
               </section>
 
               <section id="technologies" className="scroll-mt-24 space-y-3">
-                <h2 className="text-h3 font-semibold text-text">
-                  Technology stack
-                </h2>
+                <h2 className="text-h3 font-semibold text-text">Technology stack</h2>
                 <div className="flex flex-wrap gap-2">
                   {project.technologies.map((tech) => (
                     <span
@@ -224,29 +192,20 @@ export default async function CaseStudyPage({ params }: Props) {
               </section>
 
               <section id="contribution" className="scroll-mt-24 space-y-2">
-                <h2 className="text-h3 font-semibold text-text">
-                  Engineering ownership
-                </h2>
-                <p className="text-body text-text-muted leading-relaxed">
-                  {project.contribution}
-                </p>
+                <h2 className="text-h3 font-semibold text-text">Engineering ownership</h2>
+                <p className="text-body text-text-muted leading-relaxed">{project.contribution}</p>
               </section>
 
               {project.results && (
                 <section id="results" className="scroll-mt-24 space-y-2">
                   <h2 className="text-h3 font-semibold text-text">Outcomes</h2>
                   <Card className="p-5 bg-bg-subtle">
-                    <p className="text-body text-text leading-relaxed">
-                      {project.results}
-                    </p>
+                    <p className="text-body text-text leading-relaxed">{project.results}</p>
                   </Card>
                 </section>
               )}
 
-              <section
-                id="links"
-                className="scroll-mt-24 pt-6 border-t border-border"
-              >
+              <section id="links" className="scroll-mt-24 pt-6 border-t border-border">
                 <Card className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="space-y-1">
                     <h2 className="text-h3 font-semibold text-text">

@@ -1,0 +1,16 @@
+{
+  "extends": ["next/core-web-vitals", "next/typescript"],
+  "rules": {
+    "no-restricted-syntax": [
+      "error",
+      {
+        "selector": "Literal[value=/text-\\[([0-9]|1[01])px\\]/]",
+        "message": "Do not use arbitrary text-[Npx] sizes below 12px. Use the 6-role typography scale (text-display, text-h2, text-h3, text-body-lg, text-body, text-caption)."
+      },
+      {
+        "selector": "JSXAttribute Literal[value=/#[0-9a-fA-F]{3,8}/]",
+        "message": "Do not hardcode hex colors in JSX attributes. Use semantic design tokens from tokens.css."
+      }
+    ]
+  }
+}

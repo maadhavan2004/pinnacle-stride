@@ -13,8 +13,7 @@ export const processStages: ProcessStage[] = [
     step: 1,
     id: 'discovery',
     title: 'Discovery',
-    summary:
-      'Understanding your idea, your users and the problem to solve.',
+    summary: 'Understanding your idea, your users and the problem to solve.',
     duration: 'Week 1',
     activities: [
       'Requirement gathering',
@@ -23,18 +22,13 @@ export const processStages: ProcessStage[] = [
       'Initial technical analysis',
       'Defining project scope',
     ],
-    outputs: [
-      'Requirement document',
-      'Initial project scope',
-      'Project understanding summary',
-    ],
+    outputs: ['Requirement document', 'Initial project scope', 'Project understanding summary'],
   },
   {
     step: 2,
     id: 'planning',
     title: 'Planning',
-    summary:
-      'Choosing the right technology and mapping out how the product will be built.',
+    summary: 'Choosing the right technology and mapping out how the product will be built.',
     duration: 'Weeks 1–2',
     activities: [
       'Technology selection',
@@ -43,11 +37,7 @@ export const processStages: ProcessStage[] = [
       'Timeline estimation',
       'Feature prioritisation',
     ],
-    outputs: [
-      'Technical plan',
-      'Proposed architecture',
-      'Project implementation plan',
-    ],
+    outputs: ['Technical plan', 'Proposed architecture', 'Project implementation plan'],
   },
   {
     step: 3,
@@ -72,8 +62,7 @@ export const processStages: ProcessStage[] = [
     step: 4,
     id: 'testing',
     title: 'Testing',
-    summary:
-      'Verifying functionality, improving reliability and refining the solution.',
+    summary: 'Verifying functionality, improving reliability and refining the solution.',
     duration: 'Weeks 6–7',
     activities: [
       'Functional testing',
@@ -82,11 +71,7 @@ export const processStages: ProcessStage[] = [
       'Responsive testing',
       'Bug fixing',
     ],
-    outputs: [
-      'Tested application',
-      'Issue report',
-      'Verified functionality',
-    ],
+    outputs: ['Tested application', 'Issue report', 'Verified functionality'],
   },
   {
     step: 5,
@@ -101,16 +86,15 @@ export const processStages: ProcessStage[] = [
       'Handover',
       'Agreed post-launch support',
     ],
-    outputs: [
-      'Deployed solution',
-      'Handover documentation',
-      'Delivery confirmation',
-    ],
+    outputs: ['Deployed solution', 'Handover documentation', 'Delivery confirmation'],
   },
 ];
 
 export const deliveryModel = {
-  cadence: 'Weekly async status updates with recorded walkthroughs, bi-weekly live demos, and a dedicated shared Slack/Discord channel.',
-  codeOwnership: 'You own 100% of the custom IP, repositories, and credentials generated for your project upon milestone settlement.',
-  hostingFreedom: 'No vendor lock-in. All components run in standard open-source containers (Docker Compose) deployable to any VPS, bare-metal server, or cloud provider of your choice.',
+  cadence:
+    'Weekly async status updates with recorded walkthroughs, bi-weekly live demos, and a dedicated shared Slack/Discord channel.',
+  codeOwnership:
+    'You own 100% of the custom IP, repositories, and credentials generated for your project upon milestone settlement.',
+  hostingFreedom:
+    'No vendor lock-in. All components run in standard open-source containers (Docker Compose) deployable to any VPS, bare-metal server, or cloud provider of your choice.',
 };

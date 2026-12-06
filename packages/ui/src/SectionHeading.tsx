@@ -24,19 +24,9 @@ export const SectionHeading: React.FC<SectionHeadingProps> = ({
         className
       )}
     >
-      {eyebrow && (
-        <p className="text-caption text-accent-ink mb-2">
-          {eyebrow}
-        </p>
-      )}
-      <h2 className="text-h2 text-text">
-        {title}
-      </h2>
-      {description && (
-        <p className="mt-4 text-body-lg text-text-muted">
-          {description}
-        </p>
-      )}
+      {eyebrow && <p className="text-caption text-accent-ink mb-2">{eyebrow}</p>}
+      <h2 className="text-h2 text-text">{title}</h2>
+      {description && <p className="mt-4 text-body-lg text-text-muted">{description}</p>}
     </div>
   );
 };

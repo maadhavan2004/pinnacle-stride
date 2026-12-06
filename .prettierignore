@@ -1,0 +1,10 @@
+node_modules
+.next
+out
+dist
+.turbo
+pnpm-lock.yaml
+*.tsbuildinfo
+.env
+.env.*
+!.env.example

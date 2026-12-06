@@ -14,10 +14,7 @@ import {
   Search,
   CheckCircle,
   MessageSquare,
-  Clock,
   Send,
-  User,
-  Building,
   RefreshCw,
   Mail,
   Copy,
@@ -25,8 +22,6 @@ import {
   TrendingUp,
   Inbox,
   AlertCircle,
-  ChevronRight,
-  Filter,
 } from 'lucide-react';
 
 interface InquiryRecord {
@@ -98,8 +93,8 @@ export default function AdminInquiriesPage() {
       if (items.length > 0 && !selectedInquiry) {
         setSelectedInquiry(items[0]);
       }
-    } catch (err: any) {
-      setFetchError(err?.message || 'Unable to reach admin API endpoint.');
+    } catch (err: unknown) {
+      setFetchError(err instanceof Error ? err.message : 'Unable to reach admin API endpoint.');
     } finally {
       setIsLoading(false);
     }
@@ -107,6 +102,7 @@ export default function AdminInquiriesPage() {
 
   useEffect(() => {
     fetchInquiries();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run initial auth/triage fetch once on mount
   }, []);
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -131,8 +127,8 @@ export default function AdminInquiriesPage() {
       setAuthRequired(false);
       setLoginPassword('');
       await fetchInquiries(data.token || null);
-    } catch (err: any) {
-      setLoginError(err?.message || 'Sign in failed.');
+    } catch (err: unknown) {
+      setLoginError(err instanceof Error ? err.message : 'Sign in failed.');
     } finally {
       setIsSigningIn(false);
     }
@@ -236,7 +232,18 @@ export default function AdminInquiriesPage() {
 
   const handleExportCsv = () => {
     const valid = inquiries.filter((iq) => iq.status !== 'SPAM');
-    const headers = ['ID', 'Date (UTC)', 'Full Name', 'Email', 'Company', 'Service', 'Budget', 'Timeline', 'Status', 'Message'];
+    const headers = [
+      'ID',
+      'Date (UTC)',
+      'Full Name',
+      'Email',
+      'Company',
+      'Service',
+      'Budget',
+      'Timeline',
+      'Status',
+      'Message',
+    ];
     const rows = valid.map((iq) => [
       iq.id,
       iq.createdAt,
@@ -250,7 +257,9 @@ export default function AdminInquiriesPage() {
       `"${iq.message.replace(/"/g, '""')}"`,
     ]);
 
-    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const csvContent =
+      'data:text/csv;charset=utf-8,' +
+      [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement('a');
     link.setAttribute('href', encodedUri);
@@ -275,9 +284,7 @@ export default function AdminInquiriesPage() {
     return (
       <div className="max-w-md mx-auto mt-12 p-6 sm:p-8 rounded-lg border border-border bg-surface space-y-5">
         <div className="space-y-1">
-          <div className="text-caption font-medium text-accent-ink">
-            Restricted access
-          </div>
+          <div className="text-caption font-medium text-accent-ink">Restricted access</div>
           <h1 className="text-h3 font-semibold text-text">Staff Portal Sign In</h1>
           <p className="text-caption text-text-muted leading-relaxed">
             Authenticate to view or triage client inquiries.
@@ -285,7 +292,10 @@ export default function AdminInquiriesPage() {
         </div>
 
         {loginError && (
-          <div role="alert" className="p-3 rounded-lg bg-danger/10 border border-danger/25 text-danger text-caption flex items-center gap-2">
+          <div
+            role="alert"
+            className="p-3 rounded-lg bg-danger/10 border border-danger/25 text-danger text-caption flex items-center gap-2"
+          >
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{loginError}</span>
           </div>
@@ -321,7 +331,13 @@ export default function AdminInquiriesPage() {
             />
           </div>
 
-          <Button type="submit" size="md" variant="primary" isLoading={isSigningIn} className="w-full">
+          <Button
+            type="submit"
+            size="md"
+            variant="primary"
+            isLoading={isSigningIn}
+            className="w-full"
+          >
             Sign In
           </Button>
         </form>
@@ -332,7 +348,10 @@ export default function AdminInquiriesPage() {
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
       {fetchError && (
-        <div role="alert" className="p-3 rounded-lg bg-danger/10 border border-danger/25 text-danger text-caption flex items-center justify-between gap-2">
+        <div
+          role="alert"
+          className="p-3 rounded-lg bg-danger/10 border border-danger/25 text-danger text-caption flex items-center justify-between gap-2"
+        >
           <span className="flex items-center gap-2">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{fetchError}</span>
@@ -422,7 +441,12 @@ export default function AdminInquiriesPage() {
             ))}
           </div>
 
-          <Button size="sm" variant="secondary" onClick={() => fetchInquiries()} disabled={isLoading}>
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => fetchInquiries()}
+            disabled={isLoading}
+          >
             <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
           </Button>
 
@@ -479,10 +503,10 @@ export default function AdminInquiriesPage() {
                         iq.status === 'NEW'
                           ? 'info'
                           : iq.status === 'WON'
-                          ? 'success'
-                          : iq.status === 'SPAM'
-                          ? 'default'
-                          : 'warning'
+                            ? 'success'
+                            : iq.status === 'SPAM'
+                              ? 'default'
+                              : 'warning'
                       }
                       size="sm"
                     >
@@ -493,7 +517,8 @@ export default function AdminInquiriesPage() {
                   <div className="text-caption font-mono text-text-subtle mb-1 truncate">
                     {iq.company || 'Direct Client'} ·{' '}
                     <span className="text-text-muted">
-                      {ServiceTypeLabels[iq.serviceType as keyof typeof ServiceTypeLabels] || iq.serviceType}
+                      {ServiceTypeLabels[iq.serviceType as keyof typeof ServiceTypeLabels] ||
+                        iq.serviceType}
                     </span>
                   </div>
 
@@ -502,7 +527,9 @@ export default function AdminInquiriesPage() {
                   </p>
 
                   <div className="mt-2 pt-2 border-t border-border-subtle flex items-center justify-between text-caption font-mono text-text-subtle">
-                    <span>{BudgetRangeLabels[iq.budget as keyof typeof BudgetRangeLabels] || iq.budget}</span>
+                    <span>
+                      {BudgetRangeLabels[iq.budget as keyof typeof BudgetRangeLabels] || iq.budget}
+                    </span>
                     <span>{dateStr}</span>
                   </div>
                 </div>
@@ -525,9 +552,7 @@ export default function AdminInquiriesPage() {
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-4 border-b border-border">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <h2 className="text-h3 font-semibold text-text">
-                      {selectedInquiry.fullName}
-                    </h2>
+                    <h2 className="text-h3 font-semibold text-text">{selectedInquiry.fullName}</h2>
                     <Badge variant="default" size="sm">
                       {selectedInquiry.company || 'Individual'}
                     </Badge>
@@ -547,7 +572,11 @@ export default function AdminInquiriesPage() {
                       aria-label="Copy email"
                       className="text-text-subtle hover:text-text p-1 rounded"
                     >
-                      {copiedId ? <Check className="w-3 h-3 text-success" /> : <Copy className="w-3 h-3" />}
+                      {copiedId ? (
+                        <Check className="w-3 h-3 text-success" />
+                      ) : (
+                        <Copy className="w-3 h-3" />
+                      )}
                     </button>
                   </div>
                 </div>
@@ -574,19 +603,24 @@ export default function AdminInquiriesPage() {
                 <div>
                   <div className="text-caption text-text-subtle">Target Solution</div>
                   <div className="font-medium text-text mt-0.5 truncate">
-                    {ServiceTypeLabels[selectedInquiry.serviceType as keyof typeof ServiceTypeLabels] || selectedInquiry.serviceType}
+                    {ServiceTypeLabels[
+                      selectedInquiry.serviceType as keyof typeof ServiceTypeLabels
+                    ] || selectedInquiry.serviceType}
                   </div>
                 </div>
                 <div>
                   <div className="text-caption text-text-subtle">Indicative Budget</div>
                   <div className="font-medium text-text mt-0.5 truncate">
-                    {BudgetRangeLabels[selectedInquiry.budget as keyof typeof BudgetRangeLabels] || selectedInquiry.budget}
+                    {BudgetRangeLabels[selectedInquiry.budget as keyof typeof BudgetRangeLabels] ||
+                      selectedInquiry.budget}
                   </div>
                 </div>
                 <div>
                   <div className="text-caption text-text-subtle">Timeline</div>
                   <div className="font-medium text-text mt-0.5 truncate">
-                    {TimelineOptionLabels[selectedInquiry.timeline as keyof typeof TimelineOptionLabels] || selectedInquiry.timeline}
+                    {TimelineOptionLabels[
+                      selectedInquiry.timeline as keyof typeof TimelineOptionLabels
+                    ] || selectedInquiry.timeline}
                   </div>
                 </div>
               </div>
@@ -639,7 +673,12 @@ export default function AdminInquiriesPage() {
                     >
                       <div className="flex items-center justify-between text-caption font-mono text-text-subtle">
                         <span className="font-semibold text-text">{n.authorName || 'Admin'}</span>
-                        <span>{new Date(n.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                        <span>
+                          {new Date(n.createdAt).toLocaleTimeString([], {
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })}
+                        </span>
                       </div>
                       <p className="text-text-muted text-caption leading-relaxed">{n.body}</p>
                     </div>

@@ -36,9 +36,7 @@ export const ProcessTimelineSection: React.FC = () => {
                   {String(stage.step).padStart(2, '0')}
                 </span>
                 <h3 className="text-h3 text-text">{stage.title}</h3>
-                <p className="text-caption text-text-muted font-normal">
-                  {stage.summary}
-                </p>
+                <p className="text-caption text-text-muted font-normal">{stage.summary}</p>
               </li>
             ))}
           </ol>

@@ -30,8 +30,7 @@ export const homeContent = {
   processTimeline: {
     eyebrow: 'How we work',
     title: 'Five clear steps from scope to launch',
-    description:
-      'Written specifications, weekly demos, and predictable milestone handoffs.',
+    description: 'Written specifications, weekly demos, and predictable milestone handoffs.',
     linkLabel: 'Explore the process',
   },
   featuredProduct: {

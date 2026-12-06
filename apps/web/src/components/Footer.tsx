@@ -37,9 +37,7 @@ export const Footer: React.FC = () => {
           {footerColumns.map((column, index) => (
             <div
               key={column.heading}
-              className={
-                index === 1 ? 'lg:col-span-3 space-y-3' : 'lg:col-span-2 space-y-3'
-              }
+              className={index === 1 ? 'lg:col-span-3 space-y-3' : 'lg:col-span-2 space-y-3'}
             >
               <h3 className="text-caption text-text">{column.heading}</h3>
               <ul className="space-y-2">
@@ -59,9 +57,7 @@ export const Footer: React.FC = () => {
         </div>
 
         <div className="pt-6">
-          <p className="text-caption text-text-subtle font-normal">
-            {siteMeta.copyright}
-          </p>
+          <p className="text-caption text-text-subtle font-normal">{siteMeta.copyright}</p>
         </div>
       </Container>
     </footer>

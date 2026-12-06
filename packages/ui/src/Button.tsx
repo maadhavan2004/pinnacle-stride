@@ -21,7 +21,8 @@ const baseStyles =
 const variantClasses: Record<ButtonVariant, string> = {
   primary: 'bg-accent text-accent-fg hover:bg-accent-hover border border-transparent',
   secondary: 'bg-surface text-text border border-border-control hover:bg-surface-hover',
-  ghost: 'bg-transparent text-text-muted hover:text-text hover:bg-surface-hover border border-transparent',
+  ghost:
+    'bg-transparent text-text-muted hover:text-text hover:bg-surface-hover border border-transparent',
   link: 'bg-transparent text-accent-ink hover:underline underline-offset-4 p-0 h-auto min-h-0 border border-transparent',
 };
 

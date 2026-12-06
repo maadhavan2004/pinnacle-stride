@@ -23,22 +23,13 @@ module.exports = {
         'var(--fs-display)',
         { lineHeight: '1.05', letterSpacing: '-0.03em', fontWeight: '600' },
       ],
-      h2: [
-        'var(--fs-h2)',
-        { lineHeight: '1.15', letterSpacing: '-0.02em', fontWeight: '600' },
-      ],
-      h3: [
-        'var(--fs-h3)',
-        { lineHeight: '1.3', letterSpacing: '-0.01em', fontWeight: '600' },
-      ],
+      h2: ['var(--fs-h2)', { lineHeight: '1.15', letterSpacing: '-0.02em', fontWeight: '600' }],
+      h3: ['var(--fs-h3)', { lineHeight: '1.3', letterSpacing: '-0.01em', fontWeight: '600' }],
       'body-lg': [
         'var(--fs-body-lg)',
         { lineHeight: '1.6', letterSpacing: '0em', fontWeight: '400' },
       ],
-      body: [
-        'var(--fs-body)',
-        { lineHeight: '1.65', letterSpacing: '0em', fontWeight: '400' },
-      ],
+      body: ['var(--fs-body)', { lineHeight: '1.65', letterSpacing: '0em', fontWeight: '400' }],
       caption: [
         'var(--fs-caption)',
         { lineHeight: '1.5', letterSpacing: '0em', fontWeight: '500' },

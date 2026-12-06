@@ -13,14 +13,9 @@ export const FinalCtaSection: React.FC = () => {
         <RevealOnScroll>
           <div className="max-w-[640px]">
             <h2 className="text-h2 text-text">{finalCta.title}</h2>
-            <p className="mt-4 text-body-lg text-text-muted">
-              {finalCta.description}
-            </p>
+            <p className="mt-4 text-body-lg text-text-muted">{finalCta.description}</p>
             <div className="mt-8 flex flex-wrap items-center gap-6">
-              <Link
-                href="/contact"
-                className={buttonVariants({ variant: 'primary', size: 'lg' })}
-              >
+              <Link href="/contact" className={buttonVariants({ variant: 'primary', size: 'lg' })}>
                 <span>{finalCta.ctaLabel}</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Link>

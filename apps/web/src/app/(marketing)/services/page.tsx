@@ -1,14 +1,7 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import {
-  Container,
-  Section,
-  Card,
-  Badge,
-  RevealOnScroll,
-  buttonVariants,
-} from '@ps/ui';
+import { Container, Section, Card, Badge, RevealOnScroll, buttonVariants } from '@ps/ui';
 import { servicesData } from '@ps/content';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
 
@@ -25,14 +18,13 @@ export default function ServicesPage() {
       <Section>
         <Container>
           <div className="max-w-[720px] space-y-4">
-            <span className="block text-caption font-medium text-accent-ink">
-              Services
-            </span>
+            <span className="block text-caption font-medium text-accent-ink">Services</span>
             <h1 className="text-display font-semibold tracking-tight text-text">
               Software built for real operational needs.
             </h1>
             <p className="text-body-lg text-text-muted leading-relaxed">
-              We partner with founders and teams to build fast websites, full-stack applications, and reliable AI systems scoped honestly to your goals, timeline, and budget.
+              We partner with founders and teams to build fast websites, full-stack applications,
+              and reliable AI systems scoped honestly to your goals, timeline, and budget.
             </p>
           </div>
         </Container>
@@ -51,27 +43,17 @@ export default function ServicesPage() {
                         <span className="text-caption font-medium text-accent-ink tabular-nums">
                           0{index + 1}
                         </span>
-                        <Badge variant="default">
-                          {service.serviceType.replace('_', ' ')}
-                        </Badge>
+                        <Badge variant="default">{service.serviceType.replace('_', ' ')}</Badge>
                       </div>
 
-                      <h2 className="text-h2 font-semibold text-text">
-                        {service.title}
-                      </h2>
+                      <h2 className="text-h2 font-semibold text-text">{service.title}</h2>
 
-                      <p className="text-body-lg text-text font-medium">
-                        {service.tagline}
-                      </p>
+                      <p className="text-body-lg text-text font-medium">{service.tagline}</p>
 
-                      <p className="text-body text-text-muted leading-relaxed">
-                        {service.summary}
-                      </p>
+                      <p className="text-body text-text-muted leading-relaxed">{service.summary}</p>
 
                       <div className="pt-2 space-y-1.5">
-                        <div className="text-caption font-medium text-text">
-                          Problem addressed
-                        </div>
+                        <div className="text-caption font-medium text-text">Problem addressed</div>
                         <p className="text-body text-text-muted leading-relaxed p-3.5 rounded-lg bg-bg border border-border">
                           {service.problemSolved}
                         </p>
@@ -96,9 +78,7 @@ export default function ServicesPage() {
 
                     <div className="w-full lg:w-80 space-y-5 p-5 rounded-lg bg-bg border border-border">
                       <div className="space-y-3">
-                        <h3 className="text-caption font-medium text-text">
-                          What we build
-                        </h3>
+                        <h3 className="text-caption font-medium text-text">What we build</h3>
                         <ul className="space-y-2">
                           {service.whatWeBuild.map((item, i) => (
                             <li
@@ -116,9 +96,7 @@ export default function ServicesPage() {
                       </div>
 
                       <div className="pt-4 border-t border-border space-y-2">
-                        <div className="text-caption font-medium text-text-subtle">
-                          Core stack
-                        </div>
+                        <div className="text-caption font-medium text-text-subtle">Core stack</div>
                         <div className="flex flex-wrap gap-1.5">
                           {service.techFocus.map((tech) => (
                             <span
@@ -151,10 +129,7 @@ export default function ServicesPage() {
                 Tell us what you are trying to solve and we will recommend a straightforward scope.
               </p>
             </div>
-            <Link
-              href="/contact"
-              className={buttonVariants({ size: 'lg', variant: 'primary' })}
-            >
+            <Link href="/contact" className={buttonVariants({ size: 'lg', variant: 'primary' })}>
               <span>Start a project</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </Link>

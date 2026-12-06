@@ -1,14 +1,7 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import {
-  Container,
-  Section,
-  Card,
-  Badge,
-  RevealOnScroll,
-  buttonVariants,
-} from '@ps/ui';
+import { Container, Section, Card, Badge, RevealOnScroll, buttonVariants } from '@ps/ui';
 import { productsData } from '@ps/content';
 import { ArrowRight, CheckCircle2, Database, Lock, Search, ShieldCheck } from 'lucide-react';
 
@@ -44,7 +37,8 @@ export default function ProductsPage() {
               Software built for real workflows.
             </h1>
             <p className="text-body-lg text-text-muted leading-relaxed">
-              We build and operate our own software tools alongside client work, keeping our engineering standards sharp and grounded in production realities.
+              We build and operate our own software tools alongside client work, keeping our
+              engineering standards sharp and grounded in production realities.
             </p>
           </div>
         </Container>
@@ -66,22 +60,19 @@ export default function ProductsPage() {
                         In development
                       </Badge>
                     </div>
-                    <h2 className="text-h2 font-semibold text-text">
-                      {activeProduct.name}
-                    </h2>
-                    <p className="text-body-lg font-medium text-text">
-                      {activeProduct.tagline}
-                    </p>
+                    <h2 className="text-h2 font-semibold text-text">{activeProduct.name}</h2>
+                    <p className="text-body-lg font-medium text-text">{activeProduct.tagline}</p>
                   </div>
 
                   <p className="text-body text-text-muted leading-relaxed">
-                    A private, self-hosted Retrieval-Augmented Generation (RAG) platform that connects to your internal technical documentation, repositories, PDFs, and architecture specifications so teams get direct answers without sending confidential code to external providers.
+                    A private, self-hosted Retrieval-Augmented Generation (RAG) platform that
+                    connects to your internal technical documentation, repositories, PDFs, and
+                    architecture specifications so teams get direct answers without sending
+                    confidential code to external providers.
                   </p>
 
                   <div className="p-4 rounded-lg bg-bg border border-border space-y-1.5">
-                    <div className="text-caption font-medium text-text">
-                      The problem it solves
-                    </div>
+                    <div className="text-caption font-medium text-text">The problem it solves</div>
                     <p className="text-body text-text-muted leading-relaxed">
                       {activeProduct.problem}
                     </p>
@@ -89,9 +80,7 @@ export default function ProductsPage() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="p-4 rounded-lg bg-bg border border-border space-y-1.5">
-                      <div className="text-caption font-medium text-text">
-                        Target users
-                      </div>
+                      <div className="text-caption font-medium text-text">Target users</div>
                       <p className="text-caption text-text-muted leading-relaxed">
                         {activeProduct.targetUsers ||
                           'Engineering leads, architects, support teams, and operators.'}
@@ -99,25 +88,19 @@ export default function ProductsPage() {
                     </div>
 
                     <div className="p-4 rounded-lg bg-bg border border-border space-y-1.5">
-                      <div className="text-caption font-medium text-text">
-                        Expected value
-                      </div>
+                      <div className="text-caption font-medium text-text">Expected value</div>
                       <p className="text-caption text-text-muted leading-relaxed">
-                        Grounded answers with sentence-level citations and complete data privacy via local models.
+                        Grounded answers with sentence-level citations and complete data privacy via
+                        local models.
                       </p>
                     </div>
                   </div>
 
                   <div className="space-y-3">
-                    <h3 className="text-caption font-medium text-text">
-                      Key capabilities
-                    </h3>
+                    <h3 className="text-caption font-medium text-text">Key capabilities</h3>
                     <ul className="space-y-2">
                       {activeProduct.features.map((feature, i) => (
-                        <li
-                          key={i}
-                          className="flex items-start gap-2.5 text-body text-text-muted"
-                        >
+                        <li key={i} className="flex items-start gap-2.5 text-body text-text-muted">
                           <CheckCircle2
                             className="w-4 h-4 text-accent-ink shrink-0 mt-1"
                             aria-hidden="true"
@@ -134,9 +117,7 @@ export default function ProductsPage() {
                   <div className="p-6 rounded-xl bg-bg border border-border space-y-5">
                     <div className="flex items-center justify-between pb-4 border-b border-border">
                       <div>
-                        <div className="text-body font-semibold text-text">
-                          StrideFlow Engine
-                        </div>
+                        <div className="text-body font-semibold text-text">StrideFlow Engine</div>
                         <div className="text-caption font-mono text-text-subtle">
                           Hybrid RAG Stack
                         </div>
@@ -202,7 +183,8 @@ export default function ProductsPage() {
                 Encountering a workflow bottleneck?
               </h2>
               <p className="text-body text-text-muted max-w-md mx-auto leading-relaxed">
-                If your team runs into a recurring operational problem without good tooling, tell us about it.
+                If your team runs into a recurring operational problem without good tooling, tell us
+                about it.
               </p>
               <div className="pt-2">
                 <Link

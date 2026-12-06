@@ -21,9 +21,7 @@ const categories: { label: string; value: string }[] = [
 export const ProjectFilterGrid: React.FC<Props> = ({ projects }) => {
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
 
-  const activeProjects = projects.filter(
-    (p) => p.slug !== 'internal-knowledge-rag-assistant'
-  );
+  const activeProjects = projects.filter((p) => p.slug !== 'internal-knowledge-rag-assistant');
 
   const filteredProjects =
     selectedCategory === 'ALL'

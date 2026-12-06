@@ -17,14 +17,13 @@ export default function ContactPage() {
         <Container>
           <div className="max-w-[560px] mx-auto space-y-8">
             <div className="space-y-3">
-              <span className="block text-caption font-medium text-accent-ink">
-                Contact
-              </span>
+              <span className="block text-caption font-medium text-accent-ink">Contact</span>
               <h1 className="text-display font-semibold tracking-tight text-text">
                 Start a project.
               </h1>
               <p className="text-body-lg text-text-muted leading-relaxed">
-                Tell us what you want to build. We review every inquiry directly and reply with an honest scope assessment within two business days.
+                Tell us what you want to build. We review every inquiry directly and reply with an
+                honest scope assessment within two business days.
               </p>
             </div>
 
@@ -45,7 +44,8 @@ export default function ContactPage() {
                   aria-hidden="true"
                 />
                 <span>
-                  Your specifications stay confidential. Mutual NDAs are available on request, and we only scope work we can deliver well.
+                  Your specifications stay confidential. Mutual NDAs are available on request, and
+                  we only scope work we can deliver well.
                 </span>
               </div>
               <div className="flex items-center gap-2.5">

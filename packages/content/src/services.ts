@@ -18,7 +18,8 @@ export const servicesData: ServiceItem[] = [
     slug: 'websites-business-solutions',
     serviceType: 'BUSINESS_WEBSITE',
     title: 'Websites & Business Solutions',
-    tagline: 'High-performance, accessible, search-optimised websites engineered for measurable business conversion.',
+    tagline:
+      'High-performance, accessible, search-optimised websites engineered for measurable business conversion.',
     summary:
       'We craft tailored digital front-doors, portals, and lead engines using modern web architectures that load in milliseconds, respect accessibility, and convert qualified visitors.',
     problemSolved:
@@ -42,7 +43,8 @@ export const servicesData: ServiceItem[] = [
     slug: 'full-stack-development',
     serviceType: 'FULL_STACK_APP',
     title: 'Full-Stack Application Development',
-    tagline: 'Production-ready, type-safe web applications engineered for resilience and maintainability.',
+    tagline:
+      'Production-ready, type-safe web applications engineered for resilience and maintainability.',
     summary:
       'From complex SaaS MVPs to internal workflow dashboards, we build decoupled systems using TypeScript across the entire stack with clean modular architecture.',
     problemSolved:
@@ -66,7 +68,8 @@ export const servicesData: ServiceItem[] = [
     slug: 'ai-machine-learning',
     serviceType: 'AI_ML',
     title: 'AI & Machine Learning',
-    tagline: 'Practical machine learning systems integrated directly into your existing business workflows.',
+    tagline:
+      'Practical machine learning systems integrated directly into your existing business workflows.',
     summary:
       'We design and deploy predictive models, intelligent classification pipelines, and real-time inference endpoints that solve practical operational bottlenecks.',
     problemSolved:
@@ -107,14 +110,21 @@ export const servicesData: ServiceItem[] = [
       'Full audit trails capturing prompts, context chunks, and agent decisions',
       'Model evaluation harnesses and regression suites',
     ],
-    techFocus: ['LangChain / LlamaIndex', 'OpenAI / Anthropic / Gemini APIs', 'pgvector', 'Redis', 'NestJS'],
+    techFocus: [
+      'LangChain / LlamaIndex',
+      'OpenAI / Anthropic / Gemini APIs',
+      'pgvector',
+      'Redis',
+      'NestJS',
+    ],
     scopingNote: "We scope projects to our team's real skills, timeline, and resources.",
   },
   {
     slug: 'cloud-deployment-integrations',
     serviceType: 'OTHER_CONSULTATION',
     title: 'Cloud, Deployment & Integrations',
-    tagline: 'Reproducible infrastructure, automated CI/CD, and robust third-party system integrations.',
+    tagline:
+      'Reproducible infrastructure, automated CI/CD, and robust third-party system integrations.',
     summary:
       'We containerise applications, establish zero-downtime deployment pipelines, harden production servers, and bridge third-party APIs into clean unified data layers.',
     problemSolved:

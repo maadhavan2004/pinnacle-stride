@@ -5,7 +5,13 @@ export const teamMembersData: TeamMember[] = [
     fullName: 'Aarav Sharma',
     roleTitle: 'Founder & Systems Architect',
     bio: 'Leads technical architecture, cloud infrastructure, container orchestration, and security hardening. Focused on building rock-solid, verifiable software that scales without unnecessary complexity.',
-    interests: ['Distributed Systems', 'PostgreSQL Internals', 'Rust & Go', 'Infrastructure as Code', 'Network Security'],
+    interests: [
+      'Distributed Systems',
+      'PostgreSQL Internals',
+      'Rust & Go',
+      'Infrastructure as Code',
+      'Network Security',
+    ],
     links: {
       github: 'https://github.com/pinnaclestride',
       linkedin: 'https://linkedin.com/company/pinnaclestride',
@@ -17,7 +23,13 @@ export const teamMembersData: TeamMember[] = [
     fullName: 'Rohan Mehta',
     roleTitle: 'Full-Stack Software Engineer',
     bio: 'Specialises in type-safe TypeScript architectures, robust NestJS backend modules, relational data modeling with Prisma, and resilient background queues.',
-    interests: ['TypeScript Strict Mode', 'NestJS & Fastify', 'API Contract Design', 'Event-Driven Queues', 'Database Indexing'],
+    interests: [
+      'TypeScript Strict Mode',
+      'NestJS & Fastify',
+      'API Contract Design',
+      'Event-Driven Queues',
+      'Database Indexing',
+    ],
     links: {
       github: 'https://github.com/pinnaclestride',
       linkedin: 'https://linkedin.com/company/pinnaclestride',
@@ -29,7 +41,13 @@ export const teamMembersData: TeamMember[] = [
     fullName: 'Priya Nair',
     roleTitle: 'AI & Data Specialist',
     bio: 'Designs grounded retrieval-augmented generation (RAG) pipelines, semantic embeddings, and machine learning inference services with strict deterministic guardrails.',
-    interests: ['LLM Guardrails', 'Vector Search & pgvector', 'PyTorch & Transformers', 'Data Engineering', 'Evaluation Harnesses'],
+    interests: [
+      'LLM Guardrails',
+      'Vector Search & pgvector',
+      'PyTorch & Transformers',
+      'Data Engineering',
+      'Evaluation Harnesses',
+    ],
     links: {
       github: 'https://github.com/pinnaclestride',
       linkedin: 'https://linkedin.com/company/pinnaclestride',
@@ -41,7 +59,13 @@ export const teamMembersData: TeamMember[] = [
     fullName: 'Ananya Verma',
     roleTitle: 'Product & Design Lead',
     bio: 'Drives product strategy, interaction design, WCAG 2.2 AA accessibility, and design token architecture. Crafts digital experiences that convey clarity, trust, and speed.',
-    interests: ['Design Systems', 'Web Accessibility (a11y)', 'Interaction Design', 'Conversion Optimisation', 'Microcopy'],
+    interests: [
+      'Design Systems',
+      'Web Accessibility (a11y)',
+      'Interaction Design',
+      'Conversion Optimisation',
+      'Microcopy',
+    ],
     links: {
       github: 'https://github.com/pinnaclestride',
       linkedin: 'https://linkedin.com/company/pinnaclestride',
@@ -63,23 +87,28 @@ export const companyOverview = {
   values: [
     {
       title: 'Product Mindset',
-      description: 'We build and own real products, giving us direct empathy for shipping, user feedback, iteration, and long-term maintenance.',
+      description:
+        'We build and own real products, giving us direct empathy for shipping, user feedback, iteration, and long-term maintenance.',
     },
     {
       title: 'Honest Scoping',
-      description: 'We scope projects to our team’s real skills, timeline, and resources. We never promise every solution in every technology.',
+      description:
+        'We scope projects to our team’s real skills, timeline, and resources. We never promise every solution in every technology.',
     },
     {
       title: 'Transparent Process',
-      description: 'Five clear stages from discovery to maintenance. No surprise costs, opaque black boxes, or hidden vendor lock-in.',
+      description:
+        'Five clear stages from discovery to maintenance. No surprise costs, opaque black boxes, or hidden vendor lock-in.',
     },
     {
       title: 'Accessibility & Performance',
-      description: 'Fast, lightweight code loading in under 2 seconds, meeting WCAG 2.2 AA standards so everyone can access your software.',
+      description:
+        'Fast, lightweight code loading in under 2 seconds, meeting WCAG 2.2 AA standards so everyone can access your software.',
     },
     {
       title: 'Privacy by Design',
-      description: 'Minimal data collection, cookieless privacy-conscious analytics, and strict security posture to safeguard your business and users.',
+      description:
+        'Minimal data collection, cookieless privacy-conscious analytics, and strict security posture to safeguard your business and users.',
     },
   ],
   remoteFirstStatement:

@@ -57,9 +57,7 @@ export const Logo: React.FC<LogoProps> = ({
             Pinnacle<span className="text-text-muted font-normal">Stride</span>
           </span>
           {showSubtext && (
-            <span className="text-caption text-text-subtle mt-1">
-              Software Engineering
-            </span>
+            <span className="text-caption text-text-subtle mt-1">Software Engineering</span>
           )}
         </div>
       )}

@@ -10,10 +10,7 @@ interface ThemeToggleProps {
   showLabel?: boolean;
 }
 
-export const ThemeToggle: React.FC<ThemeToggleProps> = ({
-  className,
-  showLabel = false,
-}) => {
+export const ThemeToggle: React.FC<ThemeToggleProps> = ({ className, showLabel = false }) => {
   const themeCtx = useOptionalTheme();
   const [mounted, setMounted] = useState(false);
 
@@ -53,9 +50,7 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({
         <span className={showLabel ? '' : 'sr-only'}>{actionLabel}</span>
       </span>
       {showLabel && (
-        <span className="text-caption text-text-subtle">
-          {isLight ? 'Light' : 'Dark'}
-        </span>
+        <span className="text-caption text-text-subtle">{isLight ? 'Light' : 'Dark'}</span>
       )}
     </button>
   );

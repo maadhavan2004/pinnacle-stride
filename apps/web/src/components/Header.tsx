@@ -101,21 +101,17 @@ export const Header: React.FC = () => {
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [mobileMenuOpen]);
 
-  const handleServicesButtonKeyDown = useCallback(
-    (e: React.KeyboardEvent<HTMLButtonElement>) => {
-      if (e.key === 'ArrowDown') {
-        e.preventDefault();
-        setServicesOpen(true);
-        requestAnimationFrame(() => {
-          const firstLink = dropdownRef.current?.querySelector<HTMLAnchorElement>(
-            '#services-menu a[href]'
-          );
-          firstLink?.focus();
-        });
-      }
-    },
-    []
-  );
+  const handleServicesButtonKeyDown = useCallback((e: React.KeyboardEvent<HTMLButtonElement>) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setServicesOpen(true);
+      requestAnimationFrame(() => {
+        const firstLink =
+          dropdownRef.current?.querySelector<HTMLAnchorElement>('#services-menu a[href]');
+        firstLink?.focus();
+      });
+    }
+  }, []);
 
   const isServicesActive = pathname.startsWith('/services');
 
@@ -202,8 +198,7 @@ export const Header: React.FC = () => {
             </div>
 
             {primaryNavItems.map((item) => {
-              const active =
-                pathname === item.href || pathname.startsWith(`${item.href}/`);
+              const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
               return (
                 <Link
                   key={item.href}
@@ -224,10 +219,7 @@ export const Header: React.FC = () => {
           <div className="flex items-center gap-3">
             <div className="hidden md:flex items-center gap-3">
               <ThemeToggle />
-              <Link
-                href="/contact"
-                className={buttonVariants({ variant: 'primary', size: 'sm' })}
-              >
+              <Link href="/contact" className={buttonVariants({ variant: 'primary', size: 'sm' })}>
                 Start a project
               </Link>
             </div>
@@ -288,8 +280,7 @@ export const Header: React.FC = () => {
 
             <div className="space-y-1 pt-2 border-t border-border">
               {primaryNavItems.map((item) => {
-                const active =
-                  pathname === item.href || pathname.startsWith(`${item.href}/`);
+                const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
                 return (
                   <Link
                     key={item.href}

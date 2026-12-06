@@ -23,13 +23,9 @@ export default function Error({
             <AlertTriangle className="w-5 h-5" aria-hidden="true" />
           </div>
 
-          <span className="block text-caption font-medium text-danger">
-            500 · Unexpected error
-          </span>
+          <span className="block text-caption font-medium text-danger">500 · Unexpected error</span>
 
-          <h1 className="text-h2 font-semibold tracking-tight text-text">
-            Something went wrong
-          </h1>
+          <h1 className="text-h2 font-semibold tracking-tight text-text">Something went wrong</h1>
 
           <p className="text-body text-text-muted max-w-md mx-auto leading-relaxed">
             Our error log recorded this issue. You can try loading this view again.

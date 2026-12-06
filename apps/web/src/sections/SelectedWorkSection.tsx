@@ -1,7 +1,15 @@
 import React from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
-import { Badge, Card, Container, RevealOnScroll, Section, SectionHeading, buttonVariants } from '@ps/ui';
+import {
+  Badge,
+  Card,
+  Container,
+  RevealOnScroll,
+  Section,
+  SectionHeading,
+  buttonVariants,
+} from '@ps/ui';
 import { homeContent, projectsData } from '@ps/content';
 
 export const SelectedWorkSection: React.FC = () => {
@@ -53,9 +61,7 @@ export const SelectedWorkSection: React.FC = () => {
             ))}
           </div>
 
-          <p className="mt-8 text-caption text-text-subtle">
-            {selectedWork.stackSummary}
-          </p>
+          <p className="mt-8 text-caption text-text-subtle">{selectedWork.stackSummary}</p>
         </RevealOnScroll>
       </Container>
     </Section>

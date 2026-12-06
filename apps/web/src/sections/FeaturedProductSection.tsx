@@ -1,7 +1,15 @@
 import React from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
-import { Badge, Card, Container, RevealOnScroll, Section, SectionHeading, buttonVariants } from '@ps/ui';
+import {
+  Badge,
+  Card,
+  Container,
+  RevealOnScroll,
+  Section,
+  SectionHeading,
+  buttonVariants,
+} from '@ps/ui';
 import { homeContent, productsData } from '@ps/content';
 
 export const FeaturedProductSection: React.FC = () => {
@@ -17,10 +25,7 @@ export const FeaturedProductSection: React.FC = () => {
     <Section>
       <Container>
         <RevealOnScroll>
-          <SectionHeading
-            eyebrow={featuredProduct.eyebrow}
-            title={featuredProduct.title}
-          />
+          <SectionHeading eyebrow={featuredProduct.eyebrow} title={featuredProduct.title} />
 
           <Card className="mt-8 p-6 sm:p-8">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">

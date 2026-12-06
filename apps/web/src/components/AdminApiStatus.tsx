@@ -47,8 +47,8 @@ export const AdminApiStatus: React.FC<{ variant?: 'badge' | 'sidebar' }> = ({
               probe.status === 'live'
                 ? 'text-success'
                 : probe.status === 'offline'
-                ? 'text-danger'
-                : 'text-text-muted'
+                  ? 'text-danger'
+                  : 'text-text-muted'
             }`}
           >
             {probe.status === 'live' ? 'online' : probe.status === 'offline' ? 'offline' : '...'}
@@ -71,16 +71,16 @@ export const AdminApiStatus: React.FC<{ variant?: 'badge' | 'sidebar' }> = ({
           probe.status === 'live'
             ? 'bg-success'
             : probe.status === 'offline'
-            ? 'bg-danger'
-            : 'bg-warning animate-pulse'
+              ? 'bg-danger'
+              : 'bg-warning animate-pulse'
         }`}
       />
       <span>
         {probe.status === 'live'
           ? `API Live${probe.latencyMs !== null ? ` (${probe.latencyMs}ms)` : ''}`
           : probe.status === 'offline'
-          ? 'API Offline'
-          : 'Checking API...'}
+            ? 'API Offline'
+            : 'Checking API...'}
       </span>
     </div>
   );
