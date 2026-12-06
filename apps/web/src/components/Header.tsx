@@ -175,7 +175,7 @@ export const Header: React.FC = () => {
       }}
       className={cn(
         'sticky top-0 z-40 w-full bg-bg pt-[env(safe-area-inset-top)] transition-transform duration-base ease-out',
-        isHeaderHidden ? '-translate-y-full' : 'translate-y-0'
+        isHeaderHidden ? '-translate-y-full' : mobileMenuOpen ? 'transform-none' : 'translate-y-0'
       )}
     >
       <Container>
@@ -327,7 +327,7 @@ export const Header: React.FC = () => {
           role="dialog"
           aria-modal="true"
           aria-label="Mobile navigation"
-          className="md:hidden fixed inset-x-0 top-16 bottom-0 z-50 bg-bg border-t border-border overflow-y-auto px-4 py-6"
+          className="md:hidden fixed inset-x-0 top-16 bottom-0 h-[calc(100dvh-4rem)] z-50 bg-bg border-t border-border overflow-y-auto px-4 py-6"
         >
           <div className="space-y-6">
             <div className="space-y-1 ps-mobile-stagger">
