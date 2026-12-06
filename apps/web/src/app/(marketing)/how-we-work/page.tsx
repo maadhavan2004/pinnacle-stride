@@ -3,6 +3,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Container, Section, SectionHeading, Card, buttonVariants } from '@ps/ui';
 import { Reveal } from '@/components/motion';
+import { Accordion } from '@/components/micro/Accordion';
+import { HighlightMark } from '@/components/micro/HighlightMark';
 import { processContent } from '@ps/content';
 import { ArrowRight, Clock } from 'lucide-react';
 
@@ -154,17 +156,16 @@ export default function HowWeWorkPage() {
                 description={processContent.faqsSection.description}
               />
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {processContent.faqsSection.items.map((faq) => (
-                  <Card key={faq.question} className="p-6 space-y-2">
-                    <span className="block text-caption font-medium text-accent-ink">
-                      {faq.topic}
-                    </span>
-                    <h3 className="text-body-lg font-semibold text-text">{faq.question}</h3>
-                    <p className="text-body text-text-muted leading-relaxed">{faq.answerMd}</p>
-                  </Card>
-                ))}
-              </div>
+              <div className="h-px bg-border ps-divider-draw" aria-hidden="true" />
+
+              <Accordion
+                items={processContent.faqsSection.items.map((faq, index) => ({
+                  id: `faq-${index}`,
+                  topic: faq.topic,
+                  question: faq.question,
+                  answer: faq.answerMd,
+                }))}
+              />
             </div>
           </Reveal>
         </Container>
@@ -177,7 +178,10 @@ export default function HowWeWorkPage() {
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
               <div className="space-y-2 max-w-[560px]">
                 <h2 className="text-h2 font-semibold text-text">{processContent.cta.title}</h2>
-                <p className="text-body text-text-muted">{processContent.cta.description}</p>
+                <p className="text-body text-text-muted">
+                  Share your goals and constraints. We will respond within{' '}
+                  <HighlightMark>two business days</HighlightMark>.
+                </p>
               </div>
 
               <div className="flex flex-wrap items-center gap-3 shrink-0">

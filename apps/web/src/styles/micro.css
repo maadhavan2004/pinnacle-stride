@@ -274,3 +274,140 @@
 .ps-float-wrap:has(textarea:not(:placeholder-shown)) .ps-float-label {
   transform: translateY(-0.625rem) scale(0.85);
 }
+
+/* Tier 3: FAQ Accordion (grid-template-rows 0fr -> 1fr + plus morph + no-JS fallback) */
+.ps-accordion-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--dur-base) var(--ease-out);
+}
+
+.ps-accordion-panel[data-open='true'] {
+  grid-template-rows: 1fr;
+}
+
+.ps-accordion-inner {
+  min-height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  transition: visibility 0s linear var(--dur-base);
+}
+
+.ps-accordion-panel[data-open='true'] .ps-accordion-inner {
+  visibility: visible;
+  transition: visibility 0s linear 0s;
+}
+
+.ps-accordion-plus {
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
+.ps-accordion-trigger[aria-expanded='true'] .ps-accordion-plus {
+  transform: rotate(45deg);
+}
+
+html:not(.js) .ps-accordion-panel {
+  grid-template-rows: 1fr;
+}
+
+html:not(.js) .ps-accordion-panel .ps-accordion-inner {
+  visibility: visible;
+}
+
+/* Tier 3: FilterTabs sliding highlight pill (translateX only, never animate width) */
+.ps-filter-pill {
+  width: var(--pill-w, 0px);
+  transform: translateX(var(--pill-x, 0px));
+  transition:
+    transform var(--dur-base) var(--ease-out),
+    opacity var(--dur-fast) var(--ease-out);
+}
+
+@keyframes ps-grid-fade-in {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ps-grid-fade {
+    animation: ps-grid-fade-in var(--dur-fast) var(--ease-out) both;
+  }
+}
+
+/* Tier 3: Editorial HighlightMark & Hairline Divider Draw (via Reveal or immediate) */
+.ps-highlight-mark {
+  position: relative;
+  display: inline;
+  z-index: 0;
+}
+
+.ps-highlight-mark::before {
+  content: '';
+  position: absolute;
+  inset: 0.08em -0.15em 0.02em;
+  border-radius: 0.25rem;
+  background-color: rgb(var(--accent-rgb) / 0.12);
+  transform-origin: left center;
+  transform: scaleX(1);
+  z-index: -1;
+  pointer-events: none;
+}
+
+html.js .ps-reveal.ps-highlight-mark[data-revealed='false'] {
+  opacity: 1;
+  transform: none;
+}
+
+.ps-divider-draw {
+  transform-origin: left center;
+  transform: scaleX(1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.js .ps-reveal[data-revealed='false'] .ps-highlight-mark::before,
+  html.js .ps-reveal.ps-highlight-mark[data-revealed='false']::before {
+    transform: scaleX(0);
+  }
+
+  html.js .ps-reveal[data-revealed='true'] .ps-highlight-mark::before,
+  html.js .ps-reveal.ps-highlight-mark[data-revealed='true']::before {
+    transform: scaleX(1);
+    transition: transform var(--dur-slow) var(--ease-out) 120ms;
+  }
+
+  html.js .ps-reveal[data-revealed='false'] .ps-divider-draw {
+    transform: scaleX(0);
+  }
+
+  html.js .ps-reveal[data-revealed='true'] .ps-divider-draw {
+    transform: scaleX(1);
+    transition: transform var(--dur-slow) var(--ease-out);
+  }
+}
+
+/* Tier 3: Process timeline active step pop (scroll-linked where supported) */
+@keyframes ps-step-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .ps-timeline-step-active {
+      transform-origin: center;
+      animation: ps-step-pop linear both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 55%;
+    }
+  }
+}

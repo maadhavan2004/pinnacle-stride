@@ -2,6 +2,7 @@ import React from 'react';
 import type { Metadata } from 'next';
 import { Container, Section, SectionHeading, Card } from '@ps/ui';
 import { Reveal } from '@/components/motion';
+import { HighlightMark } from '@/components/micro/HighlightMark';
 import { companyOverview, teamMembersData } from '@ps/content';
 
 export const metadata: Metadata = {
@@ -14,8 +15,12 @@ export default function AboutPage() {
   const focusSummaries = [
     {
       title: 'Who we are',
-      description:
-        'A focused team of full-stack engineers and product builders who prioritise strict type safety, open tools, and long-term maintainability.',
+      description: (
+        <>
+          A focused team of full-stack engineers and product builders who prioritise strict type
+          safety, open tools, and <HighlightMark>long-term maintainability</HighlightMark>.
+        </>
+      ),
     },
     {
       title: 'What we build for',
@@ -61,6 +66,8 @@ export default function AboutPage() {
                   </Card>
                 ))}
               </div>
+
+              <div className="h-px bg-border ps-divider-draw" aria-hidden="true" />
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <Card className="p-6 md:p-8 space-y-3">

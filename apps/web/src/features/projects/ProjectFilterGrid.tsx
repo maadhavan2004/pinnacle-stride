@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { SpotlightCard, TransitionLink } from '@/components/motion';
 import { Tooltip } from '@/components/micro/Tooltip';
+import { FilterTabs } from '@/components/micro/FilterTabs';
 import type { Project } from '@ps/schemas';
 import { ArrowRight, ArrowUpRight, Github } from 'lucide-react';
 
@@ -20,6 +21,27 @@ const categories: { label: string; value: string }[] = [
 
 export const ProjectFilterGrid: React.FC<Props> = ({ projects }) => {
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const param = new URLSearchParams(window.location.search).get('category');
+    if (param && categories.some((cat) => cat.value === param)) {
+      setSelectedCategory(param);
+    }
+  }, []);
+
+  const handleCategoryChange = (value: string) => {
+    setSelectedCategory(value);
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      if (value === 'ALL') {
+        url.searchParams.delete('category');
+      } else {
+        url.searchParams.set('category', value);
+      }
+      window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+    }
+  };
 
   const activeProjects = projects.filter((p) => p.slug !== 'internal-knowledge-rag-assistant');
 
@@ -46,34 +68,18 @@ export const ProjectFilterGrid: React.FC<Props> = ({ projects }) => {
   return (
     <div className="space-y-8">
       <div className="flex items-center overflow-x-auto pb-2 sm:pb-0">
-        <div
-          className="inline-flex items-center gap-1 p-1 rounded-lg border border-border bg-surface shrink-0"
-          role="tablist"
-          aria-label="Filter projects by category"
-        >
-          {categories.map((cat) => {
-            const isActive = selectedCategory === cat.value;
-            return (
-              <button
-                key={cat.value}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                onClick={() => setSelectedCategory(cat.value)}
-                className={`min-h-[40px] px-3.5 rounded-md text-caption font-medium transition-colors duration-fast ease-out whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                  isActive
-                    ? 'bg-accent text-accent-fg'
-                    : 'text-text-muted hover:text-text hover:bg-surface-hover'
-                }`}
-              >
-                {cat.label}
-              </button>
-            );
-          })}
-        </div>
+        <FilterTabs
+          options={categories}
+          value={selectedCategory}
+          onChange={handleCategoryChange}
+          ariaLabel="Filter projects by category"
+        />
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div
+        key={selectedCategory}
+        className="ps-grid-fade grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+      >
         {filteredProjects.map((project) => (
           <SpotlightCard
             key={project.slug}
