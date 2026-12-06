@@ -18,7 +18,7 @@ export const Badge: React.FC<BadgeProps> = ({
   ...props
 }) => {
   const baseStyles =
-    'inline-flex items-center font-sans font-medium rounded-full select-none border transition-colors duration-150';
+    'inline-flex items-center font-sans font-medium rounded-full select-none border transition-colors duration-fast ease-out';
 
   const dotColors: Record<BadgeVariant, string> = {
     default: 'bg-text-subtle',

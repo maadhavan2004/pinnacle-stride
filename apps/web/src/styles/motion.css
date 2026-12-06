@@ -1,0 +1,388 @@
+/* Motion Layer — keyframes, scroll-driven @supports, pointer spotlight, view transitions */
+
+@keyframes ps-reveal-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ps-line-up {
+  from {
+    transform: translateY(105%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes ps-underline-draw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes ps-stride-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes ps-error-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ps-check-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes ps-dialog-in {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ps-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes ps-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ps-scroll-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes ps-timeline-fill-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes ps-timeline-fill-y {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* Reveal-on-scroll primitive (only hidden pre-reveal when JS is enabled & motion allowed) */
+@media (prefers-reduced-motion: no-preference) {
+  html.js .ps-reveal[data-revealed='false'] {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  html.js .ps-reveal[data-revealed='true'] {
+    opacity: 1;
+    transform: translateY(0);
+    transition:
+      opacity var(--dur-base) var(--ease-out) var(--reveal-delay, 0ms),
+      transform var(--dur-base) var(--ease-out) var(--reveal-delay, 0ms);
+  }
+
+  html.js .ps-reveal[data-revealed='true'] .ps-stagger-item {
+    animation: ps-reveal-in var(--dur-base) var(--ease-out) both;
+    animation-delay: calc(
+      var(--reveal-delay, 0ms) + var(--stagger-index, 0) * var(--stagger-step, 60ms)
+    );
+  }
+
+  html.js .ps-reveal[data-revealed='false'].ps-stagger-group > * {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  html.js .ps-reveal[data-revealed='true'].ps-stagger-group > * {
+    animation: ps-reveal-in var(--dur-base) var(--ease-out) both;
+  }
+
+  html.js .ps-reveal[data-revealed='true'].ps-stagger-group > *:nth-child(1) {
+    animation-delay: calc(var(--reveal-delay, 0ms) + 0 * var(--stagger-step, 60ms));
+  }
+  html.js .ps-reveal[data-revealed='true'].ps-stagger-group > *:nth-child(2) {
+    animation-delay: calc(var(--reveal-delay, 0ms) + 1 * var(--stagger-step, 60ms));
+  }
+  html.js .ps-reveal[data-revealed='true'].ps-stagger-group > *:nth-child(3) {
+    animation-delay: calc(var(--reveal-delay, 0ms) + 2 * var(--stagger-step, 60ms));
+  }
+  html.js .ps-reveal[data-revealed='true'].ps-stagger-group > *:nth-child(4) {
+    animation-delay: calc(var(--reveal-delay, 0ms) + 3 * var(--stagger-step, 60ms));
+  }
+  html.js .ps-reveal[data-revealed='true'].ps-stagger-group > *:nth-child(5) {
+    animation-delay: calc(var(--reveal-delay, 0ms) + 4 * var(--stagger-step, 60ms));
+  }
+  html.js .ps-reveal[data-revealed='true'].ps-stagger-group > *:nth-child(n + 6) {
+    animation-delay: calc(var(--reveal-delay, 0ms) + 5 * var(--stagger-step, 60ms));
+  }
+
+  /* Masked SplitLines reveal (keeps opacity 1 so Hero LCP paints cleanly) */
+  html.js .ps-line-inner {
+    display: inline-block;
+    transform: translateY(105%);
+    animation: ps-line-up var(--line-dur, var(--dur-base)) var(--ease-out) both;
+    animation-delay: var(--line-delay, 0ms);
+  }
+
+  html.js
+    .ps-reveal[data-revealed='false']
+    .ps-line-reveal:not([data-immediate='true'])
+    .ps-line-inner {
+    animation: none;
+    transform: translateY(105%);
+  }
+
+  html.js
+    .ps-reveal[data-revealed='false']
+    .ps-line-reveal:not([data-immediate='true'])
+    .ps-accent-underline::after {
+    animation: none;
+    transform: scaleX(0);
+  }
+
+  html.js .ps-accent-underline::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0.04em;
+    height: 2px;
+    background-color: var(--accent-ink);
+    transform-origin: left center;
+    transform: scaleX(0);
+    animation: ps-underline-draw var(--dur-base) var(--ease-out) both;
+    animation-delay: var(--underline-delay, calc(var(--dur-hero) + 200ms));
+  }
+
+  /* StridePath hero SVG stroke draw once */
+  .ps-stride-line {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: ps-stride-draw 1.4s var(--ease-out) forwards;
+  }
+
+  .ps-stride-dot {
+    opacity: 0;
+    transform: scale(0.5);
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: ps-fade-in var(--dur-base) var(--ease-out) 1.15s forwards;
+  }
+
+  /* Form feedback & command palette */
+  .ps-error-enter {
+    animation: ps-error-in var(--dur-fast) var(--ease-out) both;
+  }
+
+  .ps-check-path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: ps-check-draw 350ms var(--ease-out) forwards;
+  }
+
+  .ps-dialog-enter {
+    animation: ps-dialog-in var(--dur-fast) var(--ease-out) both;
+  }
+}
+
+.ps-line-mask {
+  display: block;
+  overflow: clip;
+}
+
+/* Dot grid & gradient masks */
+.ps-hero-dots {
+  background-image: radial-gradient(circle, rgb(var(--text-rgb) / 0.04) 1px, transparent 1px);
+  background-size: 24px 24px;
+  -webkit-mask-image: radial-gradient(ellipse 75% 75% at 50% 45%, #000 35%, transparent 100%);
+  mask-image: radial-gradient(ellipse 75% 75% at 50% 45%, #000 35%, transparent 100%);
+}
+
+.ps-stride-mask {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 12%,
+    #000 88%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(to right, transparent 0%, #000 12%, #000 88%, transparent 100%);
+}
+
+/* Pointer spotlight on interactive cards (desktop pointer: fine + hover: hover only) */
+.ps-spotlight-card {
+  position: relative;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ps-spotlight-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--dur-fast) var(--ease-out);
+    background: radial-gradient(
+      180px circle at var(--mx, -999px) var(--my, -999px),
+      rgb(var(--accent-rgb) / 0.6),
+      transparent 70%
+    );
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+  }
+
+  .ps-spotlight-card:hover::before,
+  .ps-spotlight-card[data-spotlight-active='true']::before {
+    opacity: 1;
+  }
+}
+
+/* Card optional thumbnail frame */
+.ps-card-media {
+  overflow: clip;
+}
+
+.ps-card-media > img,
+.ps-card-media > picture {
+  transition: transform var(--dur-slow) var(--ease-out);
+}
+
+.group:hover .ps-card-media > img,
+.group:hover .ps-card-media > picture {
+  transform: scale(1.03);
+}
+
+/* Native Scroll-Driven Progress Hairline & Process Timeline */
+.ps-scroll-progress {
+  display: none;
+}
+
+@supports (animation-timeline: scroll(root)) {
+  @media (prefers-reduced-motion: no-preference) {
+    .ps-scroll-progress {
+      display: block;
+      transform-origin: left center;
+      transform: scaleX(0);
+      animation: ps-scroll-progress linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .ps-timeline-track-x {
+      transform-origin: left center;
+      animation: ps-timeline-fill-x linear both;
+      animation-timeline: view();
+      animation-range: entry 15% cover 55%;
+    }
+
+    .ps-timeline-track-y {
+      transform-origin: top center;
+      animation: ps-timeline-fill-y linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 75%;
+    }
+
+    .ps-timeline-step-active {
+      opacity: 0;
+      animation: ps-fade-in linear both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 55%;
+    }
+  }
+}
+
+/* Native View Transitions: route crossfade & circular theme reveal */
+::view-transition-old(root) {
+  animation: ps-fade-out 200ms var(--ease-out) both;
+}
+
+::view-transition-new(root) {
+  animation: ps-fade-in 200ms var(--ease-out) both;
+}
+
+html[data-vt-kind='theme']::view-transition-old(root) {
+  animation: none;
+  z-index: 1;
+}
+
+html[data-vt-kind='theme']::view-transition-new(root) {
+  animation: none;
+  z-index: 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0.01ms !important;
+  }
+
+  .ps-stride-line,
+  .ps-check-path {
+    stroke-dashoffset: 0 !important;
+  }
+
+  .ps-stride-dot {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

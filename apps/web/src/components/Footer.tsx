@@ -25,7 +25,7 @@ export const Footer: React.FC = () => {
               <p>
                 <a
                   href={`mailto:${siteMeta.email}`}
-                  className="text-accent-ink hover:underline transition-colors duration-150"
+                  className="text-accent-ink hover:underline transition-colors duration-fast ease-out"
                 >
                   {siteMeta.email}
                 </a>
@@ -45,7 +45,7 @@ export const Footer: React.FC = () => {
                   <li key={link.href}>
                     <Link
                       href={link.href}
-                      className="text-caption text-text-muted hover:text-text font-normal transition-colors duration-150"
+                      className="text-caption text-text-muted hover:text-text font-normal transition-colors duration-fast ease-out"
                     >
                       {link.label}
                     </Link>

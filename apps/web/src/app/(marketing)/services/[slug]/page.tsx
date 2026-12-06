@@ -42,7 +42,7 @@ export default async function ServiceDetailPage({ params }: Props) {
         <Container size="narrow">
           <Link
             href="/services"
-            className="inline-flex items-center gap-1.5 text-caption text-text-muted hover:text-text mb-8 transition-colors duration-150"
+            className="inline-flex items-center gap-1.5 text-caption text-text-muted hover:text-text mb-8 transition-colors duration-fast ease-out"
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             <span>Back to all services</span>

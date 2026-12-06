@@ -22,8 +22,12 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({ className, showLabel =
   const isLight = currentTheme === 'light';
   const actionLabel = isLight ? 'Switch to dark mode' : 'Switch to light mode';
 
-  const handleClick = () => {
-    themeCtx?.toggleTheme();
+  const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    themeCtx?.toggleTheme({
+      x: rect.left + rect.width / 2,
+      y: rect.top + rect.height / 2,
+    });
   };
 
   return (
@@ -35,7 +39,7 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({ className, showLabel =
       data-testid={showLabel ? 'theme-toggle-mobile' : 'theme-toggle'}
       onClick={handleClick}
       className={cn(
-        'min-w-[44px] min-h-[44px] inline-flex items-center justify-center gap-2 rounded-md border border-border-control bg-surface text-text-muted hover:text-text hover:bg-surface-hover transition-colors duration-150 touch-manipulation',
+        'min-w-[44px] min-h-[44px] inline-flex items-center justify-center gap-2 rounded-md border border-border-control bg-surface text-text-muted hover:text-text hover:bg-surface-hover transition-colors duration-fast ease-out touch-manipulation',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg',
         showLabel ? 'w-full justify-between px-3 text-caption' : 'px-2.5',
         className

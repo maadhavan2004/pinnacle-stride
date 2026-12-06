@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Button, Card, Input, Textarea, Select, FormField } from '@ps/ui';
 import {
@@ -15,7 +15,7 @@ import {
   TimelineOptionEnum,
   TimelineOptionLabels,
 } from '@ps/schemas';
-import { CheckCircle2, AlertCircle, Send } from 'lucide-react';
+import { AlertCircle, Send } from 'lucide-react';
 
 export const ContactForm: React.FC = () => {
   const searchParams = useSearchParams();
@@ -39,8 +39,18 @@ export const ContactForm: React.FC = () => {
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isJustSubmitted, setIsJustSubmitted] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
+  const submitTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (submitTimerRef.current !== null) {
+        window.clearTimeout(submitTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (preselectedService && ServiceTypeEnum.options.includes(preselectedService)) {
@@ -118,7 +128,16 @@ export const ContactForm: React.FC = () => {
         throw new Error(detail);
       }
 
-      setIsSuccess(true);
+      setIsJustSubmitted(true);
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduced) {
+        setIsSuccess(true);
+      } else {
+        submitTimerRef.current = window.setTimeout(() => {
+          setIsJustSubmitted(false);
+          setIsSuccess(true);
+        }, 650);
+      }
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : '';
       setApiError(
@@ -134,8 +153,21 @@ export const ContactForm: React.FC = () => {
   if (isSuccess) {
     return (
       <Card className="p-8 md:p-10 text-center space-y-5">
+        <div role="status" aria-live="polite" className="sr-only">
+          Inquiry received. Thank you for reaching out.
+        </div>
         <div className="w-12 h-12 rounded-lg bg-success/10 border border-success/25 text-success flex items-center justify-center mx-auto">
-          <CheckCircle2 className="w-6 h-6" aria-hidden="true" />
+          <svg viewBox="0 0 24 24" fill="none" className="w-6 h-6" aria-hidden="true">
+            <path
+              d="M5 13l4 4L19 7"
+              pathLength={1}
+              stroke="currentColor"
+              strokeWidth={2}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="ps-check-path"
+            />
+          </svg>
         </div>
         <div className="space-y-2">
           <h2 className="text-h2 font-semibold text-text">Inquiry received</h2>
@@ -190,10 +222,20 @@ export const ContactForm: React.FC = () => {
   return (
     <Card className="p-6 md:p-8">
       <form onSubmit={handleSubmit} noValidate className="space-y-6">
+        <div className="sr-only" aria-live="polite">
+          {isSubmitting
+            ? 'Sending project inquiry.'
+            : isJustSubmitted
+              ? 'Inquiry received.'
+              : apiError
+                ? apiError
+                : ''}
+        </div>
+
         {apiError && (
           <div
             role="alert"
-            className="p-3.5 rounded-lg bg-danger/10 border border-danger/25 text-danger text-caption flex items-center gap-2.5"
+            className="ps-error-enter p-3.5 rounded-lg bg-danger/10 border border-danger/25 text-danger text-caption flex items-center gap-2.5"
           >
             <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>{apiError}</span>
@@ -400,7 +442,7 @@ export const ContactForm: React.FC = () => {
                 href="/privacy"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-text underline underline-offset-2 hover:text-accent-ink transition-colors duration-150"
+                className="text-text underline underline-offset-2 hover:text-accent-ink transition-colors duration-fast ease-out"
               >
                 Privacy Policy
               </a>
@@ -410,7 +452,7 @@ export const ContactForm: React.FC = () => {
           {errors.consent && (
             <p
               role="alert"
-              className="text-caption font-medium text-danger pl-7 flex items-center gap-1.5"
+              className="ps-error-enter text-caption font-medium text-danger pl-7 flex items-center gap-1.5"
             >
               <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>{errors.consent}</span>
@@ -425,10 +467,32 @@ export const ContactForm: React.FC = () => {
             size="lg"
             variant="primary"
             isLoading={isSubmitting}
-            className="w-full"
+            disabled={isJustSubmitted}
+            className="w-full relative"
           >
-            <span>Send project inquiry</span>
-            <Send className="w-4 h-4" aria-hidden="true" />
+            <span
+              className={`inline-flex items-center gap-2 transition-opacity duration-fast ease-out ${
+                isJustSubmitted ? 'opacity-0' : 'opacity-100'
+              }`}
+            >
+              <span>Send project inquiry</span>
+              <Send className="w-4 h-4" aria-hidden="true" />
+            </span>
+            {isJustSubmitted && (
+              <span className="absolute inset-0 flex items-center justify-center">
+                <svg viewBox="0 0 24 24" fill="none" className="w-5 h-5" aria-hidden="true">
+                  <path
+                    d="M5 13l4 4L19 7"
+                    pathLength={1}
+                    stroke="currentColor"
+                    strokeWidth={2.2}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="ps-check-path"
+                  />
+                </svg>
+              </span>
+            )}
           </Button>
         </div>
       </form>

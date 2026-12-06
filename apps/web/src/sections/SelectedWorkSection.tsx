@@ -1,16 +1,9 @@
 import React from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
-import {
-  Badge,
-  Card,
-  Container,
-  RevealOnScroll,
-  Section,
-  SectionHeading,
-  buttonVariants,
-} from '@ps/ui';
+import { Badge, Container, Section, SectionHeading, buttonVariants } from '@ps/ui';
 import { homeContent, projectsData } from '@ps/content';
+import { Reveal, SplitLines, SpotlightCard, TransitionLink } from '@/components/motion';
 
 export const SelectedWorkSection: React.FC = () => {
   const { selectedWork } = homeContent;
@@ -19,35 +12,45 @@ export const SelectedWorkSection: React.FC = () => {
   return (
     <Section>
       <Container>
-        <RevealOnScroll>
+        <Reveal>
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <SectionHeading
               eyebrow={selectedWork.eyebrow}
-              title={selectedWork.title}
+              title={
+                <SplitLines variant="section" lines={['Recent products and', 'client builds']} />
+              }
               description={selectedWork.description}
             />
             <Link
               href="/projects"
               className={buttonVariants({
                 variant: 'link',
-                className: 'shrink-0 self-start sm:self-end text-caption gap-1.5',
+                className: 'group shrink-0 self-start sm:self-end text-caption gap-1.5',
               })}
             >
               <span>{selectedWork.viewAllLabel}</span>
-              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              <ArrowRight
+                className="w-3.5 h-3.5 transition-transform duration-fast ease-out group-hover:translate-x-[3px]"
+                aria-hidden="true"
+              />
             </Link>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6">
+          <Reveal stagger={60} className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6">
             {featuredProjects.map((project) => (
-              <Link
+              <TransitionLink
                 key={project.slug}
                 href={`/projects/${project.slug}`}
-                className="block h-full rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+                className="group block h-full rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
               >
-                <Card interactive className="h-full flex flex-col justify-between gap-6">
+                <SpotlightCard className="h-full flex flex-col justify-between gap-6">
                   <div className="space-y-3">
-                    <h3 className="text-h3 text-text">{project.title}</h3>
+                    <h3
+                      className="text-h3 text-text"
+                      style={{ viewTransitionName: `project-title-${project.slug}` }}
+                    >
+                      {project.title}
+                    </h3>
                     <p className="text-body text-text-muted">{project.summary}</p>
                   </div>
 
@@ -56,13 +59,13 @@ export const SelectedWorkSection: React.FC = () => {
                       <Badge key={tech}>{tech}</Badge>
                     ))}
                   </div>
-                </Card>
-              </Link>
+                </SpotlightCard>
+              </TransitionLink>
             ))}
-          </div>
+          </Reveal>
 
           <p className="mt-8 text-caption text-text-subtle">{selectedWork.stackSummary}</p>
-        </RevealOnScroll>
+        </Reveal>
       </Container>
     </Section>
   );

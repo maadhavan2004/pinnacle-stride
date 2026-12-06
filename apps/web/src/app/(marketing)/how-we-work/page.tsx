@@ -1,7 +1,8 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Container, Section, SectionHeading, Card, RevealOnScroll, buttonVariants } from '@ps/ui';
+import { Container, Section, SectionHeading, Card, buttonVariants } from '@ps/ui';
+import { Reveal } from '@/components/motion';
 import { processContent } from '@ps/content';
 import { ArrowRight, Clock } from 'lucide-react';
 
@@ -34,75 +35,94 @@ export default function HowWeWorkPage() {
       {/* 2. 5-Stage Timeline */}
       <Section variant="subtle">
         <Container>
-          <RevealOnScroll>
+          <div className="relative pl-6 md:pl-8">
+            <div
+              aria-hidden="true"
+              className="absolute left-1.5 md:left-2 top-2 bottom-2 w-px bg-border"
+            />
+            <div
+              aria-hidden="true"
+              className="ps-timeline-track-y absolute left-1.5 md:left-2 top-2 bottom-2 w-[2px] -ml-px bg-accent pointer-events-none"
+            />
+
             <ol className="space-y-4">
-              {processContent.stages.map((stage) => (
-                <li key={stage.id}>
-                  <Card className="p-6 md:p-8">
-                    <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 pb-5 border-b border-border">
-                      <div className="space-y-2 max-w-2xl">
-                        <div className="flex items-center gap-3">
-                          <span className="text-caption font-medium text-accent-ink tabular-nums">
-                            0{stage.step}
-                          </span>
-                          <h2 className="text-h3 font-semibold text-text">{stage.title}</h2>
+              {processContent.stages.map((stage) => {
+                const stepLabel = `0${stage.step}`;
+                return (
+                  <li key={stage.id}>
+                    <Card className="p-6 md:p-8">
+                      <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 pb-5 border-b border-border">
+                        <div className="space-y-2 max-w-2xl">
+                          <div className="flex items-center gap-3">
+                            <span className="relative inline-block text-caption font-medium tabular-nums">
+                              <span aria-hidden="true" className="text-text-subtle">
+                                {stepLabel}
+                              </span>
+                              <span className="ps-timeline-step-active absolute inset-0 text-accent-ink">
+                                {stepLabel}
+                              </span>
+                            </span>
+                            <h2 className="text-h3 font-semibold text-text">{stage.title}</h2>
+                          </div>
+                          <p className="text-body text-text-muted leading-relaxed">
+                            {stage.summary}
+                          </p>
                         </div>
-                        <p className="text-body text-text-muted leading-relaxed">{stage.summary}</p>
+
+                        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-bg border border-border text-caption text-text-muted shrink-0 self-start">
+                          <Clock className="w-3.5 h-3.5 text-accent-ink" aria-hidden="true" />
+                          <span>{stage.duration}</span>
+                        </div>
                       </div>
 
-                      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-bg border border-border text-caption text-text-muted shrink-0 self-start">
-                        <Clock className="w-3.5 h-3.5 text-accent-ink" aria-hidden="true" />
-                        <span>{stage.duration}</span>
-                      </div>
-                    </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-5">
+                        <div className="space-y-2">
+                          <h3 className="text-caption font-medium text-text">Key activities</h3>
+                          <ul className="space-y-1.5">
+                            {stage.activities.map((activity) => (
+                              <li
+                                key={activity}
+                                className="text-caption text-text-muted flex items-start gap-2"
+                              >
+                                <span className="text-accent-ink mt-0.5" aria-hidden="true">
+                                  ·
+                                </span>
+                                <span>{activity}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-5">
-                      <div className="space-y-2">
-                        <h3 className="text-caption font-medium text-text">Key activities</h3>
-                        <ul className="space-y-1.5">
-                          {stage.activities.map((activity) => (
-                            <li
-                              key={activity}
-                              className="text-caption text-text-muted flex items-start gap-2"
-                            >
-                              <span className="text-accent-ink mt-0.5" aria-hidden="true">
-                                ·
-                              </span>
-                              <span>{activity}</span>
-                            </li>
-                          ))}
-                        </ul>
+                        <div className="space-y-2">
+                          <h3 className="text-caption font-medium text-text">Deliverables</h3>
+                          <ul className="space-y-1.5">
+                            {stage.outputs.map((output) => (
+                              <li
+                                key={output}
+                                className="text-caption text-text-muted flex items-start gap-2"
+                              >
+                                <span className="text-accent-ink mt-0.5" aria-hidden="true">
+                                  ·
+                                </span>
+                                <span>{output}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
                       </div>
-
-                      <div className="space-y-2">
-                        <h3 className="text-caption font-medium text-text">Deliverables</h3>
-                        <ul className="space-y-1.5">
-                          {stage.outputs.map((output) => (
-                            <li
-                              key={output}
-                              className="text-caption text-text-muted flex items-start gap-2"
-                            >
-                              <span className="text-accent-ink mt-0.5" aria-hidden="true">
-                                ·
-                              </span>
-                              <span>{output}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    </div>
-                  </Card>
-                </li>
-              ))}
+                    </Card>
+                  </li>
+                );
+              })}
             </ol>
-          </RevealOnScroll>
+          </div>
         </Container>
       </Section>
 
       {/* 3. Delivery Principles */}
       <Section>
         <Container>
-          <RevealOnScroll>
+          <Reveal>
             <div className="space-y-10">
               <SectionHeading
                 eyebrow={processContent.principlesSection.eyebrow}
@@ -119,14 +139,14 @@ export default function HowWeWorkPage() {
                 ))}
               </div>
             </div>
-          </RevealOnScroll>
+          </Reveal>
         </Container>
       </Section>
 
       {/* 4. FAQs */}
       <Section variant="subtle">
         <Container>
-          <RevealOnScroll>
+          <Reveal>
             <div className="space-y-10">
               <SectionHeading
                 eyebrow={processContent.faqsSection.eyebrow}
@@ -146,14 +166,14 @@ export default function HowWeWorkPage() {
                 ))}
               </div>
             </div>
-          </RevealOnScroll>
+          </Reveal>
         </Container>
       </Section>
 
       {/* 5. CTA */}
       <Section>
         <Container>
-          <RevealOnScroll>
+          <Reveal>
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
               <div className="space-y-2 max-w-[560px]">
                 <h2 className="text-h2 font-semibold text-text">{processContent.cta.title}</h2>
@@ -176,7 +196,7 @@ export default function HowWeWorkPage() {
                 </Link>
               </div>
             </div>
-          </RevealOnScroll>
+          </Reveal>
         </Container>
       </Section>
     </div>

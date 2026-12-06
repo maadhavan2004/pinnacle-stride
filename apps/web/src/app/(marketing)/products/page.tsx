@@ -1,7 +1,8 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Container, Section, Card, Badge, RevealOnScroll, buttonVariants } from '@ps/ui';
+import { Container, Section, Card, Badge, buttonVariants } from '@ps/ui';
+import { Reveal } from '@/components/motion';
 import { productsData } from '@ps/content';
 import { ArrowRight, CheckCircle2, Database, Lock, Search, ShieldCheck } from 'lucide-react';
 
@@ -47,7 +48,7 @@ export default function ProductsPage() {
       {/* 2. Featured Product */}
       <Section variant="subtle">
         <Container>
-          <RevealOnScroll>
+          <Reveal>
             <Card className="p-6 md:p-10">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
                 <div className="lg:col-span-7 space-y-6">
@@ -170,14 +171,14 @@ export default function ProductsPage() {
                 </div>
               </div>
             </Card>
-          </RevealOnScroll>
+          </Reveal>
         </Container>
       </Section>
 
       {/* 3. Suggest an Idea */}
       <Section>
         <Container size="narrow">
-          <RevealOnScroll>
+          <Reveal>
             <div className="text-center space-y-4">
               <h2 className="text-h2 font-semibold text-text">
                 Encountering a workflow bottleneck?
@@ -196,7 +197,7 @@ export default function ProductsPage() {
                 </Link>
               </div>
             </div>
-          </RevealOnScroll>
+          </Reveal>
         </Container>
       </Section>
     </div>

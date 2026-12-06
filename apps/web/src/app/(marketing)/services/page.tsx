@@ -1,7 +1,8 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Container, Section, Card, Badge, RevealOnScroll, buttonVariants } from '@ps/ui';
+import { Container, Section, Card, Badge, buttonVariants } from '@ps/ui';
+import { Reveal } from '@/components/motion';
 import { servicesData } from '@ps/content';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
 
@@ -33,7 +34,7 @@ export default function ServicesPage() {
       {/* 2. Services Listing */}
       <Section variant="subtle">
         <Container>
-          <RevealOnScroll>
+          <Reveal>
             <div className="space-y-6">
               {servicesData.map((service, index) => (
                 <Card key={service.slug} id={service.slug} className="p-6 md:p-8">
@@ -113,7 +114,7 @@ export default function ServicesPage() {
                 </Card>
               ))}
             </div>
-          </RevealOnScroll>
+          </Reveal>
         </Container>
       </Section>
 

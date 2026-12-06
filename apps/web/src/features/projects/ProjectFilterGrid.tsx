@@ -1,8 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import Link from 'next/link';
-import { Card } from '@ps/ui';
+import { SpotlightCard, TransitionLink } from '@/components/motion';
 import type { Project } from '@ps/schemas';
 import { ArrowRight, ExternalLink, Github } from 'lucide-react';
 
@@ -60,7 +59,7 @@ export const ProjectFilterGrid: React.FC<Props> = ({ projects }) => {
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => setSelectedCategory(cat.value)}
-                className={`min-h-[40px] px-3.5 rounded-md text-caption font-medium transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                className={`min-h-[40px] px-3.5 rounded-md text-caption font-medium transition-colors duration-fast ease-out whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                   isActive
                     ? 'bg-accent text-accent-fg'
                     : 'text-text-muted hover:text-text hover:bg-surface-hover'
@@ -75,7 +74,7 @@ export const ProjectFilterGrid: React.FC<Props> = ({ projects }) => {
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {filteredProjects.map((project) => (
-          <Card
+          <SpotlightCard
             key={project.slug}
             interactive
             className="p-6 flex flex-col justify-between gap-6 group"
@@ -85,7 +84,10 @@ export const ProjectFilterGrid: React.FC<Props> = ({ projects }) => {
                 {getCategoryLabel(project.category)}
               </div>
 
-              <h2 className="text-h3 font-semibold text-text group-hover:text-accent-ink transition-colors duration-150">
+              <h2
+                className="text-h3 font-semibold text-text group-hover:text-accent-ink transition-colors duration-fast ease-out"
+                style={{ viewTransitionName: `project-title-${project.slug}` }}
+              >
                 {project.title}
               </h2>
 
@@ -106,13 +108,16 @@ export const ProjectFilterGrid: React.FC<Props> = ({ projects }) => {
             </div>
 
             <div className="pt-4 border-t border-border flex items-center justify-between">
-              <Link
+              <TransitionLink
                 href={`/projects/${project.slug}`}
-                className="inline-flex items-center gap-1.5 min-h-[44px] text-caption font-medium text-text hover:text-accent-ink transition-colors duration-150"
+                className="inline-flex items-center gap-1.5 min-h-[44px] text-caption font-medium text-text hover:text-accent-ink transition-colors duration-fast ease-out"
               >
                 <span>Read case study</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </Link>
+                <ArrowRight
+                  className="w-4 h-4 transition-transform duration-fast ease-out group-hover:translate-x-[3px]"
+                  aria-hidden="true"
+                />
+              </TransitionLink>
 
               <div className="flex items-center gap-1.5">
                 {project.repoUrl && (
@@ -121,7 +126,7 @@ export const ProjectFilterGrid: React.FC<Props> = ({ projects }) => {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`${project.title} repository`}
-                    className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-md text-text-subtle hover:text-text hover:bg-surface-hover border border-border transition-colors duration-150"
+                    className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-md text-text-subtle hover:text-text hover:bg-surface-hover border border-border transition-colors duration-fast ease-out"
                   >
                     <Github className="w-4 h-4" aria-hidden="true" />
                   </a>
@@ -132,14 +137,14 @@ export const ProjectFilterGrid: React.FC<Props> = ({ projects }) => {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`${project.title} live site`}
-                    className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-md text-text-subtle hover:text-text hover:bg-surface-hover border border-border transition-colors duration-150"
+                    className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-md text-text-subtle hover:text-text hover:bg-surface-hover border border-border transition-colors duration-fast ease-out"
                   >
                     <ExternalLink className="w-4 h-4" aria-hidden="true" />
                   </a>
                 )}
               </div>
             </div>
-          </Card>
+          </SpotlightCard>
         ))}
       </div>
     </div>

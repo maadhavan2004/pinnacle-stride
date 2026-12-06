@@ -3,7 +3,7 @@ import { cn } from './utils';
 
 export interface SectionHeadingProps {
   eyebrow?: string;
-  title: string;
+  title: React.ReactNode;
   description?: string;
   align?: 'left' | 'center';
   className?: string;

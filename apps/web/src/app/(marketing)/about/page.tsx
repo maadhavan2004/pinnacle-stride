@@ -1,6 +1,7 @@
 import React from 'react';
 import type { Metadata } from 'next';
-import { Container, Section, SectionHeading, Card, RevealOnScroll } from '@ps/ui';
+import { Container, Section, SectionHeading, Card } from '@ps/ui';
+import { Reveal } from '@/components/motion';
 import { companyOverview, teamMembersData } from '@ps/content';
 
 export const metadata: Metadata = {
@@ -50,7 +51,7 @@ export default function AboutPage() {
       {/* 2. Focus Overview & Vision/Mission */}
       <Section variant="subtle">
         <Container>
-          <RevealOnScroll>
+          <Reveal>
             <div className="space-y-8">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {focusSummaries.map((item) => (
@@ -77,14 +78,14 @@ export default function AboutPage() {
                 </Card>
               </div>
             </div>
-          </RevealOnScroll>
+          </Reveal>
         </Container>
       </Section>
 
       {/* 3. Operating Values */}
       <Section>
         <Container>
-          <RevealOnScroll>
+          <Reveal>
             <div className="space-y-10">
               <SectionHeading
                 eyebrow="Principles"
@@ -108,14 +109,14 @@ export default function AboutPage() {
                 </Card>
               </div>
             </div>
-          </RevealOnScroll>
+          </Reveal>
         </Container>
       </Section>
 
       {/* 4. Team */}
       <Section id="team" variant="subtle">
         <Container>
-          <RevealOnScroll>
+          <Reveal>
             <div className="space-y-10">
               <SectionHeading
                 eyebrow="Team"
@@ -161,7 +162,7 @@ export default function AboutPage() {
                 ))}
               </div>
             </div>
-          </RevealOnScroll>
+          </Reveal>
         </Container>
       </Section>
     </div>

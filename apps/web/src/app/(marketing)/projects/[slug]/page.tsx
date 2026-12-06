@@ -2,6 +2,7 @@ import React from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
+import { TransitionLink } from '@/components/motion';
 import { Container, Section, Card, Badge, buttonVariants } from '@ps/ui';
 import { projectsData } from '@ps/content';
 import { ArrowLeft, ArrowRight, CheckCircle2, Github, ExternalLink } from 'lucide-react';
@@ -64,13 +65,13 @@ export default async function CaseStudyPage({ params }: Props) {
     <div>
       <Section>
         <Container>
-          <Link
+          <TransitionLink
             href="/projects"
-            className="inline-flex items-center gap-1.5 text-caption text-text-muted hover:text-text mb-8 transition-colors duration-150"
+            className="inline-flex items-center gap-1.5 text-caption text-text-muted hover:text-text mb-8 transition-colors duration-fast ease-out"
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             <span>Back to all case studies</span>
-          </Link>
+          </TransitionLink>
 
           <div className="max-w-3xl space-y-4 pb-8 border-b border-border">
             <div className="flex flex-wrap items-center gap-2.5">
@@ -82,7 +83,12 @@ export default async function CaseStudyPage({ params }: Props) {
               </span>
             </div>
 
-            <h1 className="text-display font-semibold tracking-tight text-text">{project.title}</h1>
+            <h1
+              className="text-display font-semibold tracking-tight text-text"
+              style={{ viewTransitionName: `project-title-${project.slug}` }}
+            >
+              {project.title}
+            </h1>
 
             <p className="text-body-lg text-text-muted leading-relaxed">{project.summary}</p>
 
@@ -123,7 +129,7 @@ export default async function CaseStudyPage({ params }: Props) {
                     <a
                       key={s.id}
                       href={`#${s.id}`}
-                      className="block text-caption text-text-muted hover:text-text py-1 transition-colors duration-150"
+                      className="block text-caption text-text-muted hover:text-text py-1 transition-colors duration-fast ease-out"
                     >
                       {s.title}
                     </a>

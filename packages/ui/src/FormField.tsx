@@ -28,11 +28,11 @@ export const FormField: React.FC<FieldWrapperProps> = ({
     .join(' ');
 
   return (
-    <div className={cn('flex flex-col gap-1.5', className)}>
+    <div className={cn('group flex flex-col gap-1.5', className)}>
       {label && (
         <label
           htmlFor={id}
-          className="text-caption font-medium text-text flex items-center gap-1 select-none"
+          className="text-caption font-medium text-text flex items-center gap-1 select-none transition-colors duration-fast ease-out group-focus-within:text-accent-ink"
         >
           <span>{label}</span>
           {required && (
@@ -52,7 +52,7 @@ export const FormField: React.FC<FieldWrapperProps> = ({
         <p
           id={errorId}
           role="alert"
-          className="text-caption font-medium text-danger flex items-center gap-1.5"
+          className="ps-error-enter text-caption font-medium text-danger flex items-center gap-1.5"
         >
           <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>{error}</span>
@@ -72,7 +72,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
       <input
         ref={ref}
         className={cn(
-          'w-full min-h-[44px] h-11 px-3 rounded-md text-body transition-colors duration-150',
+          'w-full min-h-[44px] h-11 px-3 rounded-md text-body transition-colors duration-fast ease-out',
           'bg-surface text-text border border-border-control',
           'placeholder:text-text-subtle',
           'focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent',
@@ -96,7 +96,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
       <textarea
         ref={ref}
         className={cn(
-          'w-full p-3 rounded-md text-body transition-colors duration-150 resize-y min-h-[120px]',
+          'w-full p-3 rounded-md text-body transition-colors duration-fast ease-out resize-y min-h-[120px]',
           'bg-surface text-text border border-border-control',
           'placeholder:text-text-subtle',
           'focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent',
@@ -120,7 +120,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
       <select
         ref={ref}
         className={cn(
-          'w-full min-h-[44px] h-11 px-3 rounded-md text-body transition-colors duration-150 cursor-pointer',
+          'w-full min-h-[44px] h-11 px-3 rounded-md text-body transition-colors duration-fast ease-out cursor-pointer',
           'bg-surface text-text border border-border-control',
           'focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent',
           error && 'border-danger focus:ring-danger focus:border-danger',

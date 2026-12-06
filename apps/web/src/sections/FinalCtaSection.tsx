@@ -1,8 +1,9 @@
 import React from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
-import { Container, RevealOnScroll, Section, buttonVariants } from '@ps/ui';
+import { Container, Section, buttonVariants } from '@ps/ui';
 import { homeContent } from '@ps/content';
+import { Reveal, SplitLines, MagneticCta } from '@/components/motion';
 
 export const FinalCtaSection: React.FC = () => {
   const { finalCta } = homeContent;
@@ -10,15 +11,28 @@ export const FinalCtaSection: React.FC = () => {
   return (
     <Section variant="subtle">
       <Container>
-        <RevealOnScroll>
+        <Reveal>
           <div className="max-w-[640px]">
-            <h2 className="text-h2 text-text">{finalCta.title}</h2>
+            <SplitLines
+              as="h2"
+              variant="section"
+              className="text-h2 text-text"
+              lines={['Ready to scope your next build?']}
+            />
             <p className="mt-4 text-body-lg text-text-muted">{finalCta.description}</p>
             <div className="mt-8 flex flex-wrap items-center gap-6">
-              <Link href="/contact" className={buttonVariants({ variant: 'primary', size: 'lg' })}>
-                <span>{finalCta.ctaLabel}</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </Link>
+              <MagneticCta>
+                <Link
+                  href="/contact"
+                  className={buttonVariants({ variant: 'primary', size: 'lg', className: 'group' })}
+                >
+                  <span>{finalCta.ctaLabel}</span>
+                  <ArrowRight
+                    className="w-4 h-4 transition-transform duration-fast ease-out group-hover:translate-x-[3px]"
+                    aria-hidden="true"
+                  />
+                </Link>
+              </MagneticCta>
               <a
                 href={`mailto:${finalCta.email}`}
                 className={buttonVariants({ variant: 'link', className: 'text-body' })}
@@ -27,7 +41,7 @@ export const FinalCtaSection: React.FC = () => {
               </a>
             </div>
           </div>
-        </RevealOnScroll>
+        </Reveal>
       </Container>
     </Section>
   );

@@ -1,29 +1,76 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ChevronDown, Menu, X } from 'lucide-react';
 import { Container, Logo, buttonVariants, cn } from '@ps/ui';
 import { primaryNavItems, serviceNavItems } from '@ps/content';
 import { ThemeToggle } from '@/features/theme/ThemeToggle';
+import { MagneticCta, TransitionLink } from '@/components/motion';
 
 export const Header: React.FC = () => {
   const pathname = usePathname();
   const [servicesOpen, setServicesOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [isHidden, setIsHidden] = useState(false);
+  const [hasFocusWithin, setHasFocusWithin] = useState(false);
 
   const headerRef = useRef<HTMLElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const servicesButtonRef = useRef<HTMLButtonElement>(null);
   const mobileButtonRef = useRef<HTMLButtonElement>(null);
   const mobileSheetRef = useRef<HTMLDivElement>(null);
+  const lastScrollY = useRef(0);
 
   // Close menus cleanly on navigation
   useEffect(() => {
     setServicesOpen(false);
     setMobileMenuOpen(false);
+    setIsHidden(false);
   }, [pathname]);
+
+  // Smart scroll listener: hairline fade at 8px, hide on scroll-down unless menu/focus active
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    lastScrollY.current = window.scrollY;
+    setIsScrolled(window.scrollY > 8);
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let rafId = 0;
+
+    const update = () => {
+      rafId = 0;
+      if (document.hidden) return;
+      const y = window.scrollY;
+      setIsScrolled(y > 8);
+
+      if (reducedMotion.matches || servicesOpen || mobileMenuOpen || hasFocusWithin || y <= 80) {
+        setIsHidden(false);
+        lastScrollY.current = y;
+        return;
+      }
+
+      const delta = y - lastScrollY.current;
+      if (delta > 6) {
+        setIsHidden(true);
+      } else if (delta < -4) {
+        setIsHidden(false);
+      }
+      lastScrollY.current = y;
+    };
+
+    const onScroll = () => {
+      if (rafId !== 0 || document.hidden) return;
+      rafId = window.requestAnimationFrame(update);
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId !== 0) window.cancelAnimationFrame(rafId);
+    };
+  }, [servicesOpen, mobileMenuOpen, hasFocusWithin]);
 
   // Outside click and Escape handling for desktop Services dropdown
   useEffect(() => {
@@ -115,20 +162,31 @@ export const Header: React.FC = () => {
 
   const isServicesActive = pathname.startsWith('/services');
 
+  const isHeaderHidden = isHidden && !servicesOpen && !mobileMenuOpen && !hasFocusWithin;
+
   return (
     <header
       ref={headerRef}
-      className="sticky top-0 z-40 w-full bg-bg border-b border-border pt-[env(safe-area-inset-top)] transition-colors duration-150"
+      onFocusCapture={() => setHasFocusWithin(true)}
+      onBlurCapture={(e) => {
+        if (!headerRef.current?.contains(e.relatedTarget as Node | null)) {
+          setHasFocusWithin(false);
+        }
+      }}
+      className={cn(
+        'sticky top-0 z-40 w-full bg-bg pt-[env(safe-area-inset-top)] transition-transform duration-base ease-out',
+        isHeaderHidden ? '-translate-y-full' : 'translate-y-0'
+      )}
     >
       <Container>
         <div className="h-16 flex items-center justify-between gap-2 lg:gap-4">
-          <Link
+          <TransitionLink
             href="/"
             aria-label="PinnacleStride home"
             className="shrink-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
           >
             <Logo size="sm" />
-          </Link>
+          </TransitionLink>
 
           <nav
             className="hidden md:flex items-center gap-3 lg:gap-6"
@@ -143,7 +201,7 @@ export const Header: React.FC = () => {
                 onClick={() => setServicesOpen((open) => !open)}
                 onKeyDown={handleServicesButtonKeyDown}
                 className={cn(
-                  'inline-flex items-center gap-1 min-h-[44px] px-1 text-caption transition-colors duration-150 rounded-md',
+                  'inline-flex items-center gap-1 min-h-[44px] px-1 text-caption transition-colors duration-fast ease-out rounded-md',
                   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg',
                   isServicesActive ? 'text-text' : 'text-text-muted hover:text-text'
                 )}
@@ -151,7 +209,7 @@ export const Header: React.FC = () => {
                 <span>Services</span>
                 <ChevronDown
                   className={cn(
-                    'w-3.5 h-3.5 transition-transform duration-150',
+                    'w-3.5 h-3.5 transition-transform duration-fast ease-out',
                     servicesOpen && 'rotate-180'
                   )}
                   aria-hidden="true"
@@ -167,13 +225,13 @@ export const Header: React.FC = () => {
                     {serviceNavItems.map((item) => {
                       const active = pathname === item.href;
                       return (
-                        <Link
+                        <TransitionLink
                           key={item.href}
                           href={item.href}
                           aria-current={active ? 'page' : undefined}
                           onClick={() => setServicesOpen(false)}
                           className={cn(
-                            'block rounded-md px-3 py-2.5 transition-colors duration-150',
+                            'block rounded-md px-3 py-2.5 transition-colors duration-fast ease-out',
                             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent',
                             active ? 'bg-surface-hover text-text' : 'hover:bg-surface-hover'
                           )}
@@ -182,19 +240,19 @@ export const Header: React.FC = () => {
                           <p className="text-caption text-text-muted font-normal line-clamp-1">
                             {item.description}
                           </p>
-                        </Link>
+                        </TransitionLink>
                       );
                     })}
                   </div>
                   <div className="mt-2 pt-2 border-t border-border-subtle">
-                    <Link
+                    <TransitionLink
                       href="/services"
                       aria-current={pathname === '/services' ? 'page' : undefined}
                       onClick={() => setServicesOpen(false)}
-                      className="block px-3 py-2 rounded-md text-caption text-accent-ink hover:bg-surface-hover transition-colors duration-150"
+                      className="block px-3 py-2 rounded-md text-caption text-accent-ink hover:bg-surface-hover transition-colors duration-fast ease-out"
                     >
                       View all services
-                    </Link>
+                    </TransitionLink>
                   </div>
                 </div>
               )}
@@ -203,18 +261,18 @@ export const Header: React.FC = () => {
             {primaryNavItems.map((item) => {
               const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
               return (
-                <Link
+                <TransitionLink
                   key={item.href}
                   href={item.href}
                   aria-current={active ? 'page' : undefined}
                   className={cn(
-                    'inline-flex items-center min-h-[44px] px-1 text-caption transition-colors duration-150 rounded-md',
+                    'inline-flex items-center min-h-[44px] px-1 text-caption transition-colors duration-fast ease-out rounded-md',
                     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg',
                     active ? 'text-text' : 'text-text-muted hover:text-text'
                   )}
                 >
                   {item.label}
-                </Link>
+                </TransitionLink>
               );
             })}
           </nav>
@@ -222,9 +280,14 @@ export const Header: React.FC = () => {
           <div className="flex items-center gap-2 lg:gap-3 shrink-0">
             <div className="hidden md:flex items-center gap-2 lg:gap-3">
               <ThemeToggle />
-              <Link href="/contact" className={buttonVariants({ variant: 'primary', size: 'sm' })}>
-                Start a project
-              </Link>
+              <MagneticCta>
+                <TransitionLink
+                  href="/contact"
+                  className={buttonVariants({ variant: 'primary', size: 'sm' })}
+                >
+                  Start a project
+                </TransitionLink>
+              </MagneticCta>
             </div>
 
             <button
@@ -234,7 +297,7 @@ export const Header: React.FC = () => {
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-nav-sheet"
               aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              className="md:hidden min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-md border border-border-control bg-surface text-text hover:bg-surface-hover transition-colors duration-150"
+              className="md:hidden min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-md border border-border-control bg-surface text-text hover:bg-surface-hover transition-colors duration-fast ease-out"
             >
               {mobileMenuOpen ? (
                 <X className="w-5 h-5" aria-hidden="true" />
@@ -246,6 +309,13 @@ export const Header: React.FC = () => {
         </div>
       </Container>
 
+      <div
+        aria-hidden="true"
+        className={cn(
+          'pointer-events-none absolute inset-x-0 bottom-0 h-px bg-border transition-opacity duration-fast ease-out',
+          isScrolled || servicesOpen || mobileMenuOpen ? 'opacity-100' : 'opacity-0'
+        )}
+      />
       {mobileMenuOpen && (
         <div
           id="mobile-nav-sheet"
@@ -257,27 +327,27 @@ export const Header: React.FC = () => {
         >
           <div className="space-y-6">
             <div className="space-y-1">
-              <Link
+              <TransitionLink
                 href="/services"
                 aria-current={pathname === '/services' ? 'page' : undefined}
                 className="flex items-center min-h-[48px] px-3 rounded-md text-body font-medium text-text hover:bg-surface-hover border-b border-border-subtle"
               >
                 Services overview
-              </Link>
+              </TransitionLink>
               {serviceNavItems.map((item) => (
-                <Link
+                <TransitionLink
                   key={item.href}
                   href={item.href}
                   aria-current={pathname === item.href ? 'page' : undefined}
                   className={cn(
-                    'flex items-center min-h-[48px] px-3 rounded-md text-body transition-colors duration-150',
+                    'flex items-center min-h-[48px] px-3 rounded-md text-body transition-colors duration-fast ease-out',
                     pathname === item.href
                       ? 'text-text font-medium bg-surface-hover'
                       : 'text-text-muted hover:text-text hover:bg-surface-hover'
                   )}
                 >
                   {item.label}
-                </Link>
+                </TransitionLink>
               ))}
             </div>
 
@@ -285,26 +355,26 @@ export const Header: React.FC = () => {
               {primaryNavItems.map((item) => {
                 const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
                 return (
-                  <Link
+                  <TransitionLink
                     key={item.href}
                     href={item.href}
                     aria-current={active ? 'page' : undefined}
                     className={cn(
-                      'flex items-center min-h-[48px] px-3 rounded-md text-body transition-colors duration-150',
+                      'flex items-center min-h-[48px] px-3 rounded-md text-body transition-colors duration-fast ease-out',
                       active
                         ? 'text-text font-medium bg-surface-hover'
                         : 'text-text-muted hover:text-text hover:bg-surface-hover'
                     )}
                   >
                     {item.label}
-                  </Link>
+                  </TransitionLink>
                 );
               })}
             </div>
 
             <div className="pt-4 border-t border-border space-y-3">
               <ThemeToggle showLabel />
-              <Link
+              <TransitionLink
                 href="/contact"
                 className={buttonVariants({
                   variant: 'primary',
@@ -313,7 +383,7 @@ export const Header: React.FC = () => {
                 })}
               >
                 Start a project
-              </Link>
+              </TransitionLink>
             </div>
           </div>
         </div>

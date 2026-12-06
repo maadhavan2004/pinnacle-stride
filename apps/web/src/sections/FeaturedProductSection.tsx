@@ -1,16 +1,9 @@
 import React from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
-import {
-  Badge,
-  Card,
-  Container,
-  RevealOnScroll,
-  Section,
-  SectionHeading,
-  buttonVariants,
-} from '@ps/ui';
+import { Badge, Card, Container, Section, SectionHeading, buttonVariants } from '@ps/ui';
 import { homeContent, productsData } from '@ps/content';
+import { Reveal, SplitLines } from '@/components/motion';
 
 export const FeaturedProductSection: React.FC = () => {
   const { featuredProduct } = homeContent;
@@ -24,8 +17,16 @@ export const FeaturedProductSection: React.FC = () => {
   return (
     <Section>
       <Container>
-        <RevealOnScroll>
-          <SectionHeading eyebrow={featuredProduct.eyebrow} title={featuredProduct.title} />
+        <Reveal>
+          <SectionHeading
+            eyebrow={featuredProduct.eyebrow}
+            title={
+              <SplitLines
+                variant="section"
+                lines={['In-house software for recurring', 'engineering challenges']}
+              />
+            }
+          />
 
           <Card className="mt-8 p-6 sm:p-8">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
@@ -40,15 +41,22 @@ export const FeaturedProductSection: React.FC = () => {
               <div className="shrink-0">
                 <Link
                   href="/products"
-                  className={buttonVariants({ variant: 'secondary', size: 'md' })}
+                  className={buttonVariants({
+                    variant: 'secondary',
+                    size: 'md',
+                    className: 'group',
+                  })}
                 >
                   <span>{featuredProduct.ctaLabel}</span>
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  <ArrowRight
+                    className="w-4 h-4 transition-transform duration-fast ease-out group-hover:translate-x-[3px]"
+                    aria-hidden="true"
+                  />
                 </Link>
               </div>
             </div>
           </Card>
-        </RevealOnScroll>
+        </Reveal>
       </Container>
     </Section>
   );

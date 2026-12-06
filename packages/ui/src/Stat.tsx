@@ -3,7 +3,7 @@ import { cn } from './utils';
 
 export interface StatProps extends React.HTMLAttributes<HTMLDivElement> {
   label: string;
-  value: string;
+  value: React.ReactNode;
   detail?: string;
 }
 

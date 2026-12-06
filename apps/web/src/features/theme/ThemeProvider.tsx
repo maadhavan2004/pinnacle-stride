@@ -10,10 +10,15 @@ export const THEME_COLORS: Record<ThemeMode, string> = {
   light: '#FFFFFF',
 };
 
+export interface ThemeOrigin {
+  x: number;
+  y: number;
+}
+
 interface ThemeContextValue {
   theme: ThemeMode;
   setTheme: (next: ThemeMode) => void;
-  toggleTheme: () => void;
+  toggleTheme: (origin?: ThemeOrigin) => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
@@ -93,9 +98,63 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     writeStoredTheme(next);
   }, []);
 
-  const toggleTheme = useCallback(() => {
-    setTheme(themeRef.current === 'dark' ? 'light' : 'dark');
-  }, [setTheme]);
+  const toggleTheme = useCallback(
+    (origin?: ThemeOrigin) => {
+      const next: ThemeMode = themeRef.current === 'dark' ? 'light' : 'dark';
+      const doc = document as Document & {
+        startViewTransition?: (cb: () => void) => {
+          ready: Promise<void>;
+          finished: Promise<void>;
+        };
+      };
+      if (
+        !doc.startViewTransition ||
+        doc.hidden ||
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ) {
+        setTheme(next);
+        return;
+      }
+
+      const x = origin?.x ?? window.innerWidth / 2;
+      const y = origin?.y ?? window.innerHeight / 2;
+      const radius = Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y)
+      );
+
+      doc.documentElement.dataset.vtKind = 'theme';
+      try {
+        const vt = doc.startViewTransition(() => {
+          themeRef.current = next;
+          setThemeState(next);
+          applyThemeToDocument(next);
+          writeStoredTheme(next);
+        });
+        vt.ready
+          .then(() => {
+            doc.documentElement.animate(
+              {
+                clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`],
+              },
+              {
+                duration: 400,
+                easing: 'cubic-bezier(0.65, 0, 0.35, 1)',
+                pseudoElement: '::view-transition-new(root)',
+              }
+            );
+          })
+          .catch(() => {});
+        vt.finished.finally(() => {
+          delete doc.documentElement.dataset.vtKind;
+        });
+      } catch {
+        delete doc.documentElement.dataset.vtKind;
+        setTheme(next);
+      }
+    },
+    [setTheme]
+  );
 
   return (
     <ThemeContext.Provider value={{ theme, setTheme, toggleTheme }}>
