@@ -1,6 +1,6 @@
 import React from 'react';
 import type { Metadata } from 'next';
-import { Container } from '@ps/ui';
+import { Container, Card } from '@ps/ui';
 import { legalDocuments } from '@ps/content';
 import { FileText } from 'lucide-react';
 
@@ -13,39 +13,38 @@ export default function TermsPage() {
   const doc = legalDocuments.terms!;
 
   return (
-    <div className="py-12 sm:py-16">
+    <div className="py-16 md:py-24">
       <Container size="narrow">
         <div className="space-y-4 pb-8 border-b border-border">
-          <span className="text-xs font-mono uppercase tracking-wider text-text-subtle font-semibold">
+          <span className="block text-caption font-medium text-accent-ink">
             Legal & Terms
           </span>
-          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-text">
+          <h1 className="text-display font-semibold tracking-tight text-text">
             {doc.title}
           </h1>
-          <div className="text-xs font-mono text-text-muted">
-            Last Updated: {doc.lastUpdated}
-          </div>
+          <p className="text-caption text-text-subtle">
+            Last updated: {doc.lastUpdated}
+          </p>
 
-          <div className="p-4 rounded-xl bg-surface/80 backdrop-blur-md border border-border text-xs leading-relaxed flex items-start gap-3 shadow-xs">
-            <FileText className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-            <div>
-              <span className="font-semibold text-text">Summary: </span>
-              <span className="text-text-muted">{doc.summary}</span>
-            </div>
-          </div>
+          <Card className="p-4 flex items-start gap-3">
+            <FileText className="w-4 h-4 text-accent-ink shrink-0 mt-0.5" aria-hidden="true" />
+            <p className="text-caption text-text-muted leading-relaxed">
+              <strong className="font-medium text-text">Summary: </strong>
+              {doc.summary}
+            </p>
+          </Card>
         </div>
 
-        {/* Sections */}
-        <div className="py-8 space-y-8">
+        <div className="py-10 space-y-8">
           {doc.sections.map((section, idx) => (
-            <div key={idx} className="space-y-2">
-              <h2 className="text-base sm:text-lg font-semibold text-text">
+            <section key={idx} className="space-y-2">
+              <h2 className="text-h3 font-semibold text-text">
                 {section.heading}
               </h2>
-              <p className="text-xs sm:text-sm text-text-muted leading-relaxed whitespace-pre-line">
+              <p className="text-body text-text-muted leading-relaxed whitespace-pre-line">
                 {section.content}
               </p>
-            </div>
+            </section>
           ))}
         </div>
       </Container>

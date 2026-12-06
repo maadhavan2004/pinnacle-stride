@@ -39,7 +39,7 @@ export const AdminApiStatus: React.FC<{ variant?: 'badge' | 'sidebar' }> = ({
 
   if (variant === 'sidebar') {
     return (
-      <div className="p-2.5 rounded-lg border border-border bg-surface text-[11px] space-y-1">
+      <div className="p-2.5 rounded-lg border border-border bg-surface text-caption space-y-1">
         <div className="text-text-subtle flex items-center justify-between">
           <span>API Status</span>
           <span
@@ -65,7 +65,7 @@ export const AdminApiStatus: React.FC<{ variant?: 'badge' | 'sidebar' }> = ({
   }
 
   return (
-    <div className="hidden sm:flex items-center gap-1.5 font-mono text-[11px] text-text-subtle">
+    <div className="hidden sm:flex items-center gap-1.5 font-mono text-caption text-text-subtle">
       <span
         className={`w-1.5 h-1.5 rounded-full ${
           probe.status === 'live'

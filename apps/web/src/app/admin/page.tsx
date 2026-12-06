@@ -273,19 +273,19 @@ export default function AdminInquiriesPage() {
 
   if (authRequired) {
     return (
-      <div className="max-w-md mx-auto mt-12 p-6 sm:p-8 rounded-2xl border border-border bg-surface shadow-md space-y-5">
+      <div className="max-w-md mx-auto mt-12 p-6 sm:p-8 rounded-lg border border-border bg-surface space-y-5">
         <div className="space-y-1">
-          <div className="text-xs font-mono uppercase tracking-wider text-primary font-semibold">
-            Restricted Access
+          <div className="text-caption font-medium text-accent-ink">
+            Restricted access
           </div>
-          <h1 className="text-xl font-bold text-text">Staff Portal Sign In</h1>
-          <p className="text-xs text-text-muted leading-relaxed">
+          <h1 className="text-h3 font-semibold text-text">Staff Portal Sign In</h1>
+          <p className="text-caption text-text-muted leading-relaxed">
             Authenticate to view or triage client inquiries.
           </p>
         </div>
 
         {loginError && (
-          <div role="alert" className="p-3 rounded-lg bg-danger/10 border border-danger/25 text-danger text-xs flex items-center gap-2">
+          <div role="alert" className="p-3 rounded-lg bg-danger/10 border border-danger/25 text-danger text-caption flex items-center gap-2">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{loginError}</span>
           </div>
@@ -293,7 +293,7 @@ export default function AdminInquiriesPage() {
 
         <form onSubmit={handleLogin} className="space-y-4">
           <div className="space-y-1">
-            <label htmlFor="admin-email" className="text-xs font-medium text-text">
+            <label htmlFor="admin-email" className="text-caption font-medium text-text">
               Email
             </label>
             <input
@@ -302,13 +302,13 @@ export default function AdminInquiriesPage() {
               required
               value={loginEmail}
               onChange={(e) => setLoginEmail(e.target.value)}
-              className="w-full h-10 px-3 rounded-lg text-xs bg-bg border border-border-control text-text focus:outline-none focus:ring-1 focus:ring-primary"
+              className="w-full h-11 px-3 rounded-md text-body bg-bg border border-border-control text-text focus:outline-none focus:ring-2 focus:ring-accent"
               placeholder="owner@pinnaclestride.com"
             />
           </div>
 
           <div className="space-y-1">
-            <label htmlFor="admin-password" className="text-xs font-medium text-text">
+            <label htmlFor="admin-password" className="text-caption font-medium text-text">
               Password
             </label>
             <input
@@ -317,7 +317,7 @@ export default function AdminInquiriesPage() {
               required
               value={loginPassword}
               onChange={(e) => setLoginPassword(e.target.value)}
-              className="w-full h-10 px-3 rounded-lg text-xs bg-bg border border-border-control text-text focus:outline-none focus:ring-1 focus:ring-primary"
+              className="w-full h-11 px-3 rounded-md text-body bg-bg border border-border-control text-text focus:outline-none focus:ring-2 focus:ring-accent"
             />
           </div>
 
@@ -332,7 +332,7 @@ export default function AdminInquiriesPage() {
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
       {fetchError && (
-        <div role="alert" className="p-3 rounded-xl bg-danger/10 border border-danger/25 text-danger text-xs flex items-center justify-between gap-2">
+        <div role="alert" className="p-3 rounded-lg bg-danger/10 border border-danger/25 text-danger text-caption flex items-center justify-between gap-2">
           <span className="flex items-center gap-2">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{fetchError}</span>
@@ -342,50 +342,50 @@ export default function AdminInquiriesPage() {
           </Button>
         </div>
       )}
-      {/* 1. Metric Overview Bar (Stripe / Linear KPI Cards) */}
+      {/* 1. Metric Overview Bar */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div className="p-4 rounded-xl border border-border bg-surface shadow-xs space-y-1">
-          <div className="text-[11px] font-mono text-text-subtle uppercase tracking-wider flex items-center justify-between">
+        <div className="p-4 rounded-lg border border-border bg-surface space-y-1">
+          <div className="text-caption text-text-subtle flex items-center justify-between">
             <span>Total Inquiries</span>
             <Inbox className="w-3.5 h-3.5 text-text-subtle" />
           </div>
-          <div className="text-2xl font-bold font-mono tracking-tight text-text">
+          <div className="text-h2 font-semibold font-mono tracking-tight text-text">
             {metrics.total}
           </div>
-          <div className="text-[11px] text-text-subtle">Excluding spam entries</div>
+          <div className="text-caption text-text-subtle">Excluding spam entries</div>
         </div>
 
-        <div className="p-4 rounded-xl border border-border bg-surface shadow-xs space-y-1">
-          <div className="text-[11px] font-mono text-text-subtle uppercase tracking-wider flex items-center justify-between">
+        <div className="p-4 rounded-lg border border-border bg-surface space-y-1">
+          <div className="text-caption text-text-subtle flex items-center justify-between">
             <span>Awaiting Triage</span>
-            <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
+            <span className="w-2 h-2 rounded-full bg-accent animate-pulse" />
           </div>
-          <div className="text-2xl font-bold font-mono tracking-tight text-primary">
+          <div className="text-h2 font-semibold font-mono tracking-tight text-accent-ink">
             {metrics.newCount}
           </div>
-          <div className="text-[11px] text-text-subtle">Status: NEW</div>
+          <div className="text-caption text-text-subtle">Status: NEW</div>
         </div>
 
-        <div className="p-4 rounded-xl border border-border bg-surface shadow-xs space-y-1">
-          <div className="text-[11px] font-mono text-text-subtle uppercase tracking-wider flex items-center justify-between">
+        <div className="p-4 rounded-lg border border-border bg-surface space-y-1">
+          <div className="text-caption text-text-subtle flex items-center justify-between">
             <span>Qualified Pipeline</span>
             <TrendingUp className="w-3.5 h-3.5 text-warning" />
           </div>
-          <div className="text-2xl font-bold font-mono tracking-tight text-text">
+          <div className="text-h2 font-semibold font-mono tracking-tight text-text">
             {metrics.qualifiedCount}
           </div>
-          <div className="text-[11px] text-text-subtle">Ready for proposal</div>
+          <div className="text-caption text-text-subtle">Ready for proposal</div>
         </div>
 
-        <div className="p-4 rounded-xl border border-border bg-surface shadow-xs space-y-1">
-          <div className="text-[11px] font-mono text-text-subtle uppercase tracking-wider flex items-center justify-between">
+        <div className="p-4 rounded-lg border border-border bg-surface space-y-1">
+          <div className="text-caption text-text-subtle flex items-center justify-between">
             <span>Milestones Won</span>
             <CheckCircle className="w-3.5 h-3.5 text-success" />
           </div>
-          <div className="text-2xl font-bold font-mono tracking-tight text-success">
+          <div className="text-h2 font-semibold font-mono tracking-tight text-success">
             {metrics.wonCount}
           </div>
-          <div className="text-[11px] text-text-subtle">Active engagements</div>
+          <div className="text-caption text-text-subtle">Active engagements</div>
         </div>
       </div>
 
@@ -399,21 +399,21 @@ export default function AdminInquiriesPage() {
             placeholder="Search leads by name, email, company, keyword..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-8 pr-3 py-1.5 rounded-lg text-xs bg-surface border border-border-control text-text placeholder:text-text-subtle focus:outline-none focus:ring-1 focus:ring-primary"
+            className="w-full pl-8 pr-3 py-2 rounded-md text-caption bg-surface border border-border-control text-text placeholder:text-text-subtle focus:outline-none focus:ring-2 focus:ring-accent"
           />
         </div>
 
         {/* Filter Pills & Actions */}
         <div className="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0">
-          <div className="flex items-center p-0.5 rounded-lg border border-border bg-surface text-xs font-mono">
+          <div className="flex items-center p-0.5 rounded-lg border border-border bg-surface text-caption font-mono">
             {['ALL', 'NEW', 'QUALIFIED', 'WON', 'SPAM'].map((st) => (
               <button
                 key={st}
                 type="button"
                 onClick={() => setStatusFilter(st)}
-                className={`px-2.5 py-1 rounded-md text-[11px] transition-colors ${
+                className={`px-2.5 py-1.5 rounded-md text-caption transition-colors ${
                   statusFilter === st
-                    ? 'bg-text text-bg font-medium shadow-xs'
+                    ? 'bg-text text-bg font-medium'
                     : 'text-text-muted hover:text-text'
                 }`}
               >
@@ -422,16 +422,16 @@ export default function AdminInquiriesPage() {
             ))}
           </div>
 
-          <Button size="sm" variant="secondary" onClick={() => fetchInquiries()} disabled={isLoading} className="text-xs">
-            <RefreshCw className={`w-3 h-3 ${isLoading ? 'animate-spin' : ''}`} />
+          <Button size="sm" variant="secondary" onClick={() => fetchInquiries()} disabled={isLoading}>
+            <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
           </Button>
 
-          <Button size="sm" variant="secondary" onClick={handleExportCsv} className="text-xs">
-            <Download className="w-3 h-3 mr-1.5" />
-            CSV
+          <Button size="sm" variant="secondary" onClick={handleExportCsv}>
+            <Download className="w-3.5 h-3.5" />
+            <span>CSV</span>
           </Button>
 
-          <Button size="sm" variant="ghost" onClick={handleLogout} className="text-xs">
+          <Button size="sm" variant="ghost" onClick={handleLogout}>
             Sign Out
           </Button>
         </div>
@@ -441,7 +441,7 @@ export default function AdminInquiriesPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* Left: Triage List (5 cols) */}
         <div className="lg:col-span-5 space-y-2">
-          <div className="text-[11px] font-mono text-text-subtle px-1 flex items-center justify-between">
+          <div className="text-caption font-mono text-text-subtle px-1 flex items-center justify-between">
             <span>Queue ({filteredInquiries.length})</span>
             <span>Sorted by Recent</span>
           </div>
@@ -458,18 +458,18 @@ export default function AdminInquiriesPage() {
                 <div
                   key={iq.id}
                   onClick={() => setSelectedInquiry(iq)}
-                  className={`p-3.5 rounded-xl border cursor-pointer transition-all ${
+                  className={`p-3.5 rounded-lg border cursor-pointer transition-colors ${
                     isSelected
-                      ? 'border-primary/80 bg-surface shadow-xs ring-1 ring-primary/40'
-                      : 'border-border bg-surface/60 hover:bg-surface hover:border-text-subtle/30'
+                      ? 'border-accent bg-surface ring-1 ring-accent'
+                      : 'border-border bg-surface hover:bg-surface-hover'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2 mb-1.5">
                     <div className="flex items-center gap-2">
-                      <div className="w-6 h-6 rounded-full bg-surface-hover border border-border text-[11px] font-semibold text-text flex items-center justify-center">
+                      <div className="w-6 h-6 rounded-full bg-surface-hover border border-border text-caption font-semibold text-text flex items-center justify-center">
                         {iq.fullName[0]}
                       </div>
-                      <span className="font-medium text-xs text-text truncate max-w-[140px]">
+                      <span className="font-medium text-caption text-text truncate max-w-[140px]">
                         {iq.fullName}
                       </span>
                     </div>
@@ -490,18 +490,18 @@ export default function AdminInquiriesPage() {
                     </Badge>
                   </div>
 
-                  <div className="text-[11px] font-mono text-text-subtle mb-1 truncate">
+                  <div className="text-caption font-mono text-text-subtle mb-1 truncate">
                     {iq.company || 'Direct Client'} ·{' '}
                     <span className="text-text-muted">
                       {ServiceTypeLabels[iq.serviceType as keyof typeof ServiceTypeLabels] || iq.serviceType}
                     </span>
                   </div>
 
-                  <p className="text-xs text-text-muted line-clamp-2 leading-relaxed">
+                  <p className="text-caption text-text-muted line-clamp-2 leading-relaxed">
                     {iq.message}
                   </p>
 
-                  <div className="mt-2 pt-2 border-t border-border/40 flex items-center justify-between text-[10px] font-mono text-text-subtle">
+                  <div className="mt-2 pt-2 border-t border-border-subtle flex items-center justify-between text-caption font-mono text-text-subtle">
                     <span>{BudgetRangeLabels[iq.budget as keyof typeof BudgetRangeLabels] || iq.budget}</span>
                     <span>{dateStr}</span>
                   </div>
@@ -510,7 +510,7 @@ export default function AdminInquiriesPage() {
             })}
 
             {filteredInquiries.length === 0 && (
-              <div className="p-8 text-center text-xs text-text-muted rounded-xl border border-dashed border-border bg-surface/30">
+              <div className="p-8 text-center text-caption text-text-muted rounded-lg border border-dashed border-border bg-surface">
                 No inquiries match your current filters.
               </div>
             )}
@@ -520,12 +520,12 @@ export default function AdminInquiriesPage() {
         {/* Right: Selected Lead Inspector & Notes (7 cols) */}
         <div className="lg:col-span-7">
           {selectedInquiry ? (
-            <div className="p-5 sm:p-6 rounded-xl border border-border bg-surface shadow-xs space-y-5">
+            <div className="p-5 sm:p-6 rounded-lg border border-border bg-surface space-y-5">
               {/* Lead Header */}
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-4 border-b border-border">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <h2 className="text-base font-semibold text-text">
+                    <h2 className="text-h3 font-semibold text-text">
                       {selectedInquiry.fullName}
                     </h2>
                     <Badge variant="default" size="sm">
@@ -533,10 +533,10 @@ export default function AdminInquiriesPage() {
                     </Badge>
                   </div>
 
-                  <div className="flex items-center gap-2 text-xs">
+                  <div className="flex items-center gap-2 text-caption">
                     <a
                       href={`mailto:${selectedInquiry.email}`}
-                      className="font-mono text-primary hover:underline flex items-center gap-1"
+                      className="font-mono text-accent-ink hover:underline flex items-center gap-1"
                     >
                       <Mail className="w-3 h-3" />
                       <span>{selectedInquiry.email}</span>
@@ -554,11 +554,11 @@ export default function AdminInquiriesPage() {
 
                 {/* Status Selector */}
                 <div className="flex items-center gap-2">
-                  <span className="text-[11px] font-mono text-text-subtle">State:</span>
+                  <span className="text-caption font-mono text-text-subtle">State:</span>
                   <select
                     value={selectedInquiry.status}
                     onChange={(e) => handleStatusChange(e.target.value as InquiryStatus)}
-                    className="h-8 px-2.5 rounded-md bg-surface-hover border border-border text-xs font-mono font-medium text-text focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
+                    className="h-9 px-2.5 rounded-md bg-surface-hover border border-border-control text-caption font-mono font-medium text-text focus:outline-none focus:ring-2 focus:ring-accent cursor-pointer"
                   >
                     {InquiryStatusEnum.options.map((st) => (
                       <option key={st} value={st}>
@@ -570,21 +570,21 @@ export default function AdminInquiriesPage() {
               </div>
 
               {/* Requirement Specifications Grid */}
-              <div className="grid grid-cols-3 gap-3 p-3.5 rounded-lg bg-bg-subtle border border-border text-xs font-mono">
+              <div className="grid grid-cols-3 gap-3 p-3.5 rounded-lg bg-bg-subtle border border-border text-caption font-mono">
                 <div>
-                  <div className="text-[10px] text-text-subtle uppercase">Target Solution</div>
+                  <div className="text-caption text-text-subtle">Target Solution</div>
                   <div className="font-medium text-text mt-0.5 truncate">
                     {ServiceTypeLabels[selectedInquiry.serviceType as keyof typeof ServiceTypeLabels] || selectedInquiry.serviceType}
                   </div>
                 </div>
                 <div>
-                  <div className="text-[10px] text-text-subtle uppercase">Indicative Budget</div>
+                  <div className="text-caption text-text-subtle">Indicative Budget</div>
                   <div className="font-medium text-text mt-0.5 truncate">
                     {BudgetRangeLabels[selectedInquiry.budget as keyof typeof BudgetRangeLabels] || selectedInquiry.budget}
                   </div>
                 </div>
                 <div>
-                  <div className="text-[10px] text-text-subtle uppercase">Timeline</div>
+                  <div className="text-caption text-text-subtle">Timeline</div>
                   <div className="font-medium text-text mt-0.5 truncate">
                     {TimelineOptionLabels[selectedInquiry.timeline as keyof typeof TimelineOptionLabels] || selectedInquiry.timeline}
                   </div>
@@ -593,22 +593,22 @@ export default function AdminInquiriesPage() {
 
               {/* Inbound Requirements Message */}
               <div className="space-y-1.5">
-                <div className="text-[11px] font-mono uppercase tracking-wider text-text-subtle">
+                <div className="text-caption font-medium text-text-subtle">
                   Submitted Requirements
                 </div>
-                <div className="p-3.5 rounded-lg bg-surface-hover/50 border border-border text-xs text-text leading-relaxed whitespace-pre-wrap font-sans">
+                <div className="p-3.5 rounded-lg bg-bg-subtle border border-border text-caption text-text leading-relaxed whitespace-pre-wrap font-sans">
                   {selectedInquiry.message}
                 </div>
               </div>
 
               {/* Internal Notes & Follow-up Trail */}
               <div className="space-y-3 pt-3 border-t border-border">
-                <div className="flex items-center justify-between text-xs">
+                <div className="flex items-center justify-between text-caption">
                   <div className="flex items-center gap-1.5 font-medium text-text">
-                    <MessageSquare className="w-3.5 h-3.5 text-primary" />
+                    <MessageSquare className="w-3.5 h-3.5 text-accent-ink" />
                     <span>Internal Activity & Notes</span>
                   </div>
-                  <span className="text-[10px] font-mono text-text-subtle">
+                  <span className="text-caption font-mono text-text-subtle">
                     {selectedInquiry.notes?.length || 0} entries
                   </span>
                 </div>
@@ -620,12 +620,12 @@ export default function AdminInquiriesPage() {
                     placeholder="Log team feedback, qualification notes, or call reminders..."
                     value={newNote}
                     onChange={(e) => setNewNote(e.target.value)}
-                    className="w-full p-2.5 rounded-lg text-xs bg-bg-subtle border border-border text-text placeholder:text-text-subtle focus:outline-none focus:ring-1 focus:ring-primary"
+                    className="w-full p-2.5 rounded-md text-caption bg-bg-subtle border border-border-control text-text placeholder:text-text-subtle focus:outline-none focus:ring-2 focus:ring-accent"
                   />
                   <div className="flex justify-end">
                     <Button type="submit" size="sm" variant="primary" disabled={!newNote.trim()}>
-                      <Send className="w-3 h-3 mr-1" />
-                      Add Note
+                      <Send className="w-3 h-3" />
+                      <span>Add Note</span>
                     </Button>
                   </div>
                 </form>
@@ -635,20 +635,20 @@ export default function AdminInquiriesPage() {
                   {selectedInquiry.notes?.map((n) => (
                     <div
                       key={n.id}
-                      className="p-2.5 rounded-lg bg-surface-hover/70 border border-border text-xs space-y-1"
+                      className="p-2.5 rounded-lg bg-bg-subtle border border-border text-caption space-y-1"
                     >
-                      <div className="flex items-center justify-between text-[10px] font-mono text-text-subtle">
+                      <div className="flex items-center justify-between text-caption font-mono text-text-subtle">
                         <span className="font-semibold text-text">{n.authorName || 'Admin'}</span>
                         <span>{new Date(n.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                       </div>
-                      <p className="text-text-muted text-xs leading-relaxed">{n.body}</p>
+                      <p className="text-text-muted text-caption leading-relaxed">{n.body}</p>
                     </div>
                   ))}
                 </div>
               </div>
             </div>
           ) : (
-            <div className="p-12 text-center text-xs text-text-muted border border-border rounded-xl bg-surface/50">
+            <div className="p-12 text-center text-caption text-text-muted border border-border rounded-lg bg-surface">
               Select an inquiry to view details and triage.
             </div>
           )}

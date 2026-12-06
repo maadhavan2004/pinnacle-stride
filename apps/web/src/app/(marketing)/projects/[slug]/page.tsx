@@ -2,9 +2,21 @@ import React from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { Container, buttonVariants, Card, Badge } from '@ps/ui';
+import {
+  Container,
+  Section,
+  Card,
+  Badge,
+  buttonVariants,
+} from '@ps/ui';
 import { projectsData } from '@ps/content';
-import { ArrowLeft, ArrowRight, CheckCircle2, Github, ExternalLink } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  Github,
+  ExternalLink,
+} from 'lucide-react';
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -36,229 +48,227 @@ export default async function CaseStudyPage({ params }: Props) {
   }
 
   const sections = [
-    { id: 'overview', title: '1. Overview' },
-    { id: 'problem', title: '2. Problem Statement' },
-    { id: 'solution', title: '3. Technical Solution' },
-    { id: 'features', title: '4. Key Features' },
-    { id: 'technologies', title: '5. Technology Stack' },
-    { id: 'contribution', title: '6. Our Contribution' },
-    ...(project.results ? [{ id: 'results', title: '7. Verified Results' }] : []),
-    { id: 'links', title: project.results ? '8. Links & Inquiry' : '7. Links & Inquiry' },
+    { id: 'overview', title: 'Overview' },
+    { id: 'problem', title: 'Problem statement' },
+    { id: 'solution', title: 'Architecture & solution' },
+    { id: 'features', title: 'Key capabilities' },
+    { id: 'technologies', title: 'Technology stack' },
+    { id: 'contribution', title: 'Engineering ownership' },
+    ...(project.results ? [{ id: 'results', title: 'Outcomes' }] : []),
+    { id: 'links', title: 'Next steps' },
   ];
 
+  const badgeVariant =
+    project.projectType === 'INTERNAL_PORTFOLIO'
+      ? 'success'
+      : project.projectType === 'INDEPENDENT_PRODUCT'
+      ? 'info'
+      : 'default';
+
+  const projectTypeLabel =
+    project.projectType === 'INTERNAL_PORTFOLIO'
+      ? 'Internal portfolio'
+      : project.projectType === 'INDEPENDENT_PRODUCT'
+      ? 'Independent product'
+      : 'Client work';
+
   return (
-    <div className="py-10 sm:py-16">
-      <Container>
-        {/* Back navigation */}
-        <Link
-          href="/projects"
-          className="inline-flex items-center gap-1.5 text-xs text-text-muted hover:text-text mb-6 transition-colors"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Back to all case studies</span>
-        </Link>
+    <div>
+      <Section>
+        <Container>
+          <Link
+            href="/projects"
+            className="inline-flex items-center gap-1.5 text-caption text-text-muted hover:text-text mb-8 transition-colors duration-150"
+          >
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+            <span>Back to all case studies</span>
+          </Link>
 
-        {/* Case Study Header */}
-        <div className="max-w-3xl space-y-4 pb-8 border-b border-border">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge
-              variant={
-                project.projectType === 'INTERNAL_PORTFOLIO'
-                  ? 'success'
-                  : project.projectType === 'INDEPENDENT_PRODUCT'
-                  ? 'info'
-                  : 'default'
-              }
-              size="sm"
-            >
-              {project.projectType === 'INTERNAL_PORTFOLIO'
-                ? 'Internal Portfolio Project'
-                : project.projectType === 'INDEPENDENT_PRODUCT'
-                ? 'Independent Product'
-                : 'Paid Client Work'}
-            </Badge>
-            <span className="text-xs lg:text-[10px] font-mono text-text-subtle">
-              {project.category.replace('_', ' ')}
-            </span>
-          </div>
+          <div className="max-w-3xl space-y-4 pb-8 border-b border-border">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <Badge variant={badgeVariant} size="sm">
+                {projectTypeLabel}
+              </Badge>
+              <span className="text-caption text-text-subtle">
+                {project.category.replace('_', ' ')}
+              </span>
+            </div>
 
-          <h1 className="text-2xl sm:text-4xl font-bold tracking-tight text-text leading-tight">
-            {project.title}
-          </h1>
+            <h1 className="text-display font-semibold tracking-tight text-text">
+              {project.title}
+            </h1>
 
-          <p className="text-sm text-text-muted leading-relaxed">
-            {project.summary}
-          </p>
+            <p className="text-body-lg text-text-muted leading-relaxed">
+              {project.summary}
+            </p>
 
-          {/* Quick links & meta */}
-          <div className="flex flex-wrap items-center gap-2.5 pt-2">
-            {project.liveUrl && (
-              <a
-                href={project.liveUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-md bg-text text-bg hover:opacity-90 shadow-xs transition-opacity"
-              >
-                <span>Live Demo</span>
-                <ExternalLink className="w-3 h-3" />
-              </a>
-            )}
-            {project.repoUrl && (
-              <a
-                href={project.repoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-md bg-surface border border-border text-text hover:bg-surface-hover shadow-xs transition-colors"
-              >
-                <Github className="w-3.5 h-3.5" />
-                <span>Source Code</span>
-              </a>
+            {(project.liveUrl || project.repoUrl) && (
+              <div className="flex flex-wrap items-center gap-3 pt-2">
+                {project.liveUrl && (
+                  <a
+                    href={project.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={buttonVariants({ size: 'sm', variant: 'primary' })}
+                  >
+                    <span>Live demo</span>
+                    <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                  </a>
+                )}
+                {project.repoUrl && (
+                  <a
+                    href={project.repoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={buttonVariants({ size: 'sm', variant: 'secondary' })}
+                  >
+                    <Github className="w-4 h-4" aria-hidden="true" />
+                    <span>Source code</span>
+                  </a>
+                )}
+              </div>
             )}
           </div>
-        </div>
 
-        {/* 2-Column Content Layout: Desktop Sticky TOC + Case Study Body */}
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-10 pt-10 items-start">
-          {/* Sticky Desktop Table of Contents */}
-          <aside className="hidden lg:block lg:col-span-1 sticky top-24 space-y-3 p-4 rounded-xl bg-surface/80 backdrop-blur-md border border-border text-xs">
-            <div className="text-[10px] font-mono uppercase tracking-wider text-text-subtle font-semibold">
-              Contents
-            </div>
-            <nav className="space-y-1">
-              {sections.map((s) => (
-                <a
-                  key={s.id}
-                  href={`#${s.id}`}
-                  className="block text-text-muted hover:text-text py-1 transition-colors text-xs"
-                >
-                  {s.title}
-                </a>
-              ))}
-            </nav>
-            <div className="pt-3 border-t border-border">
-              <Link
-                href={`/contact?service=${project.category}`}
-                className={buttonVariants({ size: 'sm', variant: 'secondary', className: 'w-full text-xs' })}
-              >
-                Discuss similar scope
-              </Link>
-            </div>
-          </aside>
+          <div className="grid grid-cols-1 lg:grid-cols-4 gap-10 pt-10 items-start">
+            <aside className="hidden lg:block lg:col-span-1 sticky top-24">
+              <Card className="p-4 space-y-3">
+                <div className="text-caption font-medium text-text">
+                  On this page
+                </div>
+                <nav className="space-y-1" aria-label="Case study sections">
+                  {sections.map((s) => (
+                    <a
+                      key={s.id}
+                      href={`#${s.id}`}
+                      className="block text-caption text-text-muted hover:text-text py-1 transition-colors duration-150"
+                    >
+                      {s.title}
+                    </a>
+                  ))}
+                </nav>
+                <div className="pt-3 border-t border-border">
+                  <Link
+                    href={`/contact?service=${project.category}`}
+                    className={buttonVariants({
+                      size: 'sm',
+                      variant: 'secondary',
+                      className: 'w-full',
+                    })}
+                  >
+                    Discuss scope
+                  </Link>
+                </div>
+              </Card>
+            </aside>
 
-          {/* Main Case Study Sections */}
-          <div className="lg:col-span-3 space-y-10">
-            {/* 1. Overview */}
-            <section id="overview" className="scroll-mt-24 space-y-2">
-              <h2 className="text-base font-semibold text-text">
-                1. Project Overview
-              </h2>
-              <p className="text-sm text-text-muted leading-relaxed">
-                {project.overview}
-              </p>
-            </section>
-
-            {/* 2. Problem */}
-            <section id="problem" className="scroll-mt-24 space-y-2">
-              <h2 className="text-base font-semibold text-text">
-                2. Problem Statement
-              </h2>
-              <div className="p-4 rounded-xl bg-bg-subtle/60 backdrop-blur-sm border border-border">
-                <p className="text-sm text-text-muted leading-relaxed">
-                  {project.problem}
+            <div className="lg:col-span-3 space-y-10">
+              <section id="overview" className="scroll-mt-24 space-y-2">
+                <h2 className="text-h3 font-semibold text-text">Overview</h2>
+                <p className="text-body text-text-muted leading-relaxed">
+                  {project.overview}
                 </p>
-              </div>
-            </section>
+              </section>
 
-            {/* 3. Solution */}
-            <section id="solution" className="scroll-mt-24 space-y-2">
-              <h2 className="text-base font-semibold text-text">
-                3. Technical Solution & Architecture
-              </h2>
-              <p className="text-sm text-text-muted leading-relaxed">
-                {project.solution}
-              </p>
-            </section>
-
-            {/* 4. Features */}
-            <section id="features" className="scroll-mt-24 space-y-3">
-              <h2 className="text-base font-semibold text-text">
-                4. Key Features & Implementation
-              </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {project.features.map((feature, i) => (
-                  <div
-                    key={i}
-                    className="p-3 rounded-lg bg-surface/90 lg:bg-surface/80 lg:backdrop-blur-md border border-border text-sm lg:text-xs text-text flex items-start gap-2 shadow-xs"
-                  >
-                    <CheckCircle2 className="w-3.5 h-3.5 text-success shrink-0 mt-0.5" />
-                    <span>{feature}</span>
-                  </div>
-                ))}
-              </div>
-            </section>
-
-            {/* 5. Technologies */}
-            <section id="technologies" className="scroll-mt-24 space-y-2">
-              <h2 className="text-base font-semibold text-text">
-                5. Technology Stack
-              </h2>
-              <div className="flex flex-wrap gap-1.5">
-                {project.technologies.map((tech) => (
-                  <span
-                    key={tech}
-                    className="px-2.5 py-1 rounded-md bg-surface border border-border font-mono text-xs text-text"
-                  >
-                    {tech}
-                  </span>
-                ))}
-              </div>
-            </section>
-
-            {/* 6. Contribution */}
-            <section id="contribution" className="scroll-mt-24 space-y-2">
-              <h2 className="text-base font-semibold text-text">
-                6. Our Contribution & Engineering Ownership
-              </h2>
-              <p className="text-xs sm:text-sm text-text-muted leading-relaxed">
-                {project.contribution}
-              </p>
-            </section>
-
-            {/* 7. Results (Omitted if null) */}
-            {project.results && (
-              <section id="results" className="scroll-mt-24 space-y-2">
-                <h2 className="text-base font-semibold text-text">
-                  7. Verified Outcomes & Results
+              <section id="problem" className="scroll-mt-24 space-y-2">
+                <h2 className="text-h3 font-semibold text-text">
+                  Problem statement
                 </h2>
-                <div className="p-4 rounded-xl bg-success/10 border border-success/25 text-success">
-                  <p className="text-xs sm:text-sm leading-relaxed">{project.results}</p>
+                <Card className="p-5 bg-bg-subtle">
+                  <p className="text-body text-text-muted leading-relaxed">
+                    {project.problem}
+                  </p>
+                </Card>
+              </section>
+
+              <section id="solution" className="scroll-mt-24 space-y-2">
+                <h2 className="text-h3 font-semibold text-text">
+                  Architecture & solution
+                </h2>
+                <p className="text-body text-text-muted leading-relaxed">
+                  {project.solution}
+                </p>
+              </section>
+
+              <section id="features" className="scroll-mt-24 space-y-3">
+                <h2 className="text-h3 font-semibold text-text">
+                  Key capabilities
+                </h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {project.features.map((feature, i) => (
+                    <Card key={i} className="p-4 flex items-start gap-2.5">
+                      <CheckCircle2
+                        className="w-4 h-4 text-accent-ink shrink-0 mt-0.5"
+                        aria-hidden="true"
+                      />
+                      <span className="text-caption text-text">{feature}</span>
+                    </Card>
+                  ))}
                 </div>
               </section>
-            )}
 
-            {/* 8. Links & CTA */}
-            <section id="links" className="scroll-mt-24 pt-6 border-t border-border space-y-4">
-              <div className="p-6 rounded-xl bg-surface/80 backdrop-blur-md border border-border flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xs">
-                <div>
-                  <h3 className="text-sm font-semibold text-text">
-                    Interested in a similar architecture?
-                  </h3>
-                  <p className="text-xs text-text-muted mt-0.5">
-                    Let's discuss how we can adapt this approach for your operational needs.
-                  </p>
+              <section id="technologies" className="scroll-mt-24 space-y-3">
+                <h2 className="text-h3 font-semibold text-text">
+                  Technology stack
+                </h2>
+                <div className="flex flex-wrap gap-2">
+                  {project.technologies.map((tech) => (
+                    <span
+                      key={tech}
+                      className="px-3 py-1 rounded-md bg-surface border border-border font-mono text-caption text-text-muted"
+                    >
+                      {tech}
+                    </span>
+                  ))}
                 </div>
-                <Link
-                  href={`/contact?service=${project.category}`}
-                  className={buttonVariants({ size: 'sm', variant: 'primary' })}
-                >
-                  Discuss Scope
-                  <ArrowRight className="w-3.5 h-3.5 ml-1" />
-                </Link>
-              </div>
-            </section>
+              </section>
+
+              <section id="contribution" className="scroll-mt-24 space-y-2">
+                <h2 className="text-h3 font-semibold text-text">
+                  Engineering ownership
+                </h2>
+                <p className="text-body text-text-muted leading-relaxed">
+                  {project.contribution}
+                </p>
+              </section>
+
+              {project.results && (
+                <section id="results" className="scroll-mt-24 space-y-2">
+                  <h2 className="text-h3 font-semibold text-text">Outcomes</h2>
+                  <Card className="p-5 bg-bg-subtle">
+                    <p className="text-body text-text leading-relaxed">
+                      {project.results}
+                    </p>
+                  </Card>
+                </section>
+              )}
+
+              <section
+                id="links"
+                className="scroll-mt-24 pt-6 border-t border-border"
+              >
+                <Card className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="space-y-1">
+                    <h2 className="text-h3 font-semibold text-text">
+                      Need a similar architecture?
+                    </h2>
+                    <p className="text-body text-text-muted">
+                      Tell us about your requirements and we will outline a tailored plan.
+                    </p>
+                  </div>
+                  <Link
+                    href={`/contact?service=${project.category}`}
+                    className={buttonVariants({ size: 'md', variant: 'primary' })}
+                  >
+                    <span>Discuss scope</span>
+                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  </Link>
+                </Card>
+              </section>
+            </div>
           </div>
-        </div>
-      </Container>
+        </Container>
+      </Section>
     </div>
   );
 }

@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Button, Input, Textarea, FormField } from '@ps/ui';
+import { Button, Card, Input, Textarea, Select, FormField } from '@ps/ui';
 import {
   inquirySchema,
   InquiryInput,
@@ -16,7 +16,7 @@ import {
   TimelineOptionEnum,
   TimelineOptionLabels,
 } from '@ps/schemas';
-import { CheckCircle2, AlertCircle, ArrowRight, ShieldCheck, Send, Sparkles, HelpCircle } from 'lucide-react';
+import { CheckCircle2, AlertCircle, Send } from 'lucide-react';
 
 export const ContactForm: React.FC = () => {
   const searchParams = useSearchParams();
@@ -129,27 +129,38 @@ export const ContactForm: React.FC = () => {
 
   if (isSuccess) {
     return (
-      <div className="p-8 sm:p-12 rounded-2xl bg-surface/85 backdrop-blur-md border border-border text-center space-y-5 shadow-md animate-panel-in">
-        <div className="w-14 h-14 rounded-2xl bg-success/10 border border-success/25 text-success flex items-center justify-center mx-auto">
-          <CheckCircle2 className="w-7 h-7" />
+      <Card className="p-8 md:p-10 text-center space-y-5">
+        <div className="w-12 h-12 rounded-lg bg-success/10 border border-success/25 text-success flex items-center justify-center mx-auto">
+          <CheckCircle2 className="w-6 h-6" aria-hidden="true" />
         </div>
         <div className="space-y-2">
-          <h2 className="text-2xl font-bold text-text">
-            Inquiry Successfully Received
+          <h2 className="text-h2 font-semibold text-text">
+            Inquiry received
           </h2>
-          <p className="text-sm text-text-muted max-w-md mx-auto leading-relaxed">
-            Thank you for reaching out. We have securely logged your project requirements. A senior engineer will review your specifications and reply via email within <span className="font-semibold text-text">2 business days</span>.
+          <p className="text-body text-text-muted max-w-md mx-auto leading-relaxed">
+            Thank you for reaching out. A senior engineer will review your requirements and reply within{' '}
+            <strong className="font-medium text-text">2 business days</strong>.
           </p>
         </div>
 
-        <div className="p-4 rounded-xl bg-bg border border-border text-xs font-mono text-text-muted max-w-sm mx-auto space-y-1 text-left">
-          <div>Service: <span className="text-text font-semibold">{formData.serviceType ? ServiceTypeLabels[formData.serviceType] : 'Selected Service'}</span></div>
-          <div>Budget: <span className="text-primary font-semibold">{formData.budgetRange ? BudgetRangeLabels[formData.budgetRange] : 'Indicative'}</span></div>
+        <div className="p-4 rounded-lg bg-bg border border-border text-caption text-text-muted max-w-sm mx-auto space-y-1 text-left">
+          <div>
+            Service:{' '}
+            <span className="text-text font-medium">
+              {formData.serviceType ? ServiceTypeLabels[formData.serviceType] : 'Selected service'}
+            </span>
+          </div>
+          <div>
+            Budget:{' '}
+            <span className="text-accent-ink font-medium">
+              {formData.budgetRange ? BudgetRangeLabels[formData.budgetRange] : 'Indicative'}
+            </span>
+          </div>
         </div>
 
         <div className="pt-2">
           <Button
-            size="sm"
+            size="md"
             variant="secondary"
             onClick={() => {
               setIsSuccess(false);
@@ -167,287 +178,257 @@ export const ContactForm: React.FC = () => {
               });
             }}
           >
-            Submit Another Project Inquiry
+            Submit another inquiry
           </Button>
         </div>
-      </div>
+      </Card>
     );
   }
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      noValidate
-      className="p-6 sm:p-10 rounded-2xl bg-surface/85 backdrop-blur-md border border-border/90 shadow-sm space-y-6"
-    >
-      {apiError && (
-        <div role="alert" className="p-3.5 rounded-xl bg-danger/10 border border-danger/25 text-danger text-xs flex items-center gap-2.5">
-          <AlertCircle className="w-4 h-4 shrink-0" />
-          <span>{apiError}</span>
-        </div>
-      )}
-
-      {/* Honeypot field (hidden from view, bot trap) */}
-      <div className="hidden" aria-hidden="true">
-        <label htmlFor="website-hp">Website</label>
-        <input
-          id="website-hp"
-          type="text"
-          name="website"
-          value={formData.website || ''}
-          onChange={(e) => handleChange('website', e.target.value)}
-          tabIndex={-1}
-          autoComplete="off"
-        />
-      </div>
-
-      {/* 1. Full Name & Email */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <FormField
-          label="Your Full Name"
-          required
-          error={errors.fullName}
-        >
-          {(id, describedBy) => (
-            <Input
-              id={id}
-              name="fullName"
-              placeholder="e.g. Alex Sharma"
-              value={formData.fullName || ''}
-              onChange={(e) => handleChange('fullName', e.target.value)}
-              aria-describedby={describedBy}
-              error={!!errors.fullName}
-              required
-            />
-          )}
-        </FormField>
-
-        <FormField
-          label="Email Address"
-          required
-          error={errors.email}
-        >
-          {(id, describedBy) => (
-            <Input
-              id={id}
-              name="email"
-              type="email"
-              placeholder="alex@company.com"
-              value={formData.email || ''}
-              onChange={(e) => handleChange('email', e.target.value)}
-              aria-describedby={describedBy}
-              error={!!errors.email}
-              required
-            />
-          )}
-        </FormField>
-      </div>
-
-      {/* 2. Company Name */}
-      <FormField
-        label="Company or Project Name (Optional)"
-        error={errors.company}
-      >
-        {(id, describedBy) => (
-          <Input
-            id={id}
-            name="company"
-            placeholder="e.g. Acme Tech Labs"
-            value={formData.company || ''}
-            onChange={(e) => handleChange('company', e.target.value)}
-            aria-describedby={describedBy}
-          />
-        )}
-      </FormField>
-
-      {/* 3. Service Scope Integrated Dropdown (Replaces large radio buttons) */}
-      <div className="space-y-1.5">
-        <label htmlFor="serviceType-select" className="text-xs font-medium text-text flex items-center justify-between">
-          <span className="flex items-center gap-1">
-            Service Scope <span className="text-danger font-mono" aria-hidden="true">*</span>
-          </span>
-          <span className="text-[10px] font-mono text-text-subtle">Integrated Category</span>
-        </label>
-        <select
-          id="serviceType-select"
-          name="serviceType"
-          value={formData.serviceType || ''}
-          onChange={(e) => handleChange('serviceType', e.target.value as ServiceType)}
-          className={`w-full h-10 px-3 rounded-xl text-xs bg-surface text-text border transition-colors focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer font-sans ${
-            errors.serviceType ? 'border-danger ring-1 ring-danger/30' : 'border-border-control'
-          }`}
-          required
-        >
-          <option value="" disabled>
-            Select service category...
-          </option>
-          {ServiceTypeEnum.options.map((serviceKey) => (
-            <option key={serviceKey} value={serviceKey}>
-              {ServiceTypeLabels[serviceKey]}
-            </option>
-          ))}
-        </select>
-        {errors.serviceType && (
-          <p role="alert" className="text-[11px] font-medium text-danger flex items-center gap-1">
-            <AlertCircle className="w-3 h-3 shrink-0" />
-            <span>{errors.serviceType}</span>
-          </p>
-        )}
-      </div>
-
-      {/* 3B. Dynamic "Others" Explanation Field */}
-      {isOthersSelected && (
-        <div className="p-4 rounded-xl bg-primary/5 border border-primary/25 space-y-2 animate-panel-in">
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-text">
-            <Sparkles className="w-3.5 h-3.5 text-primary" />
-            <label htmlFor="otherServiceDetails">
-              Tell us about the technology or solution you have in mind <span className="text-danger font-mono" aria-hidden="true">*</span>
-            </label>
+    <Card className="p-6 md:p-8">
+      <form onSubmit={handleSubmit} noValidate className="space-y-6">
+        {apiError && (
+          <div
+            role="alert"
+            className="p-3.5 rounded-lg bg-danger/10 border border-danger/25 text-danger text-caption flex items-center gap-2.5"
+          >
+            <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>{apiError}</span>
           </div>
-          <p className="text-[11px] text-text-muted leading-relaxed">
-            Describe emerging technologies, platforms, or custom architectures you want us to explore, build, or implement—even if they are not listed in our standard offerings.
-          </p>
-          <Textarea
-            id="otherServiceDetails"
-            name="otherServiceDetails"
-            rows={3}
-            placeholder="Describe the technology, platform, or functionality you would like us to explore and implement..."
-            value={formData.otherServiceDetails || ''}
-            onChange={(e) => handleChange('otherServiceDetails', e.target.value)}
-            error={!!errors.otherServiceDetails}
-            required={isOthersSelected}
-          />
-          {errors.otherServiceDetails && (
-            <p role="alert" className="text-[11px] font-medium text-danger flex items-center gap-1">
-              <AlertCircle className="w-3 h-3 shrink-0" />
-              <span>{errors.otherServiceDetails}</span>
-            </p>
-          )}
-        </div>
-      )}
+        )}
 
-      {/* 4. Indicative Budget Dropdown (Starting at ₹1,000–₹5,000) & Target Timeline */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        {/* Indicative Budget Dropdown */}
+        {/* Honeypot field */}
+        <div className="hidden" aria-hidden="true">
+          <label htmlFor="website-hp">Website</label>
+          <input
+            id="website-hp"
+            type="text"
+            name="website"
+            value={formData.website || ''}
+            onChange={(e) => handleChange('website', e.target.value)}
+            tabIndex={-1}
+            autoComplete="off"
+          />
+        </div>
+
+        {/* 1. Full Name & Email */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <FormField label="Full name" required error={errors.fullName}>
+            {(id, describedBy) => (
+              <Input
+                id={id}
+                name="fullName"
+                placeholder="Alex Sharma"
+                value={formData.fullName || ''}
+                onChange={(e) => handleChange('fullName', e.target.value)}
+                aria-describedby={describedBy}
+                error={!!errors.fullName}
+                required
+              />
+            )}
+          </FormField>
+
+          <FormField label="Email address" required error={errors.email}>
+            {(id, describedBy) => (
+              <Input
+                id={id}
+                name="email"
+                type="email"
+                placeholder="alex@company.com"
+                value={formData.email || ''}
+                onChange={(e) => handleChange('email', e.target.value)}
+                aria-describedby={describedBy}
+                error={!!errors.email}
+                required
+              />
+            )}
+          </FormField>
+        </div>
+
+        {/* 2. Company Name */}
+        <FormField label="Company or project name (optional)" error={errors.company}>
+          {(id, describedBy) => (
+            <Input
+              id={id}
+              name="company"
+              placeholder="Acme Tech Labs"
+              value={formData.company || ''}
+              onChange={(e) => handleChange('company', e.target.value)}
+              aria-describedby={describedBy}
+            />
+          )}
+        </FormField>
+
+        {/* 3. Service Scope */}
+        <FormField label="Service scope" required error={errors.serviceType}>
+          {(id, describedBy) => (
+            <Select
+              id={id}
+              name="serviceType"
+              value={formData.serviceType || ''}
+              onChange={(e) => handleChange('serviceType', e.target.value as ServiceType)}
+              aria-describedby={describedBy}
+              error={!!errors.serviceType}
+              required
+            >
+              <option value="" disabled>
+                Select service category...
+              </option>
+              {ServiceTypeEnum.options.map((serviceKey) => (
+                <option key={serviceKey} value={serviceKey}>
+                  {ServiceTypeLabels[serviceKey]}
+                </option>
+              ))}
+            </Select>
+          )}
+        </FormField>
+
+        {/* 3B. Dynamic "Others" Explanation */}
+        {isOthersSelected && (
+          <div className="p-4 rounded-lg bg-bg-subtle border border-border space-y-2">
+            <FormField
+              label="Describe the technology or solution you have in mind"
+              required
+              error={errors.otherServiceDetails}
+              helperText="Share platforms, workflows, or custom integrations not covered above."
+            >
+              {(id, describedBy) => (
+                <Textarea
+                  id={id}
+                  name="otherServiceDetails"
+                  rows={3}
+                  placeholder="Describe the system, platform, or workflow..."
+                  value={formData.otherServiceDetails || ''}
+                  onChange={(e) => handleChange('otherServiceDetails', e.target.value)}
+                  aria-describedby={describedBy}
+                  error={!!errors.otherServiceDetails}
+                  required={isOthersSelected}
+                />
+              )}
+            </FormField>
+          </div>
+        )}
+
+        {/* 4. Indicative Budget & Timeline */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <FormField label="Indicative budget" required error={errors.budgetRange}>
+            {(id, describedBy) => (
+              <Select
+                id={id}
+                name="budgetRange"
+                value={formData.budgetRange || ''}
+                onChange={(e) => handleChange('budgetRange', e.target.value as BudgetRange)}
+                aria-describedby={describedBy}
+                error={!!errors.budgetRange}
+                required
+              >
+                <option value="" disabled>
+                  Select indicative budget...
+                </option>
+                <option value="RANGE_1K_5K">₹1,000 – ₹5,000</option>
+                <option value="RANGE_5K_10K">₹5,001 – ₹10,000</option>
+                <option value="RANGE_10K_25K">₹10,001 – ₹25,000</option>
+                <option value="RANGE_25K_50K">₹25,001 – ₹50,000</option>
+                <option value="RANGE_50K_1L">₹50,001 – ₹1,00,000</option>
+                <option value="RANGE_1L_2_5L">₹1,00,001 – ₹2,50,000</option>
+                <option value="RANGE_2_5L_5L">₹2,50,001 – ₹5,00,000</option>
+                <option value="ABOVE_5L">Above ₹5,00,000</option>
+                <option value="NOT_SURE">Not sure yet / Need guidance</option>
+              </Select>
+            )}
+          </FormField>
+
+          <FormField label="Target timeline">
+            {(id, describedBy) => (
+              <Select
+                id={id}
+                name="timeline"
+                value={formData.timeline || 'FLEXIBLE'}
+                onChange={(e) => handleChange('timeline', e.target.value as TimelineOption)}
+                aria-describedby={describedBy}
+              >
+                {TimelineOptionEnum.options.map((t) => (
+                  <option key={t} value={t}>
+                    {TimelineOptionLabels[t]}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </FormField>
+        </div>
+
+        {/* 5. Requirements Description */}
+        <FormField
+          label="Project requirements & objectives"
+          required
+          error={errors.message}
+          helperText={`${(formData.message || '').length}/5000 characters (minimum 20 characters)`}
+        >
+          {(id, describedBy) => (
+            <Textarea
+              id={id}
+              name="message"
+              rows={4}
+              placeholder="Describe what you want to build, existing systems, target milestones, and key challenges..."
+              value={formData.message || ''}
+              onChange={(e) => handleChange('message', e.target.value)}
+              aria-describedby={describedBy}
+              error={!!errors.message}
+              required
+            />
+          )}
+        </FormField>
+
+        {/* 6. Privacy Consent Checkbox */}
         <div className="space-y-1.5">
-          <label htmlFor="budgetRange-select" className="text-xs font-medium text-text flex items-center justify-between">
-            <span className="flex items-center gap-1">
-              Indicative Budget <span className="text-danger font-mono" aria-hidden="true">*</span>
+          <label className="flex items-start gap-3 cursor-pointer min-h-[44px] py-1">
+            <input
+              type="checkbox"
+              name="consent"
+              checked={formData.consent || false}
+              onChange={(e) => handleChange('consent', e.target.checked)}
+              className="w-4 h-4 mt-1 rounded border border-border-control accent-accent focus:outline-none focus:ring-2 focus:ring-accent shrink-0"
+              required
+            />
+            <span className="text-caption text-text-muted leading-relaxed">
+              I agree to the processing of my contact details so PinnacleStride can review this inquiry and respond in accordance with the{' '}
+              <a
+                href="/privacy"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-text underline underline-offset-2 hover:text-accent-ink transition-colors duration-150"
+              >
+                Privacy Policy
+              </a>
+              .
             </span>
           </label>
-          <select
-            id="budgetRange-select"
-            name="budgetRange"
-            value={formData.budgetRange || ''}
-            onChange={(e) => handleChange('budgetRange', e.target.value as BudgetRange)}
-            className={`w-full h-10 px-3 rounded-xl text-xs bg-surface text-text border transition-colors focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer font-sans ${
-              errors.budgetRange ? 'border-danger ring-1 ring-danger/30' : 'border-border-control'
-            }`}
-            required
-          >
-            <option value="" disabled>
-              Select your indicative budget...
-            </option>
-            <option value="RANGE_1K_5K">₹1,000 – ₹5,000</option>
-            <option value="RANGE_5K_10K">₹5,001 – ₹10,000</option>
-            <option value="RANGE_10K_25K">₹10,001 – ₹25,000</option>
-            <option value="RANGE_25K_50K">₹25,001 – ₹50,000</option>
-            <option value="RANGE_50K_1L">₹50,001 – ₹1,00,000</option>
-            <option value="RANGE_1L_2_5L">₹1,00,001 – ₹2,50,000</option>
-            <option value="RANGE_2_5L_5L">₹2,50,001 – ₹5,00,000</option>
-            <option value="ABOVE_5L">Above ₹5,00,000</option>
-            <option value="NOT_SURE">Not sure yet / Need guidance</option>
-          </select>
-          {errors.budgetRange && (
-            <p role="alert" className="text-[11px] font-medium text-danger flex items-center gap-1">
-              <AlertCircle className="w-3 h-3 shrink-0" />
-              <span>{errors.budgetRange}</span>
+          {errors.consent && (
+            <p
+              role="alert"
+              className="text-caption font-medium text-danger pl-7 flex items-center gap-1.5"
+            >
+              <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>{errors.consent}</span>
             </p>
           )}
         </div>
 
-        {/* Target Timeline Dropdown */}
-        <div className="space-y-1.5">
-          <label htmlFor="timeline-select" className="text-xs font-medium text-text">
-            Target Timeline
-          </label>
-          <select
-            id="timeline-select"
-            name="timeline"
-            value={formData.timeline || 'FLEXIBLE'}
-            onChange={(e) => handleChange('timeline', e.target.value as TimelineOption)}
-            className="w-full h-10 px-3 rounded-xl text-xs bg-surface text-text border border-border-control focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer font-sans"
+        {/* Submit */}
+        <div className="pt-2">
+          <Button
+            type="submit"
+            size="lg"
+            variant="primary"
+            isLoading={isSubmitting}
+            className="w-full"
           >
-            {TimelineOptionEnum.options.map((t) => (
-              <option key={t} value={t}>
-                {TimelineOptionLabels[t]}
-              </option>
-            ))}
-          </select>
+            <span>Send project inquiry</span>
+            <Send className="w-4 h-4" aria-hidden="true" />
+          </Button>
         </div>
-      </div>
-
-      {/* 5. Requirements Description */}
-      <FormField
-        label="Project Requirements & Objectives"
-        required
-        error={errors.message}
-        helperText={`${(formData.message || '').length}/5000 characters (minimum 20 characters)`}
-      >
-        {(id, describedBy) => (
-          <Textarea
-            id={id}
-            name="message"
-            rows={4}
-            placeholder="Describe what you want to build, existing infrastructure, target milestones, and key challenges..."
-            value={formData.message || ''}
-            onChange={(e) => handleChange('message', e.target.value)}
-            aria-describedby={describedBy}
-            error={!!errors.message}
-            required
-          />
-        )}
-      </FormField>
-
-      {/* 6. Privacy Consent Checkbox */}
-      <div className="space-y-1 pt-1">
-        <label className="flex items-start gap-2.5 cursor-pointer">
-          <input
-            type="checkbox"
-            name="consent"
-            checked={formData.consent || false}
-            onChange={(e) => handleChange('consent', e.target.checked)}
-            className="w-4 h-4 mt-0.5 rounded accent-primary focus:ring-primary"
-            required
-          />
-          <span className="text-[11px] text-text-muted leading-relaxed">
-            I agree to the processing of my contact information to receive an honest project proposal in accordance with PinnacleStride's{' '}
-            <a href="/privacy" target="_blank" className="text-text underline hover:text-primary">
-              Privacy Policy
-            </a>.
-          </span>
-        </label>
-        {errors.consent && (
-          <p role="alert" className="text-[11px] font-medium text-danger pl-6 flex items-center gap-1">
-            <AlertCircle className="w-3 h-3 shrink-0" />
-            <span>{errors.consent}</span>
-          </p>
-        )}
-      </div>
-
-      {/* Submit Button */}
-      <div className="pt-2">
-        <Button
-          type="submit"
-          size="md"
-          variant="primary"
-          isLoading={isSubmitting}
-          className="w-full text-xs"
-        >
-          Submit Project Inquiry
-          <Send className="w-3.5 h-3.5 ml-1.5" />
-        </Button>
-      </div>
-    </form>
+      </form>
+    </Card>
   );
 };

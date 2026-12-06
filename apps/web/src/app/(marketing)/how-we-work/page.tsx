@@ -1,115 +1,209 @@
 import React from 'react';
 import type { Metadata } from 'next';
-import { Container, Card, SectionHeading, buttonVariants } from '@ps/ui';
-import { processContent } from '@/features/process-3d/processContent';
-import { StaticProcessFallback } from '@/features/process-3d/StaticProcessFallback';
 import Link from 'next/link';
 import {
-  ArrowRight,
-  ShieldCheck,
-  MessageSquare,
-  Terminal,
-} from 'lucide-react';
+  Container,
+  Section,
+  SectionHeading,
+  Card,
+  RevealOnScroll,
+  buttonVariants,
+} from '@ps/ui';
+import { processContent } from '@ps/content';
+import { ArrowRight, Clock } from 'lucide-react';
 
 export const metadata: Metadata = {
-  title: processContent.seo.title,
-  description: processContent.seo.description,
+  title: 'How We Work — PinnacleStride',
+  description:
+    'Discover how PinnacleStride builds and delivers software — 5 structured stages from initial discovery to production launch.',
 };
 
 export default function HowWeWorkPage() {
-  const { principlesSection, faqsSection, cta } = processContent;
-
-  const principleIcon = {
-    'message-square': MessageSquare,
-    'shield-check': ShieldCheck,
-    terminal: Terminal,
-  } as const;
-
-  const principleToneClass = {
-    primary: 'bg-primary/10 border-primary/25 text-primary',
-    emerald: 'bg-success/10 border-success/25 text-success',
-    sky: 'bg-surface-hover border-border text-text',
-  } as const;
-
   return (
-    <div className="flex flex-col relative">
-      {/* 1. 5-Stage Delivery Process */}
-      <StaticProcessFallback content={processContent} />
-
-      {/* 2. Delivery Model & Code Ownership Commitments */}
-      <section className="bg-bg-subtle/60 backdrop-blur-[2px] py-16 sm:py-20 border-y border-border relative">
+    <div>
+      {/* 1. Header */}
+      <Section>
         <Container>
-          <SectionHeading
-            eyebrow={principlesSection.eyebrow}
-            title={principlesSection.title}
-            description={principlesSection.description}
-          />
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {principlesSection.items.map((item) => {
-              const Icon = principleIcon[item.iconKey];
-              return (
-                <Card
-                  key={item.id}
-                  className="space-y-3 p-6 rounded-2xl bg-surface"
-                >
-                  <div
-                    className={`w-10 h-10 rounded-xl border flex items-center justify-center ${
-                      principleToneClass[item.accentTone]
-                    }`}
-                  >
-                    <Icon className="w-5 h-5" />
-                  </div>
-                  <h3 className="text-base font-bold text-text">{item.title}</h3>
-                  <p className="text-[15px] text-text-muted leading-relaxed">
-                    {item.description}
-                  </p>
-                </Card>
-              );
-            })}
+          <div className="max-w-[720px] space-y-4">
+            <span className="block text-caption font-medium text-accent-ink">
+              {processContent.eyebrow}
+            </span>
+            <h1 className="text-display font-semibold tracking-tight text-text">
+              {processContent.title}
+            </h1>
+            <p className="text-body-lg text-text-muted leading-relaxed">
+              {processContent.description}
+            </p>
           </div>
         </Container>
-      </section>
+      </Section>
 
-      {/* 3. Frequently Asked Questions */}
-      <section className="py-16 sm:py-20 bg-bg/60 backdrop-blur-[2px]">
-        <Container size="narrow">
-          <SectionHeading
-            eyebrow={faqsSection.eyebrow}
-            title={faqsSection.title}
-            description={faqsSection.description}
-          />
+      {/* 2. 5-Stage Timeline */}
+      <Section variant="subtle">
+        <Container>
+          <RevealOnScroll>
+            <ol className="space-y-4">
+              {processContent.stages.map((stage) => (
+                <li key={stage.id}>
+                  <Card className="p-6 md:p-8">
+                    <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 pb-5 border-b border-border">
+                      <div className="space-y-2 max-w-2xl">
+                        <div className="flex items-center gap-3">
+                          <span className="text-caption font-medium text-accent-ink tabular-nums">
+                            0{stage.step}
+                          </span>
+                          <h2 className="text-h3 font-semibold text-text">
+                            {stage.title}
+                          </h2>
+                        </div>
+                        <p className="text-body text-text-muted leading-relaxed">
+                          {stage.summary}
+                        </p>
+                      </div>
 
-          <div className="space-y-4">
-            {faqsSection.items.map((faq) => (
-              <div
-                key={faq.question}
-                className="p-6 rounded-2xl bg-surface border border-border space-y-2 shadow-sm"
-              >
-                <div className="text-xs font-mono text-primary uppercase tracking-wider font-semibold">
-                  Topic: {faq.topic}
-                </div>
-                <h3 className="text-base font-bold text-text">
-                  {faq.question}
-                </h3>
-                <p className="text-[15px] text-text-muted leading-relaxed pt-0.5">
-                  {faq.answerMd}
+                      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-bg border border-border text-caption text-text-muted shrink-0 self-start">
+                        <Clock className="w-3.5 h-3.5 text-accent-ink" aria-hidden="true" />
+                        <span>{stage.duration}</span>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-5">
+                      <div className="space-y-2">
+                        <h3 className="text-caption font-medium text-text">
+                          Key activities
+                        </h3>
+                        <ul className="space-y-1.5">
+                          {stage.activities.map((activity) => (
+                            <li
+                              key={activity}
+                              className="text-caption text-text-muted flex items-start gap-2"
+                            >
+                              <span className="text-accent-ink mt-0.5" aria-hidden="true">
+                                ·
+                              </span>
+                              <span>{activity}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      <div className="space-y-2">
+                        <h3 className="text-caption font-medium text-text">
+                          Deliverables
+                        </h3>
+                        <ul className="space-y-1.5">
+                          {stage.outputs.map((output) => (
+                            <li
+                              key={output}
+                              className="text-caption text-text-muted flex items-start gap-2"
+                            >
+                              <span className="text-accent-ink mt-0.5" aria-hidden="true">
+                                ·
+                              </span>
+                              <span>{output}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  </Card>
+                </li>
+              ))}
+            </ol>
+          </RevealOnScroll>
+        </Container>
+      </Section>
+
+      {/* 3. Delivery Principles */}
+      <Section>
+        <Container>
+          <RevealOnScroll>
+            <div className="space-y-10">
+              <SectionHeading
+                eyebrow={processContent.principlesSection.eyebrow}
+                title={processContent.principlesSection.title}
+                description={processContent.principlesSection.description}
+              />
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {processContent.principlesSection.items.map((item) => (
+                  <Card key={item.id} className="p-6 space-y-2.5">
+                    <h3 className="text-h3 font-semibold text-text">{item.title}</h3>
+                    <p className="text-body text-text-muted leading-relaxed">
+                      {item.description}
+                    </p>
+                  </Card>
+                ))}
+              </div>
+            </div>
+          </RevealOnScroll>
+        </Container>
+      </Section>
+
+      {/* 4. FAQs */}
+      <Section variant="subtle">
+        <Container>
+          <RevealOnScroll>
+            <div className="space-y-10">
+              <SectionHeading
+                eyebrow={processContent.faqsSection.eyebrow}
+                title={processContent.faqsSection.title}
+                description={processContent.faqsSection.description}
+              />
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {processContent.faqsSection.items.map((faq) => (
+                  <Card key={faq.question} className="p-6 space-y-2">
+                    <span className="block text-caption font-medium text-accent-ink">
+                      {faq.topic}
+                    </span>
+                    <h3 className="text-body-lg font-semibold text-text">
+                      {faq.question}
+                    </h3>
+                    <p className="text-body text-text-muted leading-relaxed">
+                      {faq.answerMd}
+                    </p>
+                  </Card>
+                ))}
+              </div>
+            </div>
+          </RevealOnScroll>
+        </Container>
+      </Section>
+
+      {/* 5. CTA */}
+      <Section>
+        <Container>
+          <RevealOnScroll>
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+              <div className="space-y-2 max-w-[560px]">
+                <h2 className="text-h2 font-semibold text-text">
+                  {processContent.cta.title}
+                </h2>
+                <p className="text-body text-text-muted">
+                  {processContent.cta.description}
                 </p>
               </div>
-            ))}
-          </div>
 
-          <div className="mt-12 text-center">
-            <Link
-              href={cta.href}
-              className={buttonVariants({ size: 'lg', variant: 'primary' })}
-            >
-              {cta.label}
-              <ArrowRight className="w-4 h-4 ml-1.5" />
-            </Link>
-          </div>
+              <div className="flex flex-wrap items-center gap-3 shrink-0">
+                <Link
+                  href={processContent.cta.primaryHref}
+                  className={buttonVariants({ variant: 'primary', size: 'lg' })}
+                >
+                  <span>{processContent.cta.primaryLabel}</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </Link>
+                <Link
+                  href={processContent.cta.secondaryHref}
+                  className={buttonVariants({ variant: 'secondary', size: 'lg' })}
+                >
+                  {processContent.cta.secondaryLabel}
+                </Link>
+              </div>
+            </div>
+          </RevealOnScroll>
         </Container>
-      </section>
+      </Section>
     </div>
   );
 }

@@ -1,69 +1,57 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Card } from '@ps/ui';
-import { Project } from '@ps/schemas';
 import Link from 'next/link';
-import { ArrowRight, ExternalLink, Github, Terminal, Sparkles, Layers, Cpu } from 'lucide-react';
+import { Card } from '@ps/ui';
+import type { Project } from '@ps/schemas';
+import { ArrowRight, ExternalLink, Github } from 'lucide-react';
 
 interface Props {
   projects: Project[];
 }
 
 const categories: { label: string; value: string }[] = [
-  { label: 'All Work', value: 'ALL' },
+  { label: 'All work', value: 'ALL' },
   { label: 'GenAI & RAG', value: 'GENAI_AGENTIC' },
-  { label: 'Full-Stack Platforms', value: 'FULL_STACK_APP' },
-  { label: 'Web Applications', value: 'BUSINESS_WEBSITE' },
+  { label: 'Full-stack', value: 'FULL_STACK_APP' },
+  { label: 'Websites', value: 'BUSINESS_WEBSITE' },
   { label: 'Infrastructure', value: 'EXPERIMENTAL' },
 ];
 
 export const ProjectFilterGrid: React.FC<Props> = ({ projects }) => {
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
 
-  // Filter out any placeholder card named 'internal-knowledge-rag-assistant' if treated as internal benchmark placeholder
-  const activeProjects = projects.filter((p) => p.slug !== 'internal-knowledge-rag-assistant');
+  const activeProjects = projects.filter(
+    (p) => p.slug !== 'internal-knowledge-rag-assistant'
+  );
 
   const filteredProjects =
     selectedCategory === 'ALL'
       ? activeProjects
       : activeProjects.filter((p) => p.category === selectedCategory);
 
-  const getCategoryIcon = (category: string) => {
-    switch (category) {
-      case 'GENAI_AGENTIC':
-        return <Sparkles className="w-3.5 h-3.5 text-accent" />;
-      case 'FULL_STACK_APP':
-        return <Layers className="w-3.5 h-3.5 text-accent" />;
-      case 'BUSINESS_WEBSITE':
-        return <Terminal className="w-3.5 h-3.5 text-accent" />;
-      default:
-        return <Cpu className="w-3.5 h-3.5 text-accent" />;
-    }
-  };
-
   const getCategoryLabel = (category: string) => {
     switch (category) {
       case 'GENAI_AGENTIC':
-        return 'GenAI & RAG Architecture';
+        return 'GenAI & RAG';
       case 'FULL_STACK_APP':
-        return 'Full-Stack Application';
+        return 'Full-stack application';
       case 'BUSINESS_WEBSITE':
-        return 'Commercial Web Platform';
+        return 'Web platform';
       case 'EXPERIMENTAL':
-        return 'Observability & Infrastructure';
+        return 'Infrastructure';
       default:
         return category.replace('_', ' ');
     }
   };
 
   return (
-    <div className="space-y-8 sm:space-y-10">
-      {/* Category Filter Tabs - Responsive horizontal scrolling on small mobile */}
-      <div className="flex items-center justify-start sm:justify-center overflow-x-auto pb-2 sm:pb-0 px-2 sm:px-0">
+    <div className="space-y-8">
+      <div className="flex items-center overflow-x-auto pb-2 sm:pb-0">
         <div
-          className="flex items-center gap-1.5 p-1 rounded-xl border border-border bg-surface/90 backdrop-blur-md shadow-xs text-xs font-mono shrink-0"
+          className="inline-flex items-center gap-1 p-1 rounded-lg border border-border bg-surface shrink-0"
           role="tablist"
+          aria-label="Filter projects by category"
         >
           {categories.map((cat) => {
             const isActive = selectedCategory === cat.value;
@@ -74,9 +62,9 @@ export const ProjectFilterGrid: React.FC<Props> = ({ projects }) => {
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => setSelectedCategory(cat.value)}
-                className={`px-3 py-2.5 lg:py-1.5 rounded-lg text-xs font-medium transition-all duration-150 whitespace-nowrap touch-manipulation ${
+                className={`min-h-[40px] px-3.5 rounded-md text-caption font-medium transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                   isActive
-                    ? 'bg-primary text-primary-fg shadow-sm'
+                    ? 'bg-accent text-accent-fg'
                     : 'text-text-muted hover:text-text hover:bg-surface-hover'
                 }`}
               >
@@ -87,68 +75,57 @@ export const ProjectFilterGrid: React.FC<Props> = ({ projects }) => {
         </div>
       </div>
 
-      {/* Grid of Projects: Mobile is single-column with clean spacing; Desktop preserves 2/3 cols */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {filteredProjects.map((project) => (
           <Card
             key={project.slug}
-            className="flex flex-col justify-between p-5 sm:p-6 rounded-2xl bg-surface/85 backdrop-blur-md border border-border hover:border-primary/40 transition-all duration-200 group"
+            interactive
+            className="p-6 flex flex-col justify-between gap-6 group"
           >
-            <div className="space-y-3.5">
-              {/* Category Pill with Icon (NO green "Internal Project" badge) */}
-              <div className="flex items-center justify-between gap-2">
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs lg:text-[10px] font-mono text-accent bg-primary/10 border border-primary/25">
-                  {getCategoryIcon(project.category)}
-                  <span>{getCategoryLabel(project.category)}</span>
-                </div>
-                <span className="text-xs lg:text-[10px] font-mono text-text-subtle">
-                  Engineering Spec
-                </span>
+            <div className="space-y-3">
+              <div className="text-caption font-medium text-accent-ink">
+                {getCategoryLabel(project.category)}
               </div>
 
-              {/* Title */}
-              <h3 className="text-base sm:text-lg font-bold text-text group-hover:text-primary transition-colors leading-snug">
+              <h2 className="text-h3 font-semibold text-text group-hover:text-accent-ink transition-colors duration-150">
                 {project.title}
-              </h3>
+              </h2>
 
-              {/* Summary */}
-              <p className="text-sm lg:text-xs text-text-muted leading-relaxed line-clamp-3">
+              <p className="text-body text-text-muted leading-relaxed line-clamp-3">
                 {project.summary}
               </p>
 
-              {/* Technologies Badges */}
               <div className="flex flex-wrap gap-1.5 pt-1">
-                {project.technologies.slice(0, 5).map((t) => (
+                {project.technologies.slice(0, 4).map((tech) => (
                   <span
-                    key={t}
-                    className="text-xs lg:text-[10px] font-mono px-2 py-0.5 rounded bg-bg-subtle/80 border border-border text-text-subtle"
+                    key={tech}
+                    className="text-caption font-mono px-2 py-0.5 rounded bg-bg border border-border text-text-subtle"
                   >
-                    {t}
+                    {tech}
                   </span>
                 ))}
               </div>
             </div>
 
-            {/* Bottom Actions */}
-            <div className="pt-4 mt-4 border-t border-border flex items-center justify-between">
+            <div className="pt-4 border-t border-border flex items-center justify-between">
               <Link
                 href={`/projects/${project.slug}`}
-                className="inline-flex items-center min-h-[44px] lg:min-h-0 text-sm lg:text-xs font-medium text-text group-hover:text-primary transition-colors"
+                className="inline-flex items-center gap-1.5 min-h-[44px] text-caption font-medium text-text hover:text-accent-ink transition-colors duration-150"
               >
-                <span>Read Case Study</span>
-                <ArrowRight className="w-3.5 h-3.5 ml-1 transition-transform group-hover:translate-x-0.5" />
+                <span>Read case study</span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Link>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5">
                 {project.repoUrl && (
                   <a
                     href={project.repoUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label="Repository"
-                    className="min-w-[44px] min-h-[44px] lg:min-w-0 lg:min-h-0 flex items-center justify-center p-1.5 rounded-lg text-text-subtle hover:text-text hover:bg-surface-hover border border-border transition-colors"
+                    aria-label={`${project.title} repository`}
+                    className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-md text-text-subtle hover:text-text hover:bg-surface-hover border border-border transition-colors duration-150"
                   >
-                    <Github className="w-3.5 h-3.5" />
+                    <Github className="w-4 h-4" aria-hidden="true" />
                   </a>
                 )}
                 {project.liveUrl && (
@@ -156,10 +133,10 @@ export const ProjectFilterGrid: React.FC<Props> = ({ projects }) => {
                     href={project.liveUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label="Live Demo"
-                    className="min-w-[44px] min-h-[44px] lg:min-w-0 lg:min-h-0 flex items-center justify-center p-1.5 rounded-lg text-text-subtle hover:text-text hover:bg-surface-hover border border-border transition-colors"
+                    aria-label={`${project.title} live site`}
+                    className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-md text-text-subtle hover:text-text hover:bg-surface-hover border border-border transition-colors duration-150"
                   >
-                    <ExternalLink className="w-3.5 h-3.5" />
+                    <ExternalLink className="w-4 h-4" aria-hidden="true" />
                   </a>
                 )}
               </div>

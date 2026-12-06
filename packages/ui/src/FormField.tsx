@@ -120,7 +120,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
       <select
         ref={ref}
         className={cn(
-          'w-full min-h-[44px] h-11 px-3 rounded-md text-body transition-colors duration-150 appearance-none cursor-pointer',
+          'w-full min-h-[44px] h-11 px-3 rounded-md text-body transition-colors duration-150 cursor-pointer',
           'bg-surface text-text border border-border-control',
           'focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent',
           error && 'border-danger focus:ring-danger focus:border-danger',

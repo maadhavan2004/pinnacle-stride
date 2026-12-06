@@ -95,17 +95,17 @@ export const projectsData: Project[] = [
   },
   {
     slug: 'high-conversion-business-portfolio-engine',
-    title: 'Accessible High-Performance Commercial Web Engine',
+    title: 'Fast, Accessible Commercial Web Platform',
     summary:
-      'A sub-second loading web platform achieving 98+ Lighthouse scores across performance, accessibility, best practices, and SEO.',
+      'A fast-loading web platform engineered with Server Components, clean semantic markup, and strong mobile performance.',
     projectType: 'INTERNAL_PORTFOLIO',
     category: 'BUSINESS_WEBSITE',
     overview:
       'The architecture that powers modern web engagements at PinnacleStride, built with Next.js App Router and Server Components.',
     problem:
-      'Commercial websites with heavy client-side JavaScript suffer high bounce rates on mobile networks and fail WCAG accessibility compliance.',
+      'Commercial websites with heavy client-side JavaScript suffer slow loads on mobile networks and fail basic accessibility requirements.',
     solution:
-      'Created a zero-bloat Server Component architecture with progressive enhancement, accessible Radix primitives, and fluid typography.',
+      'Created a lean Server Component architecture with progressive enhancement, semantic HTML controls, and clear typographic hierarchy.',
     features: [
       'Zero layout shift (CLS < 0.05) with explicit image dimensions',
       'Dynamic metadata, Open Graph cards, and JSON-LD schema generation',
