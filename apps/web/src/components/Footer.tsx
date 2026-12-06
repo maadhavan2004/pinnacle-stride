@@ -1,7 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
 import { Logo } from '@ps/ui';
-import { TransitionLink } from '@/features/experience/TransitionLink';
 import { Github, Linkedin, Mail, MapPin, Lock } from 'lucide-react';
 
 export const Footer: React.FC = () => {
@@ -11,9 +10,9 @@ export const Footer: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 pb-10 border-b border-border/80">
           {/* Brand & Systems Column */}
           <div className="lg:col-span-2 space-y-3.5">
-            <TransitionLink href="/" aria-label="PinnacleStride">
+            <Link href="/" aria-label="PinnacleStride">
               <Logo size="sm" />
-            </TransitionLink>
+            </Link>
             <p className="text-sm lg:text-xs text-text-muted max-w-sm leading-relaxed">
               A product-building technology startup delivering custom digital solutions. Engineered with strict type safety, open standards, and measurable real-world outcomes.
             </p>

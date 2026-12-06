@@ -8,7 +8,6 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { runVenomTransition } from './venom/runVenomTransition';
 
 export type ThemeMode = 'dark' | 'light';
 
@@ -18,21 +17,10 @@ export const THEME_COLORS: Record<ThemeMode, string> = {
   light: '#FFFFFF',
 };
 
-export interface ThemeTransitionRunner {
-  (params: {
-    from: ThemeMode;
-    to: ThemeMode;
-    applyTheme: () => void;
-    reducedMotion: boolean;
-  }): Promise<void>;
-}
-
 interface ThemeContextValue {
   theme: ThemeMode;
   setTheme: (next: ThemeMode) => void;
   toggleTheme: () => void;
-  isTransitioning: boolean;
-  registerTransitionRunner: (runner: ThemeTransitionRunner | null) => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
@@ -54,75 +42,79 @@ export function applyThemeToDocument(mode: ThemeMode): void {
   meta.content = THEME_COLORS[mode];
 }
 
-function clearStoredTheme(): void {
+function readStoredTheme(): ThemeMode | null {
   try {
-    window.localStorage.removeItem(THEME_STORAGE_KEY);
+    const raw = window.localStorage.getItem(THEME_STORAGE_KEY);
+    return raw === 'light' || raw === 'dark' ? raw : null;
   } catch {
-    // Private browsing or storage disabled
+    return null;
   }
 }
 
-export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  // Default strictly to 'dark' on initial load; light mode is optional per visit
-  const [theme, setThemeState] = useState<ThemeMode>('dark');
-  const [isTransitioning, setIsTransitioning] = useState(false);
+function writeStoredTheme(mode: ThemeMode): void {
+  try {
+    window.localStorage.setItem(THEME_STORAGE_KEY, mode);
+  } catch {
+    // Private browsing or storage unavailable
+  }
+}
 
+function resolveClientTheme(): ThemeMode {
+  if (typeof window !== 'undefined') {
+    const stored = readStoredTheme();
+    if (stored) return stored;
+    if (window.matchMedia('(prefers-color-scheme: light)').matches) {
+      return 'light';
+    }
+  }
+  if (typeof document !== 'undefined' && document.documentElement.classList.contains('light')) {
+    return 'light';
+  }
+  return 'dark';
+}
+
+export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [theme, setThemeState] = useState<ThemeMode>('dark');
   const themeRef = useRef<ThemeMode>('dark');
-  const transitioningRef = useRef(false);
-  const runnerRef = useRef<ThemeTransitionRunner | null>(null);
 
   useEffect(() => {
-    clearStoredTheme();
-    themeRef.current = 'dark';
-    setThemeState('dark');
-    applyThemeToDocument('dark');
+    const initial = resolveClientTheme();
+    themeRef.current = initial;
+    setThemeState(initial);
+    applyThemeToDocument(initial);
 
-    runnerRef.current = runVenomTransition;
-    return () => {
-      runnerRef.current = null;
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== THEME_STORAGE_KEY) return;
+      const incoming = e.newValue === 'light' || e.newValue === 'dark' ? e.newValue : null;
+      if (!incoming || incoming === themeRef.current) return;
+      themeRef.current = incoming;
+      setThemeState(incoming);
+      applyThemeToDocument(incoming);
     };
-  }, []);
 
-  const registerTransitionRunner = useCallback((runner: ThemeTransitionRunner | null) => {
-    runnerRef.current = runner;
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: light)');
+    const onSchemeChange = (e: MediaQueryListEvent) => {
+      if (readStoredTheme() !== null) return;
+      const systemTheme: ThemeMode = e.matches ? 'light' : 'dark';
+      themeRef.current = systemTheme;
+      setThemeState(systemTheme);
+      applyThemeToDocument(systemTheme);
+    };
+
+    window.addEventListener('storage', onStorage);
+    mediaQuery.addEventListener('change', onSchemeChange);
+    return () => {
+      window.removeEventListener('storage', onStorage);
+      mediaQuery.removeEventListener('change', onSchemeChange);
+    };
   }, []);
 
   const setTheme = useCallback((next: ThemeMode) => {
-    const current = themeRef.current;
-    if (next === current || transitioningRef.current) return;
-
-    const commitTheme = () => {
-      themeRef.current = next;
-      setThemeState(next);
-      applyThemeToDocument(next);
-    };
-
-    const reducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    const runner = runnerRef.current;
-    if (!runner || reducedMotion) {
-      commitTheme();
-      return;
-    }
-
-    transitioningRef.current = true;
-    setIsTransitioning(true);
-
-    runner({
-      from: current,
-      to: next,
-      applyTheme: commitTheme,
-      reducedMotion,
-    })
-      .catch(() => {
-        commitTheme();
-      })
-      .finally(() => {
-        transitioningRef.current = false;
-        setIsTransitioning(false);
-      });
+    if (next === themeRef.current) return;
+    themeRef.current = next;
+    setThemeState(next);
+    applyThemeToDocument(next);
+    writeStoredTheme(next);
   }, []);
 
   const toggleTheme = useCallback(() => {
@@ -130,15 +122,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   }, [setTheme]);
 
   return (
-    <ThemeContext.Provider
-      value={{
-        theme,
-        setTheme,
-        toggleTheme,
-        isTransitioning,
-        registerTransitionRunner,
-      }}
-    >
+    <ThemeContext.Provider value={{ theme, setTheme, toggleTheme }}>
       {children}
     </ThemeContext.Provider>
   );
@@ -147,7 +131,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 export function useTheme(): ThemeContextValue {
   const ctx = useContext(ThemeContext);
   if (!ctx) {
-    throw new Error('useTheme must be used inside ThemeProvider');
+    throw new Error('useTheme must be used within ThemeProvider');
   }
   return ctx;
 }

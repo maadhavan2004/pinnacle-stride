@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter, JetBrains_Mono } from 'next/font/google';
-import { ExperienceShell } from '@/features/experience/ExperienceShell';
 import { ThemeProvider } from '@/features/theme/ThemeProvider';
 import './globals.css';
 
@@ -62,7 +61,7 @@ export const metadata: Metadata = {
   },
 };
 
-const THEME_INIT_SCRIPT = `(function(){try{window.localStorage.removeItem('ps-theme');}catch(e){}try{var r=document.documentElement;r.classList.remove('light');r.classList.add('dark');r.dataset.theme='dark';r.style.colorScheme='dark';var m=document.querySelector('meta[name="theme-color"]');if(!m){m=document.createElement('meta');m.name='theme-color';document.head.appendChild(m);}m.content='#0A0B0D';}catch(e){}})();`;
+const THEME_INIT_SCRIPT = `(function(){try{var k='ps-theme';var s=window.localStorage.getItem(k);var t=(s==='light'||s==='dark')?s:(window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');var r=document.documentElement;r.classList.remove('light','dark');r.classList.add(t);r.dataset.theme=t;r.style.colorScheme=t;var m=document.querySelector('meta[name="theme-color"]');if(!m){m=document.createElement('meta');m.name='theme-color';document.head.appendChild(m);}m.content=(t==='light')?'#FFFFFF':'#0A0B0D';}catch(e){document.documentElement.classList.add('dark');document.documentElement.dataset.theme='dark';}})();`;
 
 export default function RootLayout({
   children,
@@ -78,10 +77,8 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body className="min-h-screen flex flex-col antialiased selection:bg-primary/25 selection:text-text bg-bg text-text font-sans relative">
-        <ThemeProvider>
-          <ExperienceShell>{children}</ExperienceShell>
-        </ThemeProvider>
+      <body className="min-h-screen flex flex-col antialiased selection:bg-accent/25 selection:text-text bg-bg text-text font-sans relative">
+        <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
   );

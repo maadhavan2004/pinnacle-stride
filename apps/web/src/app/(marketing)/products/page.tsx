@@ -2,7 +2,7 @@ import React from 'react';
 import type { Metadata } from 'next';
 import { Container, Badge, buttonVariants } from '@ps/ui';
 import { productsData } from '@ps/content';
-import { TransitionLink } from '@/features/experience/TransitionLink';
+import Link from 'next/link';
 import {
   CheckCircle2,
   Cpu,
@@ -182,13 +182,13 @@ export default function ProductsPage() {
                 </div>
 
                 <div className="pt-2">
-                  <TransitionLink
+                  <Link
                     href="/contact"
                     className={buttonVariants({ size: 'md', variant: 'cosmic', className: 'w-full' })}
                   >
                     Join Early Access & Testing
                     <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
-                  </TransitionLink>
+                  </Link>
                   <p className="text-xs text-center text-text-subtle mt-2 font-mono">
                     Private previews scheduled on invitation
                   </p>
@@ -212,13 +212,13 @@ export default function ProductsPage() {
             If you encounter repeated operational bottlenecks in your work, tell us. We actively evaluate open-source and commercial product concepts to build in public.
           </p>
           <div className="pt-2">
-            <TransitionLink
+            <Link
               href="/contact"
               className={buttonVariants({ size: 'sm', variant: 'secondary' })}
             >
               Suggest a Product Concept
               <ArrowRight className="w-3.5 h-3.5 ml-1" />
-            </TransitionLink>
+            </Link>
           </div>
         </div>
       </Container>

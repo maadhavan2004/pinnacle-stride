@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { Card } from '@ps/ui';
 import { Project } from '@ps/schemas';
-import { TransitionLink } from '@/features/experience/TransitionLink';
+import Link from 'next/link';
 import { ArrowRight, ExternalLink, Github, Terminal, Sparkles, Layers, Cpu } from 'lucide-react';
 
 interface Props {
@@ -131,13 +131,13 @@ export const ProjectFilterGrid: React.FC<Props> = ({ projects }) => {
 
             {/* Bottom Actions */}
             <div className="pt-4 mt-4 border-t border-border flex items-center justify-between">
-              <TransitionLink
+              <Link
                 href={`/projects/${project.slug}`}
                 className="inline-flex items-center min-h-[44px] lg:min-h-0 text-sm lg:text-xs font-medium text-text group-hover:text-primary transition-colors"
               >
                 <span>Read Case Study</span>
                 <ArrowRight className="w-3.5 h-3.5 ml-1 transition-transform group-hover:translate-x-0.5" />
-              </TransitionLink>
+              </Link>
 
               <div className="flex items-center gap-2">
                 {project.repoUrl && (

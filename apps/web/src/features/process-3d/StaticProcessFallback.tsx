@@ -3,7 +3,7 @@
 import React from 'react';
 import { ProcessContent, ProcessIconKey } from './processContent';
 import { Card, Container, buttonVariants } from '@ps/ui';
-import { TransitionLink } from '../experience/TransitionLink';
+import Link from 'next/link';
 import {
   Compass,
   FileCode,
@@ -127,19 +127,19 @@ export const StaticProcessFallback: React.FC<StaticProcessFallbackProps> = ({
         </ol>
 
         <div className="mt-12 text-center flex flex-wrap items-center justify-center gap-4">
-          <TransitionLink
+          <Link
             href={cta.href}
             className={buttonVariants({ variant: 'cosmic', size: 'md' })}
           >
             {cta.label}
             <ArrowRight className="w-4 h-4 ml-1.5" />
-          </TransitionLink>
-          <TransitionLink
+          </Link>
+          <Link
             href={cta.secondaryHref}
             className={buttonVariants({ variant: 'secondary', size: 'md' })}
           >
             {cta.secondaryLabel}
-          </TransitionLink>
+          </Link>
         </div>
       </Container>
     </section>

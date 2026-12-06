@@ -4,7 +4,6 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Logo, buttonVariants, cn } from '@ps/ui';
-import { TransitionLink } from '@/features/experience/TransitionLink';
 import { ThemeToggle } from '@/features/theme/ThemeToggle';
 import { ChevronDown, Menu, X, ArrowRight, Layers, Cpu, Sparkles, Globe, Cloud, Lock } from 'lucide-react';
 
@@ -76,9 +75,9 @@ export const Header: React.FC = () => {
     <header className="sticky top-0 z-40 w-full pt-[env(safe-area-inset-top)] backdrop-blur-md bg-bg/90 border-b border-border transition-colors">
       <div className="max-w-[1140px] mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
         {/* Brand Logo */}
-        <TransitionLink href="/" aria-label="PinnacleStride Home" className="focus-visible:ring-1 rounded-md">
+        <Link href="/" aria-label="PinnacleStride Home" className="focus-visible:ring-1 rounded-md">
           <Logo size="sm" />
-        </TransitionLink>
+        </Link>
 
         {/* Desktop Navigation */}
         <nav className="hidden md:flex items-center gap-6" aria-label="Main Navigation">
@@ -115,7 +114,7 @@ export const Header: React.FC = () => {
                   {serviceLinks.map((item) => {
                     const Icon = item.icon;
                     return (
-                      <TransitionLink
+                      <Link
                         key={item.href}
                         href={item.href}
                         className="flex items-start gap-2.5 p-2 rounded-lg hover:bg-surface-hover transition-colors group"
@@ -131,18 +130,18 @@ export const Header: React.FC = () => {
                             {item.desc}
                           </div>
                         </div>
-                      </TransitionLink>
+                      </Link>
                     );
                   })}
                 </div>
                 <div className="mt-1 pt-1.5 border-t border-border/60 px-2">
-                  <TransitionLink
+                  <Link
                     href="/services"
                     className="text-xs font-medium text-text-muted hover:text-text flex items-center justify-between py-1"
                   >
                     <span>View all services overview</span>
                     <ArrowRight className="w-3 h-3" />
-                  </TransitionLink>
+                  </Link>
                 </div>
               </div>
             )}
@@ -151,7 +150,7 @@ export const Header: React.FC = () => {
           {navLinks.map((link) => {
             const isActive = pathname === link.href;
             return (
-              <TransitionLink
+              <Link
                 key={link.href}
                 href={link.href}
                 aria-current={isActive ? 'page' : undefined}
@@ -161,7 +160,7 @@ export const Header: React.FC = () => {
                 )}
               >
                 {link.label}
-              </TransitionLink>
+              </Link>
             );
           })}
         </nav>
@@ -178,12 +177,12 @@ export const Header: React.FC = () => {
             <Lock className="w-3.5 h-3.5" />
           </Link>
           <div className="h-4 w-px bg-border mx-0.5" />
-          <TransitionLink
+          <Link
             href="/contact"
             className={buttonVariants({ size: 'sm', variant: 'cosmic' })}
           >
             Start a Project
-          </TransitionLink>
+          </Link>
         </div>
 
         {/* Mobile Hamburger Button */}
@@ -214,43 +213,43 @@ export const Header: React.FC = () => {
             <div className="text-xs font-mono uppercase tracking-wider text-text-subtle pb-1">
               Navigation
             </div>
-            <TransitionLink
+            <Link
               href="/services"
               className="min-h-[44px] flex items-center text-sm font-medium text-text hover:text-primary"
             >
               Services Overview
-            </TransitionLink>
+            </Link>
             <div className="pl-3 flex flex-col gap-0.5 border-l border-border my-1">
               {serviceLinks.map((s) => (
-                <TransitionLink
+                <Link
                   key={s.href}
                   href={s.href}
                   className="min-h-[44px] flex items-center text-sm text-text-muted hover:text-text"
                 >
                   {s.title}
-                </TransitionLink>
+                </Link>
               ))}
             </div>
 
             {navLinks.map((link) => (
-              <TransitionLink
+              <Link
                 key={link.href}
                 href={link.href}
                 className="min-h-[44px] flex items-center text-sm font-medium text-text hover:text-primary"
               >
                 {link.label}
-              </TransitionLink>
+              </Link>
             ))}
           </nav>
 
           <div className="pt-3 border-t border-border flex flex-col gap-2.5">
             <ThemeToggle showLabel />
-            <TransitionLink
+            <Link
               href="/contact"
               className={buttonVariants({ size: 'md', variant: 'cosmic', className: 'w-full' })}
             >
               Start a Project
-            </TransitionLink>
+            </Link>
             <div className="flex items-center justify-between text-xs text-text-subtle pt-1 font-mono">
               <span>hello@pinnaclestride.com</span>
               <Link href="/admin" className="hover:text-text flex items-center gap-1">

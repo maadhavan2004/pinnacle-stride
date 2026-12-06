@@ -5,8 +5,7 @@ import {
   projectsData,
   productsData,
 } from '@ps/content';
-import { HomeScrollSync } from '@/features/experience/HomeScrollSync';
-import { TransitionLink } from '@/features/experience/TransitionLink';
+import Link from 'next/link';
 import {
   ArrowRight,
   Code2,
@@ -25,7 +24,7 @@ export default function HomePage() {
     productsData[0]!;
 
   return (
-    <HomeScrollSync>
+    <>
       <div className="flex flex-col gap-20 sm:gap-28 pb-20 overflow-x-clip">
         {/* 1. HERO SECTION (Interactive GPGPU Particle Logo in Persistent 3D Canvas) */}
         <section className="relative pt-14 sm:pt-24 lg:pt-28 pb-14 sm:pb-24 min-h-[78vh] min-h-[78svh] flex items-center">
@@ -48,19 +47,19 @@ export default function HomePage() {
               </p>
 
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto">
-                <TransitionLink
+                <Link
                   href="/contact"
                   className={buttonVariants({ size: 'lg', variant: 'cosmic' })}
                 >
                   Start a Project
                   <ArrowRight className="w-4 h-4 ml-1.5" />
-                </TransitionLink>
-                <TransitionLink
+                </Link>
+                <Link
                   href="/projects"
                   className={buttonVariants({ size: 'lg', variant: 'secondary' })}
                 >
                   Explore Case Studies
-                </TransitionLink>
+                </Link>
               </div>
             </div>
           </Container>
@@ -76,7 +75,7 @@ export default function HomePage() {
             />
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-              <TransitionLink href="/services" className="group block">
+              <Link href="/services" className="group block">
                 <Card className="h-full flex flex-col justify-between p-6">
                   <div>
                     <div className="w-10 h-10 rounded-lg bg-surface-hover border border-border text-primary flex items-center justify-center mb-5 group-hover:border-primary/50 transition-colors">
@@ -94,9 +93,9 @@ export default function HomePage() {
                     <ChevronRight className="w-4 h-4 ml-1 opacity-70 group-hover:translate-x-0.5 transition-transform" />
                   </div>
                 </Card>
-              </TransitionLink>
+              </Link>
 
-              <TransitionLink href="/services/genai-agentic-ai" className="group block">
+              <Link href="/services/genai-agentic-ai" className="group block">
                 <Card className="h-full flex flex-col justify-between p-6">
                   <div>
                     <div className="w-10 h-10 rounded-lg bg-surface-hover border border-border text-primary flex items-center justify-center mb-5 group-hover:border-primary/50 transition-colors">
@@ -114,9 +113,9 @@ export default function HomePage() {
                     <ChevronRight className="w-4 h-4 ml-1 opacity-70 group-hover:translate-x-0.5 transition-transform" />
                   </div>
                 </Card>
-              </TransitionLink>
+              </Link>
 
-              <TransitionLink href="/products" className="group block">
+              <Link href="/products" className="group block">
                 <Card className="h-full flex flex-col justify-between p-6">
                   <div>
                     <div className="w-10 h-10 rounded-lg bg-surface-hover border border-border text-primary flex items-center justify-center mb-5 group-hover:border-primary/50 transition-colors">
@@ -134,7 +133,7 @@ export default function HomePage() {
                     <ChevronRight className="w-4 h-4 ml-1 opacity-70 group-hover:translate-x-0.5 transition-transform" />
                   </div>
                 </Card>
-              </TransitionLink>
+              </Link>
             </div>
           </Container>
         </section>
@@ -173,13 +172,13 @@ export default function HomePage() {
                   <div className="text-xs font-mono text-text-muted">
                     Target users: Technical teams & software architects
                   </div>
-                  <TransitionLink
+                  <Link
                     href="/products"
                     className={buttonVariants({ size: 'sm', variant: 'cosmic', className: 'w-full' })}
                   >
                     Explore Product Details
                     <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
-                  </TransitionLink>
+                  </Link>
                 </div>
               </div>
             </div>
@@ -198,13 +197,13 @@ export default function HomePage() {
                   Engineering Work
                 </h2>
               </div>
-              <TransitionLink
+              <Link
                 href="/projects"
                 className="text-sm font-medium text-text-muted hover:text-text flex items-center gap-1 transition-colors"
               >
                 <span>Browse full portfolio</span>
                 <ArrowRight className="w-3.5 h-3.5" />
-              </TransitionLink>
+              </Link>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
@@ -242,13 +241,13 @@ export default function HomePage() {
                     </div>
 
                     <div className="pt-3 border-t border-border">
-                      <TransitionLink
+                      <Link
                         href={`/projects/${project.slug}`}
                         className="inline-flex items-center text-sm font-medium text-text hover:text-primary transition-colors"
                       >
                         <span>Read Case Study</span>
                         <ArrowRight className="w-3.5 h-3.5 ml-1" />
-                      </TransitionLink>
+                      </Link>
                     </div>
                   </Card>
                 ))}
@@ -312,14 +311,14 @@ export default function HomePage() {
                 From Discovery and Architecture Planning to Testing and Production Cutover—explore our five delivery stations in an interactive 3D fly-through with transparent deliverables and 100% IP ownership.
               </p>
               <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
-                <TransitionLink
+                <Link
                   href="/how-we-work"
                   className={buttonVariants({ size: 'lg', variant: 'cosmic' })}
                 >
                   <Compass className="w-4 h-4 mr-1.5" />
                   Launch 3D Process Fly-Through
                   <ArrowRight className="w-4 h-4 ml-1.5" />
-                </TransitionLink>
+                </Link>
               </div>
             </div>
           </Container>
@@ -339,13 +338,13 @@ export default function HomePage() {
                 Whether you need a high-conversion marketing platform, a modular SaaS backoffice, or a grounded RAG intelligence assistant, we’re ready to discuss requirements.
               </p>
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3 w-full sm:w-auto">
-                <TransitionLink
+                <Link
                   href="/contact"
                   className={buttonVariants({ size: 'lg', variant: 'cosmic', className: 'w-full sm:w-auto' })}
                 >
                   Start a Project
                   <ArrowRight className="w-4 h-4 ml-1.5" />
-                </TransitionLink>
+                </Link>
                 <a
                   href="mailto:hello@pinnaclestride.com"
                   className="text-sm text-text-muted hover:text-text transition-colors py-2 px-3"
@@ -357,6 +356,6 @@ export default function HomePage() {
           </Container>
         </section>
       </div>
-    </HomeScrollSync>
+    </>
   );
 }

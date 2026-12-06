@@ -2,8 +2,8 @@ import React from 'react';
 import type { Metadata } from 'next';
 import { Container, Card, SectionHeading, buttonVariants } from '@ps/ui';
 import { processContent } from '@/features/process-3d/processContent';
-import { ProcessFlythrough } from '@/features/process-3d/ProcessFlythrough';
-import { TransitionLink } from '@/features/experience/TransitionLink';
+import { StaticProcessFallback } from '@/features/process-3d/StaticProcessFallback';
+import Link from 'next/link';
 import {
   ArrowRight,
   ShieldCheck,
@@ -33,16 +33,8 @@ export default function HowWeWorkPage() {
 
   return (
     <div className="flex flex-col relative">
-      <noscript>
-        <style>{`
-          .process-runway-shell { height: auto !important; padding-bottom: 3rem; }
-          .process-runway-sticky { position: static !important; height: auto !important; overflow: visible !important; }
-          .process-station-card { opacity: 1 !important; position: static !important; transform: none !important; pointer-events: auto !important; margin: 1.25rem auto 0 auto !important; max-width: 48rem !important; }
-        `}</style>
-      </noscript>
-
-      {/* 1. Immersive 3D Fly-Through Process Journey */}
-      <ProcessFlythrough content={processContent} />
+      {/* 1. 5-Stage Delivery Process */}
+      <StaticProcessFallback content={processContent} />
 
       {/* 2. Delivery Model & Code Ownership Commitments */}
       <section className="bg-bg-subtle/60 backdrop-blur-[2px] py-16 sm:py-20 border-y border-border relative">
@@ -108,13 +100,13 @@ export default function HowWeWorkPage() {
           </div>
 
           <div className="mt-12 text-center">
-            <TransitionLink
+            <Link
               href={cta.href}
               className={buttonVariants({ size: 'lg', variant: 'cosmic' })}
             >
               {cta.label}
               <ArrowRight className="w-4 h-4 ml-1.5" />
-            </TransitionLink>
+            </Link>
           </div>
         </Container>
       </section>
