@@ -14,27 +14,25 @@ export const RevealOnScroll: React.FC<RevealOnScrollProps> = ({
   ...props
 }) => {
   const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(immediate);
+  const [animate, setAnimate] = useState(false);
 
   useEffect(() => {
     if (immediate) return;
     if (typeof window === 'undefined') return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setVisible(true);
-      return;
-    }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const el = ref.current;
-    if (!el || typeof IntersectionObserver === 'undefined') {
-      setVisible(true);
-      return;
-    }
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+
+    // Skip animation if already visible above/within initial fold
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
-            setVisible(true);
+            setAnimate(true);
             observer.disconnect();
             break;
           }
@@ -50,7 +48,7 @@ export const RevealOnScroll: React.FC<RevealOnScrollProps> = ({
   return (
     <div
       ref={ref}
-      data-visible={visible ? 'true' : 'false'}
+      data-animate={animate ? 'true' : undefined}
       className={cn('reveal-block', className)}
       {...props}
     >

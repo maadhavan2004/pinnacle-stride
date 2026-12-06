@@ -121,16 +121,19 @@ export const Header: React.FC = () => {
       className="sticky top-0 z-40 w-full bg-bg border-b border-border pt-[env(safe-area-inset-top)] transition-colors duration-150"
     >
       <Container>
-        <div className="h-16 flex items-center justify-between gap-4">
+        <div className="h-16 flex items-center justify-between gap-2 lg:gap-4">
           <Link
             href="/"
             aria-label="PinnacleStride home"
-            className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+            className="shrink-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
           >
             <Logo size="sm" />
           </Link>
 
-          <nav className="hidden md:flex items-center gap-6" aria-label="Primary navigation">
+          <nav
+            className="hidden md:flex items-center gap-3 lg:gap-6"
+            aria-label="Primary navigation"
+          >
             <div ref={dropdownRef} className="relative">
               <button
                 ref={servicesButtonRef}
@@ -216,8 +219,8 @@ export const Header: React.FC = () => {
             })}
           </nav>
 
-          <div className="flex items-center gap-3">
-            <div className="hidden md:flex items-center gap-3">
+          <div className="flex items-center gap-2 lg:gap-3 shrink-0">
+            <div className="hidden md:flex items-center gap-2 lg:gap-3">
               <ThemeToggle />
               <Link href="/contact" className={buttonVariants({ variant: 'primary', size: 'sm' })}>
                 Start a project

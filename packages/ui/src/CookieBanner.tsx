@@ -39,7 +39,7 @@ export const CookieBanner: React.FC = () => {
         <p className="font-medium text-text text-caption">Privacy preferences</p>
         <p className="text-text-muted text-caption">
           We use essential storage only for session and theme preferences. No third-party tracking.{' '}
-          <a href="/cookies" className="text-accent-ink hover:underline">
+          <a href="/cookies" className="text-accent-ink underline underline-offset-2">
             Cookie policy
           </a>
           .

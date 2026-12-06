@@ -14,7 +14,7 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 }
 
 const baseStyles =
-  'inline-flex items-center justify-center font-medium transition-colors duration-150 select-none touch-manipulation ' +
+  'inline-flex items-center justify-center whitespace-nowrap shrink-0 font-medium transition-colors duration-150 select-none touch-manipulation ' +
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg ' +
   'disabled:opacity-40 disabled:cursor-not-allowed disabled:pointer-events-none';
 
