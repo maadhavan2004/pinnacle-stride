@@ -158,3 +158,119 @@
     animation-delay: 200ms;
   }
 }
+
+/* Tier 2: Availability indicator dot (3 pulse cycles, then static) */
+@keyframes ps-availability-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+
+.ps-availability-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background-color: var(--success);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ps-availability-ring {
+    animation: ps-availability-pulse 1.6s var(--ease-out) 3 both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ps-availability-ring {
+    opacity: 0;
+  }
+}
+
+/* Tier 2: Tooltip entrance (4px vertical shift + opacity over --dur-fast) */
+.ps-tooltip {
+  transform: translate(-50%, 4px);
+  opacity: 0;
+  transition:
+    opacity var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.ps-tooltip[data-open='true'] {
+  transform: translate(-50%, 0);
+  opacity: 1;
+}
+
+/* Tier 2: Checkmark SVG stroke draw (shared by CopyButton & FormField tick) */
+.ps-tick-path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 0;
+}
+
+@keyframes ps-tick-stroke {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ps-tick-draw .ps-tick-path {
+    stroke-dashoffset: 24;
+    animation: ps-tick-stroke var(--dur-base) var(--ease-out) forwards;
+  }
+}
+
+/* Tier 2: Floating form labels (Input & Textarea only, never overlapping placeholder) */
+.ps-float-wrap input {
+  height: 3.25rem;
+  min-height: 3.25rem;
+  padding-top: 1.25rem;
+  padding-bottom: 0.375rem;
+}
+
+.ps-float-wrap textarea {
+  min-height: 7.75rem;
+  padding-top: 1.5rem;
+  padding-bottom: 0.5rem;
+}
+
+.ps-float-wrap[data-valid='true'] input,
+.ps-float-wrap[data-valid='true'] textarea,
+.ps-valid-wrap input,
+.ps-valid-wrap textarea {
+  padding-right: 2.25rem;
+}
+
+.ps-float-wrap input::placeholder,
+.ps-float-wrap textarea::placeholder {
+  color: transparent;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.ps-float-wrap:focus-within input::placeholder,
+.ps-float-wrap:focus-within textarea::placeholder {
+  color: var(--text-subtle);
+}
+
+.ps-float-label {
+  position: absolute;
+  left: 0.75rem;
+  top: 1rem;
+  max-width: calc(100% - 2.5rem);
+  transform-origin: top left;
+  pointer-events: none;
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+
+.ps-float-wrap:focus-within .ps-float-label,
+.ps-float-wrap[data-filled='true'] .ps-float-label,
+.ps-float-wrap:has(input:not(:placeholder-shown)) .ps-float-label,
+.ps-float-wrap:has(textarea:not(:placeholder-shown)) .ps-float-label {
+  transform: translateY(-0.625rem) scale(0.85);
+}

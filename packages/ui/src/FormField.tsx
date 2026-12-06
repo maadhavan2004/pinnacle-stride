@@ -7,6 +7,9 @@ interface FieldWrapperProps {
   helperText?: string;
   error?: string;
   required?: boolean;
+  floating?: boolean;
+  filled?: boolean;
+  valid?: boolean;
   children: (id: string, describedBy: string) => React.ReactNode;
   className?: string;
 }
@@ -16,6 +19,9 @@ export const FormField: React.FC<FieldWrapperProps> = ({
   helperText,
   error,
   required,
+  floating = false,
+  filled = false,
+  valid = false,
   children,
   className,
 }) => {
@@ -27,22 +33,77 @@ export const FormField: React.FC<FieldWrapperProps> = ({
     .filter(Boolean)
     .join(' ');
 
+  const showValidTick = valid && !error;
+
+  const labelContent = (
+    <>
+      <span>{label}</span>
+      {required && (
+        <span className="text-danger" aria-hidden="true">
+          *
+        </span>
+      )}
+    </>
+  );
+
+  const validTick = showValidTick ? (
+    <span
+      className="ps-tick-draw pointer-events-none absolute right-3 top-[18px] text-success"
+      aria-hidden="true"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={2.2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="w-4 h-4"
+      >
+        <path className="ps-tick-path" d="M5 13l4 4L19 7" />
+      </svg>
+    </span>
+  ) : null;
+
   return (
     <div className={cn('group flex flex-col gap-1.5', className)}>
-      {label && (
-        <label
-          htmlFor={id}
-          className="text-caption font-medium text-text flex items-center gap-1 select-none transition-colors duration-fast ease-out group-focus-within:text-accent-ink"
+      {floating ? (
+        <div
+          className="ps-float-wrap relative"
+          data-filled={filled ? 'true' : 'false'}
+          data-valid={showValidTick ? 'true' : undefined}
         >
-          <span>{label}</span>
-          {required && (
-            <span className="text-danger" aria-hidden="true">
-              *
-            </span>
+          {label && (
+            <label
+              htmlFor={id}
+              className="ps-float-label text-caption font-medium text-text-muted flex items-center gap-1 select-none group-focus-within:text-accent-ink"
+            >
+              {labelContent}
+            </label>
           )}
-        </label>
+          {children(id, describedBy)}
+          {validTick}
+        </div>
+      ) : (
+        <>
+          {label && (
+            <label
+              htmlFor={id}
+              className="text-caption font-medium text-text flex items-center gap-1 select-none transition-colors duration-fast ease-out group-focus-within:text-accent-ink"
+            >
+              {labelContent}
+            </label>
+          )}
+          {showValidTick ? (
+            <div className="ps-valid-wrap relative">
+              {children(id, describedBy)}
+              {validTick}
+            </div>
+          ) : (
+            children(id, describedBy)
+          )}
+        </>
       )}
-      {children(id, describedBy)}
       {helperText && !error && (
         <p id={helperId} className="text-caption text-text-subtle">
           {helperText}

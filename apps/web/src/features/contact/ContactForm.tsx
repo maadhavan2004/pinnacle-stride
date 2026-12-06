@@ -258,7 +258,21 @@ export const ContactForm: React.FC = () => {
 
         {/* 1. Full Name & Email */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <FormField label="Full name" required error={errors.fullName}>
+          <FormField
+            label="Full name"
+            required
+            floating
+            filled={Boolean(formData.fullName)}
+            valid={
+              !errors.fullName &&
+              Boolean(
+                formData.fullName &&
+                formData.fullName.trim().length >= 2 &&
+                formData.fullName.trim().length <= 120
+              )
+            }
+            error={errors.fullName}
+          >
             {(id, describedBy) => (
               <Input
                 id={id}
@@ -273,7 +287,17 @@ export const ContactForm: React.FC = () => {
             )}
           </FormField>
 
-          <FormField label="Email address" required error={errors.email}>
+          <FormField
+            label="Email address"
+            required
+            floating
+            filled={Boolean(formData.email)}
+            valid={
+              !errors.email &&
+              Boolean(formData.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim()))
+            }
+            error={errors.email}
+          >
             {(id, describedBy) => (
               <Input
                 id={id}
@@ -291,7 +315,12 @@ export const ContactForm: React.FC = () => {
         </div>
 
         {/* 2. Company Name */}
-        <FormField label="Company or project name (optional)" error={errors.company}>
+        <FormField
+          label="Company or project name (optional)"
+          floating
+          filled={Boolean(formData.company)}
+          error={errors.company}
+        >
           {(id, describedBy) => (
             <Input
               id={id}
@@ -334,6 +363,12 @@ export const ContactForm: React.FC = () => {
             <FormField
               label="Describe the technology or solution you have in mind"
               required
+              valid={
+                !errors.otherServiceDetails &&
+                Boolean(
+                  formData.otherServiceDetails && formData.otherServiceDetails.trim().length >= 5
+                )
+              }
               error={errors.otherServiceDetails}
               helperText="Share platforms, workflows, or custom integrations not covered above."
             >
@@ -406,6 +441,16 @@ export const ContactForm: React.FC = () => {
         <FormField
           label="Project requirements & objectives"
           required
+          floating
+          filled={Boolean(formData.message)}
+          valid={
+            !errors.message &&
+            Boolean(
+              formData.message &&
+              formData.message.trim().length >= 20 &&
+              formData.message.trim().length <= 5000
+            )
+          }
           error={errors.message}
           helperText={`${(formData.message || '').length}/5000 characters (minimum 20 characters)`}
         >

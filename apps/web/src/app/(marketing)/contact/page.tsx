@@ -2,6 +2,9 @@ import React, { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { Container, Section, Card } from '@ps/ui';
 import { ContactForm } from '@/features/contact/ContactForm';
+import { siteMeta } from '@ps/content';
+import { AvailabilityBadge } from '@/components/micro/AvailabilityBadge';
+import { CopyButton } from '@/components/micro/CopyButton';
 import { Mail, ShieldCheck } from 'lucide-react';
 
 export const metadata: Metadata = {
@@ -17,7 +20,10 @@ export default function ContactPage() {
         <Container>
           <div className="max-w-[560px] mx-auto space-y-8">
             <div className="space-y-3">
-              <span className="block text-caption font-medium text-accent-ink">Contact</span>
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="text-caption font-medium text-accent-ink">Contact</span>
+                <AvailabilityBadge label={siteMeta.availability} />
+              </div>
               <h1 className="text-display font-semibold tracking-tight text-text">
                 Start a project.
               </h1>
@@ -48,17 +54,19 @@ export default function ContactPage() {
                   we only scope work we can deliver well.
                 </span>
               </div>
-              <div className="flex items-center gap-2.5">
+              <div className="flex flex-wrap items-center gap-2.5">
                 <Mail className="w-4 h-4 text-accent-ink shrink-0" aria-hidden="true" />
                 <span>
                   Prefer email? Reach us directly at{' '}
                   <a
                     href="mailto:hello@pinnaclestride.com"
+                    id="contact-email-link"
                     className="ps-link-slide inline-block text-text font-medium hover:text-accent-ink underline decoration-border-control underline-offset-4 transition-colors duration-fast ease-out rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
                   >
                     hello@pinnaclestride.com
                   </a>
                 </span>
+                <CopyButton value="hello@pinnaclestride.com" targetSelector="#contact-email-link" />
               </div>
             </div>
           </div>

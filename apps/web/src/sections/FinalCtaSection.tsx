@@ -4,6 +4,7 @@ import { ArrowRight } from 'lucide-react';
 import { Container, Section, buttonVariants } from '@ps/ui';
 import { homeContent } from '@ps/content';
 import { Reveal, SplitLines, MagneticCta } from '@/components/motion';
+import { CopyButton } from '@/components/micro/CopyButton';
 
 export const FinalCtaSection: React.FC = () => {
   const { finalCta } = homeContent;
@@ -33,12 +34,16 @@ export const FinalCtaSection: React.FC = () => {
                   />
                 </Link>
               </MagneticCta>
-              <a
-                href={`mailto:${finalCta.email}`}
-                className={buttonVariants({ variant: 'link', className: 'text-body' })}
-              >
-                {finalCta.email}
-              </a>
+              <div className="inline-flex items-center gap-2">
+                <a
+                  href={`mailto:${finalCta.email}`}
+                  id="final-cta-email"
+                  className={buttonVariants({ variant: 'link', className: 'text-body' })}
+                >
+                  {finalCta.email}
+                </a>
+                <CopyButton value={finalCta.email} targetSelector="#final-cta-email" />
+              </div>
             </div>
           </div>
         </Reveal>

@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { SpotlightCard, TransitionLink } from '@/components/motion';
+import { Tooltip } from '@/components/micro/Tooltip';
 import type { Project } from '@ps/schemas';
 import { ArrowRight, ArrowUpRight, Github } from 'lucide-react';
 
@@ -121,29 +122,33 @@ export const ProjectFilterGrid: React.FC<Props> = ({ projects }) => {
 
               <div className="flex items-center gap-1.5">
                 {project.repoUrl && (
-                  <a
-                    href={project.repoUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`${project.title} repository`}
-                    className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-md text-text-subtle hover:text-text hover:bg-surface-hover border border-border transition-colors duration-fast ease-out"
-                  >
-                    <Github className="w-4 h-4" aria-hidden="true" />
-                  </a>
+                  <Tooltip content="Repository">
+                    <a
+                      href={project.repoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${project.title} repository`}
+                      className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-md text-text-subtle hover:text-text hover:bg-surface-hover border border-border transition-colors duration-fast ease-out"
+                    >
+                      <Github className="w-4 h-4" aria-hidden="true" />
+                    </a>
+                  </Tooltip>
                 )}
                 {project.liveUrl && (
-                  <a
-                    href={project.liveUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`${project.title} live site`}
-                    className="group min-w-[44px] min-h-[44px] flex items-center justify-center rounded-md text-text-subtle hover:text-text hover:bg-surface-hover border border-border transition-colors duration-fast ease-out"
-                  >
-                    <ArrowUpRight
-                      className="w-4 h-4 transition-transform duration-fast ease-out group-hover:translate-x-[2px] group-hover:-translate-y-[2px] group-focus-visible:translate-x-[2px] group-focus-visible:-translate-y-[2px]"
-                      aria-hidden="true"
-                    />
-                  </a>
+                  <Tooltip content="Live site">
+                    <a
+                      href={project.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${project.title} live site`}
+                      className="group min-w-[44px] min-h-[44px] flex items-center justify-center rounded-md text-text-subtle hover:text-text hover:bg-surface-hover border border-border transition-colors duration-fast ease-out"
+                    >
+                      <ArrowUpRight
+                        className="w-4 h-4 transition-transform duration-fast ease-out group-hover:translate-x-[2px] group-hover:-translate-y-[2px] group-focus-visible:translate-x-[2px] group-focus-visible:-translate-y-[2px]"
+                        aria-hidden="true"
+                      />
+                    </a>
+                  </Tooltip>
                 )}
               </div>
             </div>

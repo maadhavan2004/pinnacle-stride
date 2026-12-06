@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { Moon, Sun } from 'lucide-react';
 import { cn } from '@ps/ui';
+import { Tooltip } from '@/components/micro/Tooltip';
 import { useOptionalTheme } from './ThemeProvider';
 
 interface ThemeToggleProps {
@@ -30,12 +31,11 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({ className, showLabel =
     });
   };
 
-  return (
+  const button = (
     <button
       type="button"
       aria-pressed={isLight}
       aria-label={actionLabel}
-      title={actionLabel}
       data-testid={showLabel ? 'theme-toggle-mobile' : 'theme-toggle'}
       onClick={handleClick}
       className={cn(
@@ -68,5 +68,15 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({ className, showLabel =
         <span className="text-caption text-text-subtle">{isLight ? 'Light' : 'Dark'}</span>
       )}
     </button>
+  );
+
+  if (showLabel) {
+    return button;
+  }
+
+  return (
+    <Tooltip content={actionLabel} placement="bottom">
+      {button}
+    </Tooltip>
   );
 };

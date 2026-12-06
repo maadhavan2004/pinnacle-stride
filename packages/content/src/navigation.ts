@@ -21,6 +21,7 @@ export const siteMeta = {
     'A product-building software startup delivering custom web, full-stack, and AI systems for growing businesses.',
   email: 'hello@pinnaclestride.com',
   location: 'Remote-first · Operating in IST (UTC+5:30)',
+  availability: 'Taking new projects',
   copyright: '© 2026 PinnacleStride. All rights reserved.',
   social: {
     github: 'https://github.com/pinnaclestride',

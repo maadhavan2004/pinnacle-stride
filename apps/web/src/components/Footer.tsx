@@ -2,6 +2,8 @@ import React from 'react';
 import Link from 'next/link';
 import { Container, Logo } from '@ps/ui';
 import { footerColumns, siteMeta } from '@ps/content';
+import { AvailabilityBadge } from '@/components/micro/AvailabilityBadge';
+import { CopyButton } from '@/components/micro/CopyButton';
 
 export const Footer: React.FC = () => {
   return (
@@ -20,16 +22,18 @@ export const Footer: React.FC = () => {
             <p className="text-caption text-text-muted max-w-sm font-normal">
               {siteMeta.description}
             </p>
-            <div className="space-y-1 text-caption text-text-subtle">
+            <div className="space-y-2 text-caption text-text-subtle">
+              <AvailabilityBadge label={siteMeta.availability} />
               <p>{siteMeta.location}</p>
-              <p>
+              <div className="flex flex-wrap items-center gap-2">
                 <a
                   href={`mailto:${siteMeta.email}`}
                   className="ps-link-slide inline-block text-accent-ink transition-colors duration-fast ease-out"
                 >
                   {siteMeta.email}
                 </a>
-              </p>
+                <CopyButton value={siteMeta.email} />
+              </div>
             </div>
           </div>
 
