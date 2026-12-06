@@ -1,5 +1,6 @@
 @import '../../../../packages/ui/src/tokens.css';
 @import '../styles/motion.css';
+@import '../styles/micro.css';
 
 @tailwind base;
 @tailwind components;

@@ -63,10 +63,17 @@ export default function ServicesPage() {
                       <div className="pt-2 flex flex-wrap items-center gap-3">
                         <Link
                           href={`/services/${service.slug}`}
-                          className={buttonVariants({ size: 'md', variant: 'secondary' })}
+                          className={buttonVariants({
+                            size: 'md',
+                            variant: 'secondary',
+                            className: 'group',
+                          })}
                         >
                           <span>Service details</span>
-                          <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                          <ArrowRight
+                            className="w-4 h-4 transition-transform duration-fast ease-out group-hover:translate-x-[3px] group-focus-visible:translate-x-[3px]"
+                            aria-hidden="true"
+                          />
                         </Link>
                         <Link
                           href={`/contact?service=${service.serviceType}`}
@@ -130,9 +137,15 @@ export default function ServicesPage() {
                 Tell us what you are trying to solve and we will recommend a straightforward scope.
               </p>
             </div>
-            <Link href="/contact" className={buttonVariants({ size: 'lg', variant: 'primary' })}>
+            <Link
+              href="/contact"
+              className={buttonVariants({ size: 'lg', variant: 'primary', className: 'group' })}
+            >
               <span>Start a project</span>
-              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              <ArrowRight
+                className="w-4 h-4 transition-transform duration-fast ease-out group-hover:translate-x-[3px] group-focus-visible:translate-x-[3px]"
+                aria-hidden="true"
+              />
             </Link>
           </div>
         </Container>

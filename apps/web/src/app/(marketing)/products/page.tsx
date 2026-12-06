@@ -157,11 +157,14 @@ export default function ProductsPage() {
                         className={buttonVariants({
                           size: 'md',
                           variant: 'primary',
-                          className: 'w-full',
+                          className: 'w-full group',
                         })}
                       >
                         <span>Request early access</span>
-                        <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                        <ArrowRight
+                          className="w-4 h-4 transition-transform duration-fast ease-out group-hover:translate-x-[3px] group-focus-visible:translate-x-[3px]"
+                          aria-hidden="true"
+                        />
                       </Link>
                       <p className="text-caption text-center text-text-subtle">
                         Private previews scheduled by invitation
@@ -190,10 +193,17 @@ export default function ProductsPage() {
               <div className="pt-2">
                 <Link
                   href="/contact"
-                  className={buttonVariants({ size: 'md', variant: 'secondary' })}
+                  className={buttonVariants({
+                    size: 'md',
+                    variant: 'secondary',
+                    className: 'group',
+                  })}
                 >
                   <span>Share a problem or idea</span>
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  <ArrowRight
+                    className="w-4 h-4 transition-transform duration-fast ease-out group-hover:translate-x-[3px] group-focus-visible:translate-x-[3px]"
+                    aria-hidden="true"
+                  />
                 </Link>
               </div>
             </div>

@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { TransitionLink } from '@/components/motion';
 import { Container, Section, Card, Badge, buttonVariants } from '@ps/ui';
 import { projectsData } from '@ps/content';
-import { ArrowLeft, ArrowRight, CheckCircle2, Github, ExternalLink } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, CheckCircle2, Github } from 'lucide-react';
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -99,10 +99,17 @@ export default async function CaseStudyPage({ params }: Props) {
                     href={project.liveUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={buttonVariants({ size: 'sm', variant: 'primary' })}
+                    className={buttonVariants({
+                      size: 'sm',
+                      variant: 'primary',
+                      className: 'group',
+                    })}
                   >
                     <span>Live demo</span>
-                    <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                    <ArrowUpRight
+                      className="w-3.5 h-3.5 transition-transform duration-fast ease-out group-hover:translate-x-[2px] group-hover:-translate-y-[2px] group-focus-visible:translate-x-[2px] group-focus-visible:-translate-y-[2px]"
+                      aria-hidden="true"
+                    />
                   </a>
                 )}
                 {project.repoUrl && (
@@ -223,10 +230,17 @@ export default async function CaseStudyPage({ params }: Props) {
                   </div>
                   <Link
                     href={`/contact?service=${project.category}`}
-                    className={buttonVariants({ size: 'md', variant: 'primary' })}
+                    className={buttonVariants({
+                      size: 'md',
+                      variant: 'primary',
+                      className: 'group',
+                    })}
                   >
                     <span>Discuss scope</span>
-                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                    <ArrowRight
+                      className="w-4 h-4 transition-transform duration-fast ease-out group-hover:translate-x-[3px] group-focus-visible:translate-x-[3px]"
+                      aria-hidden="true"
+                    />
                   </Link>
                 </Card>
               </section>

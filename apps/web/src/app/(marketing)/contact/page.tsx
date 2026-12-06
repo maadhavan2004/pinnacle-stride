@@ -54,7 +54,7 @@ export default function ContactPage() {
                   Prefer email? Reach us directly at{' '}
                   <a
                     href="mailto:hello@pinnaclestride.com"
-                    className="text-text font-medium hover:text-accent-ink underline underline-offset-2 transition-colors duration-fast ease-out"
+                    className="ps-link-slide inline-block text-text font-medium hover:text-accent-ink underline decoration-border-control underline-offset-4 transition-colors duration-fast ease-out rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
                   >
                     hello@pinnaclestride.com
                   </a>

@@ -24,7 +24,7 @@ export const Logo: React.FC<LogoProps> = ({
 
   return (
     <div className={cn('inline-flex items-center gap-2.5 select-none', className)}>
-      <div className="shrink-0 flex items-center justify-center">
+      <div className="ps-logo-mark shrink-0 flex items-center justify-center">
         <svg
           width={icon}
           height={icon}
@@ -47,7 +47,7 @@ export const Logo: React.FC<LogoProps> = ({
             strokeLinecap="round"
             strokeLinejoin="round"
           />
-          <circle cx="17.5" cy="9" r="1.5" fill="var(--accent)" />
+          <circle cx="17.5" cy="9" r="1.5" fill="var(--accent)" className="ps-logo-dot" />
         </svg>
       </div>
 

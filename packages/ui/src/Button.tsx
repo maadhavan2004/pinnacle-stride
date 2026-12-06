@@ -14,7 +14,7 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 }
 
 const baseStyles =
-  'inline-flex items-center justify-center whitespace-nowrap shrink-0 font-medium transition-colors duration-fast ease-out select-none touch-manipulation ' +
+  'ps-btn-press inline-flex items-center justify-center whitespace-nowrap shrink-0 font-medium select-none touch-manipulation ' +
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg ' +
   'disabled:opacity-40 disabled:cursor-not-allowed disabled:pointer-events-none';
 
@@ -23,7 +23,7 @@ const variantClasses: Record<ButtonVariant, string> = {
   secondary: 'bg-surface text-text border border-border-control hover:bg-surface-hover',
   ghost:
     'bg-transparent text-text-muted hover:text-text hover:bg-surface-hover border border-transparent',
-  link: 'bg-transparent text-accent-ink hover:underline underline-offset-4 p-0 h-auto min-h-0 border border-transparent',
+  link: 'ps-link-slide bg-transparent text-accent-ink p-0 h-auto min-h-0 border border-transparent',
 };
 
 const sizeClasses: Record<ButtonSize, string> = {

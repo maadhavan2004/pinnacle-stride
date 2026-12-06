@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { SpotlightCard, TransitionLink } from '@/components/motion';
 import type { Project } from '@ps/schemas';
-import { ArrowRight, ExternalLink, Github } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Github } from 'lucide-react';
 
 interface Props {
   projects: Project[];
@@ -114,7 +114,7 @@ export const ProjectFilterGrid: React.FC<Props> = ({ projects }) => {
               >
                 <span>Read case study</span>
                 <ArrowRight
-                  className="w-4 h-4 transition-transform duration-fast ease-out group-hover:translate-x-[3px]"
+                  className="w-4 h-4 transition-transform duration-fast ease-out group-hover:translate-x-[3px] group-focus-visible:translate-x-[3px]"
                   aria-hidden="true"
                 />
               </TransitionLink>
@@ -137,9 +137,12 @@ export const ProjectFilterGrid: React.FC<Props> = ({ projects }) => {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`${project.title} live site`}
-                    className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-md text-text-subtle hover:text-text hover:bg-surface-hover border border-border transition-colors duration-fast ease-out"
+                    className="group min-w-[44px] min-h-[44px] flex items-center justify-center rounded-md text-text-subtle hover:text-text hover:bg-surface-hover border border-border transition-colors duration-fast ease-out"
                   >
-                    <ExternalLink className="w-4 h-4" aria-hidden="true" />
+                    <ArrowUpRight
+                      className="w-4 h-4 transition-transform duration-fast ease-out group-hover:translate-x-[2px] group-hover:-translate-y-[2px] group-focus-visible:translate-x-[2px] group-focus-visible:-translate-y-[2px]"
+                      aria-hidden="true"
+                    />
                   </a>
                 )}
               </div>

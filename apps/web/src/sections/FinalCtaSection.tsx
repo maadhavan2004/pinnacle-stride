@@ -28,7 +28,7 @@ export const FinalCtaSection: React.FC = () => {
                 >
                   <span>{finalCta.ctaLabel}</span>
                   <ArrowRight
-                    className="w-4 h-4 transition-transform duration-fast ease-out group-hover:translate-x-[3px]"
+                    className="w-4 h-4 transition-transform duration-fast ease-out group-hover:translate-x-[3px] group-focus-visible:translate-x-[3px]"
                     aria-hidden="true"
                   />
                 </Link>

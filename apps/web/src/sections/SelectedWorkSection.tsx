@@ -30,7 +30,7 @@ export const SelectedWorkSection: React.FC = () => {
             >
               <span>{selectedWork.viewAllLabel}</span>
               <ArrowRight
-                className="w-3.5 h-3.5 transition-transform duration-fast ease-out group-hover:translate-x-[3px]"
+                className="w-3.5 h-3.5 transition-transform duration-fast ease-out group-hover:translate-x-[3px] group-focus-visible:translate-x-[3px]"
                 aria-hidden="true"
               />
             </Link>

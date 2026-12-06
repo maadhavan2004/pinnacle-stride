@@ -183,10 +183,13 @@ export default function HowWeWorkPage() {
               <div className="flex flex-wrap items-center gap-3 shrink-0">
                 <Link
                   href={processContent.cta.primaryHref}
-                  className={buttonVariants({ variant: 'primary', size: 'lg' })}
+                  className={buttonVariants({ variant: 'primary', size: 'lg', className: 'group' })}
                 >
                   <span>{processContent.cta.primaryLabel}</span>
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  <ArrowRight
+                    className="w-4 h-4 transition-transform duration-fast ease-out group-hover:translate-x-[3px] group-focus-visible:translate-x-[3px]"
+                    aria-hidden="true"
+                  />
                 </Link>
                 <Link
                   href={processContent.cta.secondaryHref}

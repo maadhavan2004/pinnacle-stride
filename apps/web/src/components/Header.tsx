@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { ChevronDown, Menu, X } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { Container, Logo, buttonVariants, cn } from '@ps/ui';
 import { primaryNavItems, serviceNavItems } from '@ps/content';
 import { ThemeToggle } from '@/features/theme/ThemeToggle';
@@ -201,12 +201,12 @@ export const Header: React.FC = () => {
                 onClick={() => setServicesOpen((open) => !open)}
                 onKeyDown={handleServicesButtonKeyDown}
                 className={cn(
-                  'inline-flex items-center gap-1 min-h-[44px] px-1 text-caption transition-colors duration-fast ease-out rounded-md',
+                  'group inline-flex items-center gap-1 min-h-[44px] px-1 text-caption transition-colors duration-fast ease-out rounded-md',
                   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg',
                   isServicesActive ? 'text-text' : 'text-text-muted hover:text-text'
                 )}
               >
-                <span>Services</span>
+                <span className="ps-link-slide py-0.5">Services</span>
                 <ChevronDown
                   className={cn(
                     'w-3.5 h-3.5 transition-transform duration-fast ease-out',
@@ -266,12 +266,12 @@ export const Header: React.FC = () => {
                   href={item.href}
                   aria-current={active ? 'page' : undefined}
                   className={cn(
-                    'inline-flex items-center min-h-[44px] px-1 text-caption transition-colors duration-fast ease-out rounded-md',
+                    'group inline-flex items-center min-h-[44px] px-1 text-caption transition-colors duration-fast ease-out rounded-md',
                     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg',
                     active ? 'text-text' : 'text-text-muted hover:text-text'
                   )}
                 >
-                  {item.label}
+                  <span className="ps-link-slide py-0.5">{item.label}</span>
                 </TransitionLink>
               );
             })}
@@ -299,11 +299,15 @@ export const Header: React.FC = () => {
               aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
               className="md:hidden min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-md border border-border-control bg-surface text-text hover:bg-surface-hover transition-colors duration-fast ease-out"
             >
-              {mobileMenuOpen ? (
-                <X className="w-5 h-5" aria-hidden="true" />
-              ) : (
-                <Menu className="w-5 h-5" aria-hidden="true" />
-              )}
+              <span
+                className="ps-hamburger"
+                data-open={mobileMenuOpen ? 'true' : 'false'}
+                aria-hidden="true"
+              >
+                <span className="ps-hamburger-bar" />
+                <span className="ps-hamburger-bar" />
+                <span className="ps-hamburger-bar" />
+              </span>
             </button>
           </div>
         </div>
@@ -326,7 +330,7 @@ export const Header: React.FC = () => {
           className="md:hidden fixed inset-x-0 top-16 bottom-0 z-50 bg-bg border-t border-border overflow-y-auto px-4 py-6"
         >
           <div className="space-y-6">
-            <div className="space-y-1">
+            <div className="space-y-1 ps-mobile-stagger">
               <TransitionLink
                 href="/services"
                 aria-current={pathname === '/services' ? 'page' : undefined}
@@ -351,7 +355,7 @@ export const Header: React.FC = () => {
               ))}
             </div>
 
-            <div className="space-y-1 pt-2 border-t border-border">
+            <div className="space-y-1 pt-2 border-t border-border ps-mobile-stagger">
               {primaryNavItems.map((item) => {
                 const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
                 return (

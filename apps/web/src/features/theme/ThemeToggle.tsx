@@ -46,11 +46,22 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({ className, showLabel =
       )}
     >
       <span className="inline-flex items-center gap-2">
-        {isLight ? (
-          <Moon className="w-4 h-4 text-accent-ink shrink-0" aria-hidden="true" />
-        ) : (
-          <Sun className="w-4 h-4 text-accent-ink shrink-0" aria-hidden="true" />
-        )}
+        <span className="relative w-4 h-4 shrink-0 inline-flex items-center justify-center">
+          <Moon
+            className={cn(
+              'w-4 h-4 text-accent-ink absolute inset-0 transition-[opacity,transform] duration-base ease-out',
+              isLight ? 'opacity-100 rotate-0 scale-100' : 'opacity-0 -rotate-90 scale-75'
+            )}
+            aria-hidden="true"
+          />
+          <Sun
+            className={cn(
+              'w-4 h-4 text-accent-ink absolute inset-0 transition-[opacity,transform] duration-base ease-out',
+              isLight ? 'opacity-0 rotate-90 scale-75' : 'opacity-100 rotate-0 scale-100'
+            )}
+            aria-hidden="true"
+          />
+        </span>
         <span className={showLabel ? '' : 'sr-only'}>{actionLabel}</span>
       </span>
       {showLabel && (
