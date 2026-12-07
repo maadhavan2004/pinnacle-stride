@@ -1,17 +1,36 @@
-'use client';
-
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { usePathname } from 'next/navigation';
+import { useLocation } from 'react-router-dom';
 import { ChevronDown } from 'lucide-react';
 import { Container, Logo, buttonVariants, cn } from '@ps/ui';
 import { primaryNavItems, serviceNavItems } from '@ps/content';
 import { ThemeToggle } from '@/features/theme/ThemeToggle';
 import { MagneticCta, TransitionLink } from '@/components/motion';
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
+import {
+  closeAllMenus,
+  setMobileMenuOpen as setMobileMenuOpenAction,
+  setServicesMenuOpen as setServicesMenuOpenAction,
+} from '@/store/slices/uiSlice';
 
 export const Header: React.FC = () => {
-  const pathname = usePathname();
-  const [servicesOpen, setServicesOpen] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { pathname } = useLocation();
+  const dispatch = useAppDispatch();
+  const servicesOpen = useAppSelector((state) => state.ui.servicesMenuOpen);
+  const mobileMenuOpen = useAppSelector((state) => state.ui.mobileMenuOpen);
+  const setServicesOpen = useCallback(
+    (next: boolean | ((prev: boolean) => boolean)) => {
+      const value = typeof next === 'function' ? next(servicesOpen) : next;
+      dispatch(setServicesMenuOpenAction(value));
+    },
+    [dispatch, servicesOpen]
+  );
+  const setMobileMenuOpen = useCallback(
+    (next: boolean | ((prev: boolean) => boolean)) => {
+      const value = typeof next === 'function' ? next(mobileMenuOpen) : next;
+      dispatch(setMobileMenuOpenAction(value));
+    },
+    [dispatch, mobileMenuOpen]
+  );
   const [isScrolled, setIsScrolled] = useState(false);
   const [isHidden, setIsHidden] = useState(false);
   const [hasFocusWithin, setHasFocusWithin] = useState(false);
@@ -25,10 +44,9 @@ export const Header: React.FC = () => {
 
   // Close menus cleanly on navigation
   useEffect(() => {
-    setServicesOpen(false);
-    setMobileMenuOpen(false);
+    dispatch(closeAllMenus());
     setIsHidden(false);
-  }, [pathname]);
+  }, [dispatch, pathname]);
 
   // Smart scroll listener: hairline fade at 8px, hide on scroll-down unless menu/focus active
   useEffect(() => {
@@ -96,7 +114,7 @@ export const Header: React.FC = () => {
       document.removeEventListener('pointerdown', handlePointerDown);
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [servicesOpen]);
+  }, [servicesOpen, setServicesOpen]);
 
   // Focus trap & Escape handling for full-width mobile sheet
   useEffect(() => {
@@ -146,7 +164,7 @@ export const Header: React.FC = () => {
 
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [mobileMenuOpen]);
+  }, [mobileMenuOpen, setMobileMenuOpen]);
 
   const handleServicesButtonKeyDown = useCallback((e: React.KeyboardEvent<HTMLButtonElement>) => {
     if (e.key === 'ArrowDown') {
@@ -158,7 +176,7 @@ export const Header: React.FC = () => {
         firstLink?.focus();
       });
     }
-  }, []);
+  }, [setServicesOpen]);
 
   const isServicesActive = pathname.startsWith('/services');
 

@@ -1,45 +1,49 @@
-'use client';
+import React, { Suspense, lazy, useCallback, useEffect, useRef } from 'react';
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
+import { setCommandPaletteOpen } from '@/store/slices/uiSlice';
 
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import dynamic from 'next/dynamic';
-
-const CommandPaletteDialog = dynamic(
-  () => import('./CommandPaletteDialog').then((m) => m.CommandPaletteDialog),
-  { ssr: false }
+const CommandPaletteDialog = lazy(() =>
+  import('./CommandPaletteDialog').then((m) => ({ default: m.CommandPaletteDialog }))
 );
 
 export const CommandPalette: React.FC = () => {
-  const [open, setOpen] = useState(false);
+  const dispatch = useAppDispatch();
+  const open = useAppSelector((state) => state.ui.commandPaletteOpen);
+  const openRef = useRef(open);
+  openRef.current = open;
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
   const close = useCallback(() => {
-    setOpen(false);
+    dispatch(setCommandPaletteOpen(false));
     const prev = previousFocusRef.current;
     previousFocusRef.current = null;
     requestAnimationFrame(() => prev?.focus());
-  }, []);
+  }, [dispatch]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        setOpen((wasOpen) => {
-          if (!wasOpen) {
-            previousFocusRef.current = document.activeElement as HTMLElement | null;
-            return true;
-          }
+        if (!openRef.current) {
+          previousFocusRef.current = document.activeElement as HTMLElement | null;
+          dispatch(setCommandPaletteOpen(true));
+        } else {
+          dispatch(setCommandPaletteOpen(false));
           const prev = previousFocusRef.current;
           previousFocusRef.current = null;
           requestAnimationFrame(() => prev?.focus());
-          return false;
-        });
+        }
       }
     };
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  }, [dispatch]);
 
   if (!open) return null;
-  return <CommandPaletteDialog onClose={close} />;
+  return (
+    <Suspense fallback={null}>
+      <CommandPaletteDialog onClose={close} />
+    </Suspense>
+  );
 };

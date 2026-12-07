@@ -1,5 +1,5 @@
 import React from 'react';
-import Link from 'next/link';
+import { Link } from '@/components/AppLink';
 import { ArrowRight } from 'lucide-react';
 import { Container, Stat, buttonVariants } from '@ps/ui';
 import { homeContent } from '@ps/content';

@@ -1,41 +1,22 @@
-'use client';
-
-import React, { useEffect, useState } from 'react';
-
-interface ProbeState {
-  status: 'checking' | 'live' | 'offline';
-  latencyMs: number | null;
-}
+import React, { useEffect } from 'react';
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
+import { checkApiHealth } from '@/store/slices/inquiriesSlice';
 
 export const AdminApiStatus: React.FC<{ variant?: 'badge' | 'sidebar' }> = ({
   variant = 'badge',
 }) => {
-  const [probe, setProbe] = useState<ProbeState>({ status: 'checking', latencyMs: null });
+  const dispatch = useAppDispatch();
+  const probe = useAppSelector((state) => state.inquiries.apiProbe);
 
   useEffect(() => {
-    let active = true;
-
-    const check = async () => {
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
-      const t0 = performance.now();
-      try {
-        const res = await fetch(`${apiUrl}/health/live`, { cache: 'no-store' });
-        const ms = Math.round(performance.now() - t0);
-        if (!active) return;
-        setProbe({ status: res.ok ? 'live' : 'offline', latencyMs: res.ok ? ms : null });
-      } catch {
-        if (!active) return;
-        setProbe({ status: 'offline', latencyMs: null });
-      }
-    };
-
-    check();
-    const interval = setInterval(check, 30000);
+    dispatch(checkApiHealth());
+    const interval = setInterval(() => {
+      dispatch(checkApiHealth());
+    }, 30000);
     return () => {
-      active = false;
       clearInterval(interval);
     };
-  }, []);
+  }, [dispatch]);
 
   if (variant === 'sidebar') {
     return (

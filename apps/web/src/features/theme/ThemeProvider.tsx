@@ -1,8 +1,8 @@
-'use client';
+import React, { createContext, useCallback, useContext, useEffect, useRef } from 'react';
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
+import { setThemeMode, type ThemeMode } from '@/store/slices/themeSlice';
 
-import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-
-export type ThemeMode = 'dark' | 'light';
+export type { ThemeMode };
 
 export const THEME_STORAGE_KEY = 'ps-theme';
 export const THEME_COLORS: Record<ThemeMode, string> = {
@@ -66,13 +66,14 @@ function resolveClientTheme(): ThemeMode {
 }
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [theme, setThemeState] = useState<ThemeMode>('dark');
-  const themeRef = useRef<ThemeMode>('dark');
+  const dispatch = useAppDispatch();
+  const theme = useAppSelector((state) => state.theme.mode);
+  const themeRef = useRef<ThemeMode>(theme);
 
   useEffect(() => {
     const initial = resolveClientTheme();
     themeRef.current = initial;
-    setThemeState(initial);
+    dispatch(setThemeMode(initial));
     applyThemeToDocument(initial);
 
     const onStorage = (e: StorageEvent) => {
@@ -80,7 +81,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       const incoming = e.newValue === 'light' || e.newValue === 'dark' ? e.newValue : null;
       if (!incoming || incoming === themeRef.current) return;
       themeRef.current = incoming;
-      setThemeState(incoming);
+      dispatch(setThemeMode(incoming));
       applyThemeToDocument(incoming);
     };
 
@@ -88,15 +89,18 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return () => {
       window.removeEventListener('storage', onStorage);
     };
-  }, []);
+  }, [dispatch]);
 
-  const setTheme = useCallback((next: ThemeMode) => {
-    if (next === themeRef.current) return;
-    themeRef.current = next;
-    setThemeState(next);
-    applyThemeToDocument(next);
-    writeStoredTheme(next);
-  }, []);
+  const setTheme = useCallback(
+    (next: ThemeMode) => {
+      if (next === themeRef.current) return;
+      themeRef.current = next;
+      dispatch(setThemeMode(next));
+      applyThemeToDocument(next);
+      writeStoredTheme(next);
+    },
+    [dispatch]
+  );
 
   const toggleTheme = useCallback(
     (origin?: ThemeOrigin) => {
@@ -127,7 +131,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       try {
         const vt = doc.startViewTransition(() => {
           themeRef.current = next;
-          setThemeState(next);
+          dispatch(setThemeMode(next));
           applyThemeToDocument(next);
           writeStoredTheme(next);
         });
@@ -153,7 +157,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         setTheme(next);
       }
     },
-    [setTheme]
+    [dispatch, setTheme]
   );
 
   return (

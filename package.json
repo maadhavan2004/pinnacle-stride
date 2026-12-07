@@ -5,29 +5,33 @@
   "description": "PinnacleStride — Product-building technology startup delivering custom digital solutions",
   "author": "PinnacleStride Team",
   "license": "Apache-2.0",
-  "packageManager": "pnpm@9.15.4",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "engines": {
     "node": ">=22.0.0",
-    "pnpm": ">=9.0.0"
+    "npm": ">=10.0.0"
   },
   "scripts": {
-    "dev:web": "pnpm --filter web dev",
-    "dev:api": "pnpm --filter api dev",
-    "build:packages": "pnpm --filter @ps/schemas build && pnpm --filter @ps/content build",
-    "build:web": "pnpm build:packages && pnpm --filter web build",
-    "build:api": "pnpm build:packages && pnpm --filter api build",
-    "build": "pnpm build:packages && pnpm --filter web build",
-    "typecheck": "pnpm -r --stream typecheck",
+    "dev": "concurrently -n api,web -c cyan,magenta \"npm run dev:api\" \"npm run dev:web\"",
+    "dev:web": "npm --workspace=web run dev",
+    "dev:api": "npm --workspace=api run dev",
+    "build:packages": "npm --workspace=@ps/schemas run build && npm --workspace=@ps/content run build",
+    "build:web": "npm run build:packages && npm --workspace=web run build",
+    "build:api": "npm run build:packages && npm --workspace=api run build",
+    "build": "npm run build:packages && npm run build:api && npm run build:web",
+    "typecheck": "npm run build:packages && npm --workspace=@ps/ui run typecheck && npm --workspace=api run typecheck && npm --workspace=web run typecheck",
     "check:contrast": "node scripts/check-contrast.mjs",
-    "lint": "pnpm --filter web lint",
+    "lint": "npm --workspace=web run lint",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md,css}\"",
-    "db:migrate": "pnpm --filter api db:migrate",
-    "db:push": "pnpm --filter api db:push",
-    "db:deploy": "pnpm --filter api db:deploy",
-    "db:generate": "pnpm --filter api db:generate",
-    "db:seed": "pnpm --filter api db:seed"
+    "db:generate": "npm --workspace=api run db:generate",
+    "db:push": "npm --workspace=api run db:push",
+    "db:migrate": "npm --workspace=api run db:migrate",
+    "db:seed": "npm --workspace=api run db:seed"
   },
   "devDependencies": {
+    "concurrently": "^9.1.2",
     "prettier": "^3.3.3",
     "typescript": "^5.6.3"
   }

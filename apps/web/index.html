@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en" class="dark scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <title>PinnacleStride — Product-Building Startup &amp; Digital Solutions</title>
+    <meta
+      name="description"
+      content="A product-building technology startup that also delivers custom digital solutions to businesses. Fast, elegant, accessible web applications and AI systems."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var k = 'ps-theme';
+          var s = window.localStorage.getItem(k);
+          var t = s === 'light' || s === 'dark' ? s : 'dark';
+          var r = document.documentElement;
+          r.classList.remove('light', 'dark');
+          r.classList.add('js', t);
+          r.dataset.theme = t;
+          r.style.colorScheme = t;
+          var m = document.querySelector('meta[name="theme-color"]');
+          if (!m) {
+            m = document.createElement('meta');
+            m.name = 'theme-color';
+            document.head.appendChild(m);
+          }
+          m.content = t === 'light' ? '#FFFFFF' : '#0A0B0D';
+        } catch (e) {
+          document.documentElement.classList.add('js', 'dark');
+          document.documentElement.dataset.theme = 'dark';
+        }
+      })();
+    </script>
+  </head>
+  <body
+    id="top"
+    class="min-h-screen flex flex-col antialiased selection:bg-accent/25 selection:text-text bg-bg text-text font-sans relative"
+  >
+    <div id="root" class="min-h-screen flex flex-col"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

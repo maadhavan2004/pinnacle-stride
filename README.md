@@ -12,14 +12,13 @@ This monorepo houses the complete public website, admin operations portal, share
 ```
 pinnacle-stride/
 ├─ apps/
-│  ├─ web/              # Next.js 15 (App Router): Public Site + /admin backoffice
-│  └─ api/              # NestJS Fastify REST API (/api/v1) & Prisma ORM
+│  ├─ web/              # Vite + React + TypeScript + Tailwind CSS + Redux Toolkit
+│  └─ api/              # Standalone Fastify REST API (/api/v1) + Drizzle ORM + SQLite
 ├─ packages/
 │  ├─ ui/               # Shared Design System tokens, Logo, buttons, & accessible primitives
 │  ├─ schemas/          # Shared Zod schemas & TypeScript type contracts
 │  └─ content/          # Structured services, delivery stages, team profiles, & legal docs
 ├─ infra/
-│  ├─ compose/          # Docker Compose definitions (Postgres 16, Redis 7, MinIO, Mailpit)
 │  └─ caddy/            # Caddyfile reverse-proxy with automated TLS & HTTP/3
 └─ docs/                # Architecture Decision Records (ADRs) & specifications
 ```
@@ -30,12 +29,11 @@ pinnacle-stride/
 
 ### Prerequisites
 - **Node.js**: v22 LTS or newer
-- **pnpm**: v9+ (or v12)
-- **Docker**: For local PostgreSQL, Redis, MinIO, and Mailpit services
+- **npm**: v10+ (bundled with Node.js)
 
 ### 1. Install Workspace Dependencies
 ```bash
-pnpm install
+npm install
 ```
 
 ### 2. Configure Environment Variables
@@ -43,26 +41,20 @@ pnpm install
 cp .env.example .env
 ```
 
-### 3. Spin Up Local Infrastructure (Postgres, Redis, MinIO, Mailpit)
+### 3. Push SQLite Schema & Seed Database
 ```bash
-docker compose -f infra/compose/compose.dev.yml up -d
+npm run db:push
+npm run db:seed
 ```
 
-### 4. Run Database Migrations & Seeds
+### 4. Launch Development Servers
 ```bash
-pnpm db:migrate
-pnpm db:seed
-```
-
-### 5. Launch Development Servers (Turborepo)
-```bash
-pnpm dev
+npm run dev
 ```
 
 - **Public Marketing Website**: [http://localhost:3000](http://localhost:3000)
 - **Admin Operations Portal**: [http://localhost:3000/admin](http://localhost:3000/admin)
 - **Backend API & Swagger Docs**: [http://localhost:4000/api/docs](http://localhost:4000/api/docs)
-- **Mailpit Email Testing UI**: [http://localhost:8025](http://localhost:8025)
 
 ---
 

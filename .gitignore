@@ -1,13 +1,17 @@
 # Dependencies
 node_modules/
-.pnpm-store/
 
-# Next.js build
-.next/
+# Vite / Fastify build
+dist/
 out/
 
-# NestJS build
-dist/
+# SQLite database files
+apps/api/data/*.db
+apps/api/data/*.db-wal
+apps/api/data/*.db-shm
+*.db
+*.db-wal
+*.db-shm
 
 # Environment files
 .env
@@ -20,7 +24,6 @@ dist/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-pnpm-debug.log*
 *.log
 
 # OS files
@@ -30,9 +33,6 @@ Thumbs.db
 # TypeScript build cache
 *.tsbuildinfo
 tsconfig.tsbuildinfo
-
-# Turborepo cache
-.turbo/
 
 # Coverage
 coverage/

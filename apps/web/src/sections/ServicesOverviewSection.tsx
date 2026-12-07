@@ -1,5 +1,5 @@
 import React from 'react';
-import Link from 'next/link';
+import { Link } from '@/components/AppLink';
 import { Container, LinkRow, Section, SectionHeading } from '@ps/ui';
 import { homeContent, serviceNavItems } from '@ps/content';
 import { Reveal, SplitLines } from '@/components/motion';

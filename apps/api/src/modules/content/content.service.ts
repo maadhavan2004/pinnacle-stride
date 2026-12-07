@@ -1,92 +1,104 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { PrismaService } from '../../prisma/prisma.service';
+import { and, asc, desc, eq } from 'drizzle-orm';
 import {
   servicesData,
   projectsData,
   productsData,
   teamMembersData,
-  technologyCategories,
+  technologyCategories as fallbackTechCategories,
   faqsData,
 } from '@ps/content';
+import { db, isDatabaseSchemaReady } from '../../db';
+import {
+  services,
+  projects,
+  products,
+  teamMembers,
+  technologyCategories,
+  technologies,
+  faqs,
+  projectCategoryValues,
+} from '../../db/schema';
+import { NotFoundError } from '../../common/errors';
 
-@Injectable()
-export class ContentService {
-  constructor(private readonly prisma: PrismaService) {}
-
-  // Services
-  async getServices() {
-    if (!this.prisma.isConnected) return servicesData;
-    try {
-      return await this.prisma.service.findMany({
-        where: { status: 'PUBLISHED' },
-        orderBy: { sortOrder: 'asc' },
-      });
-    } catch {
-      return servicesData;
-    }
+export async function getServices() {
+  if (!isDatabaseSchemaReady()) return servicesData;
+  try {
+    const rows = await db
+      .select()
+      .from(services)
+      .where(eq(services.status, 'PUBLISHED'))
+      .orderBy(asc(services.sortOrder));
+    return rows.length > 0 ? rows : servicesData;
+  } catch {
+    return servicesData;
   }
+}
 
-  async getServiceBySlug(slug: string) {
-    if (!this.prisma.isConnected) {
-      const fallback = servicesData.find((s) => s.slug === slug);
-      if (!fallback) throw new NotFoundException(`Service ${slug} not found.`);
-      return fallback;
-    }
+export async function getServiceBySlug(slug: string) {
+  if (isDatabaseSchemaReady()) {
     try {
-      const service = await this.prisma.service.findUnique({
-        where: { slug },
+      const service = await db.query.services.findFirst({
+        where: eq(services.slug, slug),
       });
       if (service && service.status === 'PUBLISHED') return service;
     } catch {
       // fallback
     }
-    const fallback = servicesData.find((s) => s.slug === slug);
-    if (!fallback) throw new NotFoundException(`Service ${slug} not found.`);
-    return fallback;
   }
+  const fallback = servicesData.find((s) => s.slug === slug);
+  if (!fallback) throw new NotFoundError(`Service ${slug} not found.`);
+  return fallback;
+}
 
-  // Projects
-  async getProjects(category?: string) {
-    if (!this.prisma.isConnected) {
-      if (category && category !== 'ALL') {
-        return projectsData.filter((p) => p.category === category);
-      }
-      return projectsData;
+export async function getProjects(category?: string) {
+  if (!isDatabaseSchemaReady()) {
+    if (category && category !== 'ALL') {
+      return projectsData.filter((p) => p.category === category);
     }
-    try {
-      const where: any = { status: 'PUBLISHED' };
-      if (category && category !== 'ALL') {
-        where.category = category;
-      }
-      return await this.prisma.project.findMany({
-        where,
-        orderBy: [{ sortOrder: 'asc' }, { createdAt: 'desc' }],
-        include: {
-          technologies: {
-            include: { technology: true },
+    return projectsData;
+  }
+  try {
+    const isValidCat =
+      category &&
+      category !== 'ALL' &&
+      (projectCategoryValues as readonly string[]).includes(category);
+
+    const rows = await db.query.projects.findMany({
+      where: isValidCat
+        ? and(
+            eq(projects.status, 'PUBLISHED'),
+            eq(projects.category, category as (typeof projectCategoryValues)[number])
+          )
+        : eq(projects.status, 'PUBLISHED'),
+      orderBy: [asc(projects.sortOrder), desc(projects.createdAt)],
+      with: {
+        technologies: {
+          with: {
+            technology: true,
           },
         },
-      });
-    } catch {
-      if (category && category !== 'ALL') {
-        return projectsData.filter((p) => p.category === category);
-      }
-      return projectsData;
-    }
+      },
+    });
+    if (rows.length > 0) return rows;
+  } catch {
+    // fallback
   }
+  if (category && category !== 'ALL') {
+    return projectsData.filter((p) => p.category === category);
+  }
+  return projectsData;
+}
 
-  async getProjectBySlug(slug: string) {
-    if (!this.prisma.isConnected) {
-      const fallback = projectsData.find((p) => p.slug === slug);
-      if (!fallback) throw new NotFoundException(`Project ${slug} not found.`);
-      return fallback;
-    }
+export async function getProjectBySlug(slug: string) {
+  if (isDatabaseSchemaReady()) {
     try {
-      const project = await this.prisma.project.findUnique({
-        where: { slug },
-        include: {
+      const project = await db.query.projects.findFirst({
+        where: eq(projects.slug, slug),
+        with: {
           technologies: {
-            include: { technology: true },
+            with: {
+              technology: true,
+            },
           },
         },
       });
@@ -94,41 +106,42 @@ export class ContentService {
     } catch {
       // fallback
     }
-    const fallback = projectsData.find((p) => p.slug === slug);
-    if (!fallback) throw new NotFoundException(`Project ${slug} not found.`);
-    return fallback;
   }
+  const fallback = projectsData.find((p) => p.slug === slug);
+  if (!fallback) throw new NotFoundError(`Project ${slug} not found.`);
+  return fallback;
+}
 
-  // Products
-  async getProducts() {
-    if (!this.prisma.isConnected) return productsData;
-    try {
-      return await this.prisma.product.findMany({
-        where: { status: 'PUBLISHED' },
-        orderBy: { createdAt: 'desc' },
-        include: {
-          technologies: {
-            include: { technology: true },
+export async function getProducts() {
+  if (!isDatabaseSchemaReady()) return productsData;
+  try {
+    const rows = await db.query.products.findMany({
+      where: eq(products.status, 'PUBLISHED'),
+      orderBy: [desc(products.createdAt)],
+      with: {
+        technologies: {
+          with: {
+            technology: true,
           },
         },
-      });
-    } catch {
-      return productsData;
-    }
+      },
+    });
+    return rows.length > 0 ? rows : productsData;
+  } catch {
+    return productsData;
   }
+}
 
-  async getProductBySlug(slug: string) {
-    if (!this.prisma.isConnected) {
-      const fallback = productsData.find((p) => p.slug === slug);
-      if (!fallback) throw new NotFoundException(`Product ${slug} not found.`);
-      return fallback;
-    }
+export async function getProductBySlug(slug: string) {
+  if (isDatabaseSchemaReady()) {
     try {
-      const product = await this.prisma.product.findUnique({
-        where: { slug },
-        include: {
+      const product = await db.query.products.findFirst({
+        where: eq(products.slug, slug),
+        with: {
           technologies: {
-            include: { technology: true },
+            with: {
+              technology: true,
+            },
           },
         },
       });
@@ -136,52 +149,54 @@ export class ContentService {
     } catch {
       // fallback
     }
-    const fallback = productsData.find((p) => p.slug === slug);
-    if (!fallback) throw new NotFoundException(`Product ${slug} not found.`);
-    return fallback;
   }
+  const fallback = productsData.find((p) => p.slug === slug);
+  if (!fallback) throw new NotFoundError(`Product ${slug} not found.`);
+  return fallback;
+}
 
-  // Team
-  async getTeam() {
-    if (!this.prisma.isConnected) return teamMembersData;
-    try {
-      return await this.prisma.teamMember.findMany({
-        where: { isPublished: true },
-        orderBy: { sortOrder: 'asc' },
-      });
-    } catch {
-      return teamMembersData;
-    }
+export async function getTeam() {
+  if (!isDatabaseSchemaReady()) return teamMembersData;
+  try {
+    const rows = await db
+      .select()
+      .from(teamMembers)
+      .where(eq(teamMembers.isPublished, true))
+      .orderBy(asc(teamMembers.sortOrder));
+    return rows.length > 0 ? rows : teamMembersData;
+  } catch {
+    return teamMembersData;
   }
+}
 
-  // Technologies
-  async getTechnologies() {
-    if (!this.prisma.isConnected) return technologyCategories;
-    try {
-      return await this.prisma.technologyCategory.findMany({
-        orderBy: { sortOrder: 'asc' },
-        include: {
-          technologies: {
-            where: { isPublished: true },
-            orderBy: { sortOrder: 'asc' },
-          },
+export async function getTechnologies() {
+  if (!isDatabaseSchemaReady()) return fallbackTechCategories;
+  try {
+    const rows = await db.query.technologyCategories.findMany({
+      orderBy: [asc(technologyCategories.sortOrder)],
+      with: {
+        technologies: {
+          where: eq(technologies.isPublished, true),
+          orderBy: [asc(technologies.sortOrder)],
         },
-      });
-    } catch {
-      return technologyCategories;
-    }
+      },
+    });
+    return rows.length > 0 ? rows : fallbackTechCategories;
+  } catch {
+    return fallbackTechCategories;
   }
+}
 
-  // FAQs
-  async getFaqs() {
-    if (!this.prisma.isConnected) return faqsData;
-    try {
-      return await this.prisma.faq.findMany({
-        where: { isPublished: true },
-        orderBy: { sortOrder: 'asc' },
-      });
-    } catch {
-      return faqsData;
-    }
+export async function getFaqs() {
+  if (!isDatabaseSchemaReady()) return faqsData;
+  try {
+    const rows = await db
+      .select()
+      .from(faqs)
+      .where(eq(faqs.isPublished, true))
+      .orderBy(asc(faqs.sortOrder));
+    return rows.length > 0 ? rows : faqsData;
+  } catch {
+    return faqsData;
   }
 }

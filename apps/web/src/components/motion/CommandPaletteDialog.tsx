@@ -1,7 +1,6 @@
-'use client';
-
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { flushSync } from 'react-dom';
+import { useNavigate } from 'react-router-dom';
 import { ArrowRight, Search, SunMoon } from 'lucide-react';
 import { primaryNavItems, serviceNavItems } from '@ps/content';
 import { useOptionalTheme } from '@/features/theme/ThemeProvider';
@@ -18,7 +17,7 @@ export interface CommandPaletteDialogProps {
 }
 
 export const CommandPaletteDialog: React.FC<CommandPaletteDialogProps> = ({ onClose }) => {
-  const router = useRouter();
+  const navigateRouter = useNavigate();
   const themeCtx = useOptionalTheme();
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
@@ -37,12 +36,16 @@ export const CommandPaletteDialog: React.FC<CommandPaletteDialogProps> = ({ onCl
         !window.matchMedia('(prefers-reduced-motion: reduce)').matches
       ) {
         doc.documentElement.dataset.vtKind = 'route';
-        const vt = doc.startViewTransition(() => router.push(href));
+        const vt = doc.startViewTransition(() => {
+          flushSync(() => {
+            navigateRouter(href);
+          });
+        });
         vt.finished.finally(() => {
           delete doc.documentElement.dataset.vtKind;
         });
       } else {
-        router.push(href);
+        navigateRouter(href);
       }
     };
 
@@ -76,7 +79,7 @@ export const CommandPaletteDialog: React.FC<CommandPaletteDialogProps> = ({ onCl
         },
       },
     ];
-  }, [onClose, router, themeCtx]);
+  }, [navigateRouter, onClose, themeCtx]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();

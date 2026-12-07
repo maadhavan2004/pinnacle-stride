@@ -1,8 +1,7 @@
-'use client';
-
 import React from 'react';
-import Link, { type LinkProps } from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { flushSync } from 'react-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, type AppLinkProps } from '@/components/AppLink';
 
 type DocWithViewTransition = Document & {
   startViewTransition?: (callback: () => void) => {
@@ -11,17 +10,18 @@ type DocWithViewTransition = Document & {
   };
 };
 
-export type TransitionLinkProps = LinkProps &
-  Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, keyof LinkProps>;
+export type TransitionLinkProps = AppLinkProps;
 
 export const TransitionLink: React.FC<TransitionLinkProps> = ({
   href,
+  to,
   onClick,
   target,
   ...props
 }) => {
-  const router = useRouter();
-  const pathname = usePathname();
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const targetHref = href ?? (typeof to === 'string' ? to : to?.pathname || '/');
 
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     onClick?.(e);
@@ -37,8 +37,7 @@ export const TransitionLink: React.FC<TransitionLinkProps> = ({
       return;
     }
 
-    const hrefStr = typeof href === 'string' ? href : href.pathname || '';
-    if (!hrefStr || !hrefStr.startsWith('/') || hrefStr === pathname) {
+    if (!targetHref || !targetHref.startsWith('/') || targetHref === pathname) {
       return;
     }
 
@@ -55,16 +54,18 @@ export const TransitionLink: React.FC<TransitionLinkProps> = ({
     doc.documentElement.dataset.vtKind = 'route';
     try {
       const vt = doc.startViewTransition(() => {
-        router.push(hrefStr);
+        flushSync(() => {
+          navigate(targetHref);
+        });
       });
       vt.finished.finally(() => {
         delete doc.documentElement.dataset.vtKind;
       });
     } catch {
       delete doc.documentElement.dataset.vtKind;
-      router.push(hrefStr);
+      navigate(targetHref);
     }
   };
 
-  return <Link href={href} target={target} onClick={handleClick} {...props} />;
+  return <Link href={targetHref} target={target} onClick={handleClick} {...props} />;
 };

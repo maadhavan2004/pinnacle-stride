@@ -5,8 +5,8 @@ services:
     plan: free
     region: oregon
     branch: master
-    buildCommand: pnpm install --prod=false && pnpm build:packages && pnpm db:generate && pnpm --filter api build
-    startCommand: pnpm --filter api start
+    buildCommand: npm install && npm run build:api
+    startCommand: npm --workspace=api run start
     healthCheckPath: /api/v1/health/live
     envVars:
       - key: NODE_ENV
@@ -16,9 +16,7 @@ services:
       - key: APP_URL
         sync: false
       - key: DATABASE_URL
-        sync: false
-      - key: DIRECT_URL
-        sync: false
+        value: file:./data/pinnaclestride.db
       - key: JWT_ACCESS_SECRET
         generateValue: true
       - key: JWT_REFRESH_SECRET

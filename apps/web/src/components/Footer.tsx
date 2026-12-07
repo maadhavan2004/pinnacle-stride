@@ -1,5 +1,5 @@
 import React from 'react';
-import Link from 'next/link';
+import { Link } from '@/components/AppLink';
 import { Container, Logo } from '@ps/ui';
 import { footerColumns, siteMeta } from '@ps/content';
 import { AvailabilityBadge } from '@/components/micro/AvailabilityBadge';

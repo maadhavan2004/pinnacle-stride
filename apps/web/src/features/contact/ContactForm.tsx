@@ -1,7 +1,5 @@
-'use client';
-
 import React, { useState, useEffect, useRef } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'react-router-dom';
 import { Button, Card, Input, Textarea, Select, FormField } from '@ps/ui';
 import {
   inquirySchema,
@@ -16,10 +14,21 @@ import {
   TimelineOptionLabels,
 } from '@ps/schemas';
 import { AlertCircle, Send } from 'lucide-react';
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
+import {
+  clearContactError,
+  markContactSuccess,
+  resetContactState,
+  submitInquiry,
+} from '@/store/slices/contactSlice';
 
 export const ContactForm: React.FC = () => {
-  const searchParams = useSearchParams();
+  const [searchParams] = useSearchParams();
   const preselectedService = searchParams.get('service') as ServiceType | null;
+  const dispatch = useAppDispatch();
+  const { isSubmitting, isJustSubmitted, isSuccess, apiError } = useAppSelector(
+    (state) => state.contact
+  );
 
   const [formData, setFormData] = useState<Partial<InquiryInput>>({
     fullName: '',
@@ -38,10 +47,6 @@ export const ContactForm: React.FC = () => {
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isJustSubmitted, setIsJustSubmitted] = useState(false);
-  const [isSuccess, setIsSuccess] = useState(false);
-  const [apiError, setApiError] = useState<string | null>(null);
   const submitTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -76,7 +81,7 @@ export const ContactForm: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setApiError(null);
+    dispatch(clearContactError());
 
     // Manual check for initial neutral placeholders
     const newErrors: Record<string, string> = {};
@@ -97,7 +102,7 @@ export const ContactForm: React.FC = () => {
       });
     }
 
-    if (Object.keys(newErrors).length > 0) {
+    if (Object.keys(newErrors).length > 0 || !result.success) {
       setErrors(newErrors);
       const firstField = Object.keys(newErrors)[0];
       if (firstField) {
@@ -107,46 +112,16 @@ export const ContactForm: React.FC = () => {
       return;
     }
 
-    setIsSubmitting(true);
-
-    try {
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
-      const response = await fetch(`${apiUrl}/inquiries`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(result.data),
-      });
-
-      if (!response.ok) {
-        let detail = 'Failed to submit inquiry. Please try again.';
-        try {
-          const errorData = await response.json();
-          detail = errorData.detail || errorData.message || detail;
-        } catch {
-          // ignore parse error
-        }
-        throw new Error(detail);
-      }
-
-      setIsJustSubmitted(true);
+    const action = await dispatch(submitInquiry(result.data));
+    if (submitInquiry.fulfilled.match(action)) {
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (reduced) {
-        setIsSuccess(true);
+        dispatch(markContactSuccess());
       } else {
         submitTimerRef.current = window.setTimeout(() => {
-          setIsJustSubmitted(false);
-          setIsSuccess(true);
+          dispatch(markContactSuccess());
         }, 650);
       }
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : '';
-      setApiError(
-        message && !message.toLowerCase().includes('failed to fetch')
-          ? message
-          : 'Unable to reach our inquiry server right now. Please try submitting again, or email hello@pinnaclestride.com directly.'
-      );
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
@@ -197,7 +172,7 @@ export const ContactForm: React.FC = () => {
             size="md"
             variant="secondary"
             onClick={() => {
-              setIsSuccess(false);
+              dispatch(resetContactState());
               setFormData({
                 fullName: '',
                 email: '',
